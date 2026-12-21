@@ -1,0 +1,25 @@
+{
+ "capital": {
+  "nm": "セレネス王都",
+  "tabs": [
+   "inn",
+   "shop",
+   "gacha",
+   "sell"
+  ]
+ },
+ "library": {
+  "nm": "図書館",
+  "tabs": [
+   "inn",
+   "shop"
+  ]
+ },
+ "academy": {
+  "nm": "セレネス学園",
+  "tabs": [
+   "gacha",
+   "sell"
+  ]
+ }
+}

@@ -1,0 +1,12 @@
+Library/
+Temp/
+Obj/
+obj/
+bin/
+Logs/
+UserSettings/
+*.csproj
+*.sln
+.vs/
+.DS_Store
+node_modules/

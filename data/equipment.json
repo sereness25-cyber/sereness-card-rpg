@@ -1,0 +1,212 @@
+{
+ "tsword": {
+  "nm": "旅人の剣",
+  "s": "w",
+  "atk": 3,
+  "pas": "atkup"
+ },
+ "leather": {
+  "nm": "革のよろい",
+  "s": "a",
+  "def": 3,
+  "pas": "defup"
+ },
+ "steel": {
+  "nm": "はがねの剣",
+  "s": "w",
+  "atk": 7,
+  "pas": "counter"
+ },
+ "chain": {
+  "nm": "くさりかたびら",
+  "s": "a",
+  "def": 6,
+  "pas": "hpup"
+ },
+ "mring": {
+  "nm": "守りの指輪",
+  "s": "x",
+  "def": 4,
+  "hp": 15,
+  "pas": "resist"
+ },
+ "thiefgem": {
+  "nm": "怪盗の宝石",
+  "s": "x",
+  "atk": 4,
+  "hp": 10,
+  "pas": "thief"
+ },
+ "twindag": {
+  "nm": "双刃の短剣",
+  "s": "w",
+  "atk": 9,
+  "pas": "swift"
+ },
+ "staff": {
+  "nm": "祈りの杖",
+  "s": "w",
+  "atk": 5,
+  "hp": 15,
+  "pas": "healup"
+ },
+ "mithril": {
+  "nm": "ミスリルソード",
+  "s": "w",
+  "atk": 13,
+  "pas": "crit"
+ },
+ "lightarmor": {
+  "nm": "光の鎧",
+  "s": "a",
+  "def": 11,
+  "hp": 20,
+  "pas": "regen"
+ },
+ "sage": {
+  "nm": "賢者の杖",
+  "s": "w",
+  "atk": 10,
+  "hp": 25,
+  "pas": "kiup"
+ },
+ "clockblade": {
+  "nm": "時刻みの剣",
+  "s": "w",
+  "atk": 16,
+  "pas": "first"
+ },
+ "gearmail": {
+  "nm": "歯車の鎧",
+  "s": "a",
+  "def": 14,
+  "hp": 10,
+  "pas": "guardall"
+ },
+ "chronoring": {
+  "nm": "時喰いの指輪",
+  "s": "x",
+  "def": 10,
+  "hp": 40,
+  "pas": "ophelia"
+ },
+ "oniclub": {
+  "nm": "鬼の金棒",
+  "s": "w",
+  "atk": 20,
+  "pas": "brave"
+ },
+ "onimail": {
+  "nm": "鬼の鎧",
+  "s": "a",
+  "def": 16,
+  "hp": 20,
+  "pas": "counter"
+ },
+ "witchrobe": {
+  "nm": "魔女のローブ",
+  "s": "a",
+  "def": 12,
+  "hp": 45,
+  "pas": "hex"
+ },
+ "musha": {
+  "nm": "鬼武者の太刀",
+  "s": "w",
+  "atk": 24,
+  "pas": "kistart"
+ },
+ "sunblade": {
+  "nm": "陽炎の曲刀",
+  "s": "w",
+  "atk": 30,
+  "pas": "crit"
+ },
+ "sandmail": {
+  "nm": "砂塵の鎧",
+  "s": "a",
+  "def": 22,
+  "hp": 40,
+  "pas": "regen"
+ },
+ "mirage": {
+  "nm": "蜃気楼の指輪",
+  "s": "x",
+  "def": 14,
+  "hp": 60,
+  "pas": "swift"
+ },
+ "abyssblade": {
+  "nm": "闇喰いの剣",
+  "s": "w",
+  "atk": 40,
+  "pas": "brave"
+ },
+ "darkmail": {
+  "nm": "漆黒の鎧",
+  "s": "a",
+  "def": 30,
+  "hp": 60,
+  "pas": "guardall"
+ },
+ "darkcrown": {
+  "nm": "黒魔の冠",
+  "s": "x",
+  "def": 20,
+  "hp": 90,
+  "pas": "kiup"
+ },
+ "glasssword": {
+  "nm": "硝子の剣",
+  "s": "w",
+  "atk": 46,
+  "pas": "first"
+ },
+ "hoodmail": {
+  "nm": "赤ずきんの外套",
+  "s": "a",
+  "def": 34,
+  "hp": 70,
+  "pas": "regen"
+ },
+ "candyring": {
+  "nm": "飴細工の指輪",
+  "s": "x",
+  "def": 22,
+  "hp": 100,
+  "pas": "healup"
+ },
+ "giantclub": {
+  "nm": "巨人の棍棒",
+  "s": "w",
+  "atk": 56,
+  "pas": "brave"
+ },
+ "pearlmail": {
+  "nm": "竜宮の羽衣",
+  "s": "a",
+  "def": 40,
+  "hp": 90,
+  "pas": "resist"
+ },
+ "moonring": {
+  "nm": "月の指輪",
+  "s": "x",
+  "def": 28,
+  "hp": 120,
+  "pas": "kiup"
+ },
+ "icecrown": {
+  "nm": "氷の王冠",
+  "s": "x",
+  "def": 34,
+  "hp": 150,
+  "pas": "guardall"
+ },
+ "vorpal": {
+  "nm": "ヴォーパルソード",
+  "s": "w",
+  "atk": 70,
+  "pas": "crit"
+ }
+}

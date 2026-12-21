@@ -1,0 +1,38 @@
+{
+ "stella": {
+  "hurt": "surprise",
+  "heal": "cheer",
+  "cut": "angry",
+  "cutH": "smile"
+ },
+ "lum": {
+  "hurt": "surprise",
+  "heal": "smile",
+  "cut": "serious",
+  "cutH": "smile"
+ },
+ "liz": {
+  "hurt": "surprise",
+  "heal": "laugh",
+  "cut": "serious",
+  "cutH": "wink"
+ },
+ "eri": {
+  "hurt": "surprise",
+  "heal": "smile",
+  "cut": "serious",
+  "cutH": "smile"
+ },
+ "ana": {
+  "hurt": "surprise",
+  "heal": "smile",
+  "cut": "point",
+  "cutH": "curtsy"
+ },
+ "p01": {
+  "hurt": "surprise",
+  "heal": "wink",
+  "cut": "fist",
+  "cutH": "invite"
+ }
+}

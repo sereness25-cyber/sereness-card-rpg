@@ -1,0 +1,299 @@
+{
+ "def": {
+  "cheer": [
+   "応援の光",
+   "ターン終了時、味方全員のHPを3%回復"
+  ],
+  "brave": [
+   "勇気の心",
+   "自分のHPが30%以下のとき、攻撃力+30%"
+  ],
+  "kiup": [
+   "ひらめき",
+   "毎ターンたまる気力+5"
+  ],
+  "healup": [
+   "癒しの心得",
+   "自分が使う回復の効果+25%"
+  ],
+  "resist": [
+   "冷静沈着",
+   "状態異常を50%の確率で防ぐ"
+  ],
+  "guardall": [
+   "仲間の盾",
+   "戦闘開始時、味方全員の防御力が2ターン上昇"
+  ],
+  "first": [
+   "先手必勝",
+   "1ターン目の攻撃力+50%"
+  ],
+  "crit": [
+   "会心の一撃",
+   "15%の確率で攻撃が1.5倍"
+  ],
+  "swift": [
+   "疾風",
+   "行動順+2"
+  ],
+  "sense": [
+   "トレジャーセンス",
+   "宝箱・隠し扉を見つけやすい（探索）"
+  ],
+  "nimble": [
+   "身軽",
+   "回避率+10%"
+  ],
+  "thief": [
+   "盗賊の勘",
+   "戦闘で手に入るコイン+20%"
+  ],
+  "chain": [
+   "カースチェイン",
+   "与えた状態異常が、50%でほかの敵にも広がる"
+  ],
+  "hex": [
+   "呪術の心得",
+   "状態異常の成功率+20%"
+  ],
+  "ophelia": [
+   "不屈",
+   "戦闘不能になる攻撃を、戦闘中1回だけHP1で耐える"
+  ],
+  "hpup": [
+   "HPアップ",
+   "最大HP+10%"
+  ],
+  "atkup": [
+   "攻撃アップ",
+   "攻撃力+10%"
+  ],
+  "defup": [
+   "防御アップ",
+   "防御力+10%"
+  ],
+  "expup": [
+   "経験値アップ",
+   "もらえる経験値+20%"
+  ],
+  "regen": [
+   "自然回復",
+   "毎ターン自分のHPを5%回復"
+  ],
+  "kistart": [
+   "闘志",
+   "戦闘開始時、気力+30"
+  ],
+  "counter": [
+   "カウンター",
+   "攻撃を受けると20%の確率で反撃"
+  ],
+  "stardmg": [
+   "星属性適性",
+   "与えるダメージ+15%"
+  ],
+  "kisave": [
+   "魔力節約",
+   "技の気力消費-20%"
+  ],
+  "resonance": [
+   "星の共鳴",
+   "味方全員の与えるダメージ+10%"
+  ],
+  "meteor": [
+   "流星の導き",
+   "技で攻撃した時、20%で流星の追撃"
+  ],
+  "kidrain": [
+   "星界との契約",
+   "技で攻撃した時、気力+5"
+  ],
+  "starlord": [
+   "星の支配者",
+   "与えるダメージ+12%（敵の守りを一部無視）"
+  ],
+  "miracle": [
+   "奇跡の星光",
+   "味方が戦闘不能になった時、25%でHP30%で復活（戦闘中1回）"
+  ],
+  "fullhp": [
+   "星界の覚醒",
+   "HPが満タンの時、与えるダメージ+25%"
+  ],
+  "goddess": [
+   "創星の女神",
+   "与えるダメージ+15%・回復の効果+25%"
+  ]
+ },
+ "cost": {
+  "cheer": 30,
+  "brave": 20,
+  "kiup": 30,
+  "healup": 25,
+  "resist": 25,
+  "guardall": 35,
+  "first": 20,
+  "crit": 35,
+  "swift": 30,
+  "sense": 10,
+  "nimble": 25,
+  "thief": 15,
+  "chain": 20,
+  "hex": 20,
+  "ophelia": 45,
+  "hpup": 25,
+  "atkup": 35,
+  "defup": 25,
+  "expup": 15,
+  "regen": 30,
+  "kistart": 25,
+  "counter": 35,
+  "stardmg": 30,
+  "kisave": 30,
+  "resonance": 40,
+  "meteor": 35,
+  "kidrain": 25,
+  "starlord": 35,
+  "miracle": 45,
+  "fullhp": 30,
+  "goddess": 50
+ },
+ "byChar": {
+  "eri": [
+   "cheer",
+   "brave",
+   "kiup",
+   "hpup",
+   "atkup",
+   "regen",
+   "expup",
+   "kistart",
+   "crit",
+   "ophelia"
+  ],
+  "ana": [
+   "healup",
+   "resist",
+   "guardall",
+   "defup",
+   "hpup",
+   "regen",
+   "kistart",
+   "expup",
+   "kiup",
+   "cheer"
+  ],
+  "p01": [
+   "first",
+   "crit",
+   "swift",
+   "atkup",
+   "counter",
+   "brave",
+   "kistart",
+   "hpup",
+   "expup",
+   "ophelia"
+  ],
+  "liz": [
+   "sense",
+   "nimble",
+   "thief",
+   "swift",
+   "crit",
+   "counter",
+   "atkup",
+   "expup",
+   "kistart",
+   "first"
+  ],
+  "lum": [
+   "chain",
+   "hex",
+   "ophelia",
+   "resist",
+   "defup",
+   "hpup",
+   "kiup",
+   "regen",
+   "expup",
+   "healup"
+  ],
+  "stella": [
+   "kiup",
+   "atkup",
+   "healup",
+   "stardmg",
+   "kisave",
+   "ophelia",
+   "nimble",
+   "defup",
+   "resonance",
+   "guardall",
+   "crit",
+   "cheer",
+   "meteor",
+   "resist",
+   "kidrain",
+   "kistart",
+   "starlord",
+   "miracle",
+   "fullhp",
+   "goddess"
+  ]
+ },
+ "levels": [
+  1,
+  5,
+  15,
+  30,
+  60,
+  100,
+  200,
+  400,
+  700,
+  999
+ ],
+ "levelsByChar": {
+  "stella": [
+   1,
+   15,
+   30,
+   50,
+   75,
+   100,
+   150,
+   200,
+   250,
+   300,
+   350,
+   400,
+   450,
+   500,
+   600,
+   700,
+   800,
+   900,
+   950,
+   999
+  ]
+ },
+ "names": {
+  "lum": {
+   "ophelia": "オフィーリアの守り"
+  },
+  "stella": {
+   "kiup": "星の加護",
+   "atkup": "魔導の才能",
+   "healup": "月の慈愛",
+   "ophelia": "運命の星",
+   "nimble": "星の直感",
+   "defup": "月光の衣",
+   "guardall": "魔導障壁",
+   "crit": "星界の知識",
+   "cheer": "癒やしの星",
+   "resist": "月の女神の加護",
+   "kistart": "無限の魔力"
+  }
+ }
+}
