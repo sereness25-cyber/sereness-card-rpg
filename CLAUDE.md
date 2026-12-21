@@ -22,8 +22,15 @@
 - `data/` は `web/index.html` から書き出す（`tools/export-data.js`）。Web 版のデータを変えたら書き出しなおす。
 
 ## 進め方（Unity 版）
-- ユーザーのパソコン（Windows）の Unity で遊ぶ。このリポジトリを置き、Unity で ▶ を押して確かめてもらう。
-- Claude はクラウドで C# を書き、`dotnet build`（Unity の参照DLL）でコンパイルを確かめてから push する。
+- ユーザーのパソコン（Windows）の Unity で遊ぶ。`unity/` フォルダがそのまま Unity プロジェクト。
+  ユーザーは GitHub Desktop で Pull → Unity で ▶ を押して確かめる（手順は `unity/README.md`）。
+- Claude はクラウドで C# を書き、**`dotnet build tools/unity-check` が通ること**を確かめてから push する
+  （Unity の参照DLL＝NuGet の UnityEngine.Modules を使う。dotnet SDK 8 が必要）。
+- 画面は IMGUI（`Ui.cs` の道具）で描く。シーン・プレハブは使わない（クラウドで作れて、確かめやすいため）。
+  画面は横幅 390 の座標で描き、縦長スマホに合わせる。
+- 画像・音・データは `python3 tools/sync-unity-assets.py` で `web/` と `data/` から `unity/Assets/Resources/Sereness/` へ写す
+  （Unity は webp を読めないので PNG/JPG に変換）。読むときは `Img.Get("ex/rb/....webp")` のようにブラウザ版の場所のままでよい。
+- 1段階できたら `unity/Assets/Sereness/version.txt` を上げ、`unity/README.md` の「できているところ」を更新する。
 - 2D で作る。今のイラストをそのまま使い、動き（揺れ・前に出る・被ダメで揺れて赤く光る）とエフェクトをコードで付ける。
 - **カットイン・ズーム演出はなし**（ユーザーの希望）。ダメージ時の揺れは残す。
 - あとで Mac で iOS 版も出す予定 → Windows 専用の機能は使わない。

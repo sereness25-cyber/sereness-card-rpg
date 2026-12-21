@@ -1,0 +1,41 @@
+{
+ "battle": [
+  "battle1",
+  "battle2",
+  "battle3",
+  "battle4",
+  "battle5"
+ ],
+ "event": [
+  "event"
+ ],
+ "liz": [
+  "secret"
+ ],
+ "stairs": [
+  "stairs"
+ ],
+ "strong": [
+  "strong"
+ ],
+ "boss": [
+  "boss"
+ ],
+ "rest": [
+  "rest"
+ ],
+ "w": [
+  "chest_w1",
+  "chest_w2",
+  "chest_w3"
+ ],
+ "s": [
+  "chest_s1",
+  "chest_s2"
+ ],
+ "g": [
+  "chest_g1",
+  "chest_g2",
+  "chest_g3"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "hand": 7,
+ "party": 3,
+ "kiCost": 50,
+ "kiMax": 100,
+ "herb": 40,
+ "kiTurn": 10,
+ "kiCharge": 35
+}
