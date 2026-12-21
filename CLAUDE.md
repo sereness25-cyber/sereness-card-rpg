@@ -31,7 +31,12 @@
 - 画像・音・データは `python3 tools/sync-unity-assets.py` で `web/` と `data/` から `unity/Assets/Resources/Sereness/` へ写す
   （Unity は webp を読めないので PNG/JPG に変換）。読むときは `Img.Get("ex/rb/....webp")` のようにブラウザ版の場所のままでよい。
 - 戦闘のロジックを変えたら `dotnet run --project tools/battle-sim`（Unity なしで戦闘を300回回す）でエラーが出ないか確かめる。
-- ユーザーへは、`unity/Assets` を zip にした「Unity用セット」を送る（ユーザーは中身を自分の Unity プロジェクトの Assets にコピーして上書きする）。
+- **ユーザーの Unity は自動更新する**（`unity/Assets/Sereness/Editor/Updater.cs`）。Unity を開くと GitHub の
+  `unity/update-manifest.json` を見て、変わったファイルだけ raw.githubusercontent.com からダウンロードして入れかえる。
+  メニュー「Sereness → 最新に 更新する」でも更新できる。**push する前に毎回**：
+  1. `unity/Assets/Sereness/version.txt` を上げる
+  2. `python3 tools/make-manifest.py "ひとこと説明（日本語）"` で目録を作りなおす
+  （zip を送る必要はない。最初の1回だけ、ユーザーは Updater.cs 入りのセットを Assets にコピー済み）
 - 1段階できたら `unity/Assets/Sereness/version.txt` を上げ、`unity/README.md` の「できているところ」を更新する。
 - 2D で作る。今のイラストをそのまま使い、動き（揺れ・前に出る・被ダメで揺れて赤く光る）とエフェクトをコードで付ける。
 - **カットイン・ズーム演出はなし**（ユーザーの希望）。ダメージ時の揺れは残す。

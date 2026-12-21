@@ -1,5 +1,5 @@
 <!-- Unity 版の C# がコンパイルできるか、クラウドで確かめるためのもの（Unity 本体は不要）
-     使い方: dotnet build tools/unity-check -->
+     使い方: dotnet build tools/unity-check（Editor の自動更新プログラムも含めて確かめる） -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
@@ -10,7 +10,7 @@
     <NoWarn>CS0618;CS0649;CS0414</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../unity/Assets/Sereness/Scripts/**/*.cs" />
-    <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" />
+    <Compile Include="../../unity/Assets/Sereness/**/*.cs" />
+    <PackageReference Include="Unity3D.SDK" Version="2021.1.14.1" />
   </ItemGroup>
 </Project>
