@@ -69,8 +69,12 @@ namespace Sereness
             Fill(new Rect(r.x + w, r.y + w, r.width - w * 2, r.height - w * 2), bg);
         }
 
+        /// <summary>true のあいだ、ボタンは押せない（ポップアップの下の画面など）</summary>
+        public static bool Block;
+
         public static bool Button(Rect r, string s, int size = 15, Color? bg = null, bool enabled = true)
         {
+            if (Block) enabled = false;
             var on = enabled && r.Contains(Event.current.mousePosition);
             var b = bg ?? Plum;
             if (!enabled) b = new Color(0.3f, 0.3f, 0.35f, 0.8f);

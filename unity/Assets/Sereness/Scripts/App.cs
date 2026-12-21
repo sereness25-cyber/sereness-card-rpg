@@ -59,6 +59,8 @@ namespace Sereness
                 case "title": TitleGUI(); break;
                 case "chars": CharsGUI(); break;
                 case "char": CharGUI(); break;
+                case "areas": AreasGUI(); break;
+                case "battle": BattleGUI(); break;
                 default: TitleGUI(); break;
             }
         }
@@ -71,7 +73,7 @@ namespace Sereness
             Ui.Text(new Rect(0, Ui.H * 0.12f, Ui.W, 60), "Sereness", 46, Ui.Gold2, TextAnchor.MiddleCenter);
             Ui.Text(new Rect(0, Ui.H * 0.12f + 54, Ui.W, 24), "Card Game RPG", 16, Color.white, TextAnchor.MiddleCenter);
             float y = Ui.H * 0.62f;
-            Ui.Button(new Rect(40, y, Ui.W - 80, 52), "カードバトルRPG（作成中）", 17, null, false);
+            if (Ui.Button(new Rect(40, y, Ui.W - 80, 52), "カードバトルRPG", 17)) { PlayBgm("select"); Go("areas"); }
             if (Ui.Button(new Rect(40, y + 64, Ui.W - 80, 52), "キャラクターとデータ", 17)) Go("chars");
             var info = $"キャラ {Db.Chars.Count}人・ダンジョン {Db.Areas.Count}か所・カード {(Db.Cards?.Count ?? 0)}枚 を読みこみました";
             Ui.Text(new Rect(16, Ui.H - 40, Ui.W - 32, 30), info, 11, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter);
@@ -125,7 +127,7 @@ namespace Sereness
             foreach (var s in c.skills)
             {
                 Ui.Text(new Rect(6, y, iw * 0.62f, 22), $"<b>{s.nm}</b>", 13, Color.white, TextAnchor.UpperLeft, false);
-                Ui.Text(new Rect(6 + iw * 0.62f, y, iw * 0.38f - 6, 22), $"{s.kind}・Lv{s.lv}・気力{s.ki * 10}", 11, Ui.Gold2, TextAnchor.UpperRight, false);
+                Ui.Text(new Rect(6 + iw * 0.62f, y, iw * 0.38f - 6, 22), $"{s.kind}・Lv{s.lv}・気力{s.ki}", 11, Ui.Gold2, TextAnchor.UpperRight, false);
                 Ui.Text(new Rect(6, y + 20, iw - 12, 22), s.d, 11, new Color(1, 1, 1, 0.8f), TextAnchor.UpperLeft, false);
                 y += rowH;
             }

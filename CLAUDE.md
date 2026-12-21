@@ -30,6 +30,8 @@
   画面は横幅 390 の座標で描き、縦長スマホに合わせる。
 - 画像・音・データは `python3 tools/sync-unity-assets.py` で `web/` と `data/` から `unity/Assets/Resources/Sereness/` へ写す
   （Unity は webp を読めないので PNG/JPG に変換）。読むときは `Img.Get("ex/rb/....webp")` のようにブラウザ版の場所のままでよい。
+- 戦闘のロジックを変えたら `dotnet run --project tools/battle-sim`（Unity なしで戦闘を300回回す）でエラーが出ないか確かめる。
+- ユーザーへは、`unity/Assets` を zip にした「Unity用セット」を送る（ユーザーは中身を自分の Unity プロジェクトの Assets にコピーして上書きする）。
 - 1段階できたら `unity/Assets/Sereness/version.txt` を上げ、`unity/README.md` の「できているところ」を更新する。
 - 2D で作る。今のイラストをそのまま使い、動き（揺れ・前に出る・被ダメで揺れて赤く光る）とエフェクトをコードで付ける。
 - **カットイン・ズーム演出はなし**（ユーザーの希望）。ダメージ時の揺れは残す。

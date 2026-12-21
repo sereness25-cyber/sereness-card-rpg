@@ -11,3 +11,7 @@ UserSettings/
 .DS_Store
 node_modules/
 sereness-unity.zip
+tools/battle-sim/bin/
+tools/battle-sim/obj/
+tools/unity-check/bin/
+tools/unity-check/obj/
