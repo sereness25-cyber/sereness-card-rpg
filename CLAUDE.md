@@ -25,7 +25,7 @@
 - ユーザーのパソコン（Windows）の Unity で遊ぶ。`unity/` フォルダがそのまま Unity プロジェクト。
   ユーザーは GitHub Desktop で Pull → Unity で ▶ を押して確かめる（手順は `unity/README.md`）。
 - Claude はクラウドで C# を書き、**`dotnet build tools/unity-check` が通ること**を確かめてから push する
-  （Unity の参照DLL＝NuGet の UnityEngine.Modules を使う。dotnet SDK 8 が必要）。
+  （Unity の参照DLL＝NuGet の UnityEngine.Modules を使う。dotnet がなければ `apt-get install -y dotnet-sdk-8.0`）。
 - 画面は IMGUI（`Ui.cs` の道具）で描く。シーン・プレハブは使わない（クラウドで作れて、確かめやすいため）。
   画面は横幅 390 の座標で描き、縦長スマホに合わせる。
 - 画像・音・データは `python3 tools/sync-unity-assets.py` で `web/` と `data/` から `unity/Assets/Resources/Sereness/` へ写す
