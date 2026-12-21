@@ -15,3 +15,4 @@ tools/battle-sim/bin/
 tools/battle-sim/obj/
 tools/unity-check/bin/
 tools/unity-check/obj/
+!tools/**/*.csproj
