@@ -10,7 +10,7 @@ namespace Sereness
     public class StoryState
     {
         public string cid = "eri";
-        public int round, attempt = 1;
+        public int round, attempt = 1, diff = 1;   // diff：0 EASY 〜 3 VERY HARD（フリーマッチと同じ）
         public List<string> opp = new List<string>();
         public bool cleared, lastLose;
         public List<string> got = new List<string>();
@@ -81,9 +81,10 @@ namespace Sereness
             return pool;
         }
 
+        int stDiff = 1;
         void NewStory(string cid, int attempt = 1)
         {
-            st = new StoryState { cid = cid, attempt = attempt, opp = PickOpponents(cid) };
+            st = new StoryState { cid = cid, attempt = attempt, diff = st != null && st.cid == cid && attempt > 1 ? st.diff : stDiff, opp = PickOpponents(cid) };
         }
 
         // ---- キャラ選択（左：選んだキャラ、右：キャラの一覧） ----
@@ -91,14 +92,31 @@ namespace Sereness
         {
             TopBar("ストーリーモード", "title");
             var L = TnList;
+            Ui.Text(new Rect(Ui.W - 220, 12, 210, 30), $"解放 {TnUnlock.UnlockedCount}/{L.Count}　優勝 {TnUnlock.Total}回", 12, Ui.Gold2, TextAnchor.MiddleRight, false);
             var info = new Rect(8, 52, 300, Ui.H - 60);
             Ui.Box(info, Ui.Panel, Ui.Gold);
-            Portrait(new Rect(info.x + 4, info.y + 4, info.width - 8, info.height * 0.5f), stSel);
-            float iy = info.y + info.height * 0.5f + 10;
-            Ui.Text(new Rect(info.x + 10, iy, info.width - 20, 26), TnName(stSel), 18, Ui.Gold2, TextAnchor.UpperLeft, false);
-            Ui.Text(new Rect(info.x + 10, iy + 26, info.width - 20, 20), "デッキ：" + Decks.ThemeName(Decks.ThemeOf(TnAi(stSel))), 11, Color.white, TextAnchor.UpperLeft, false);
-            Ui.Text(new Rect(info.x + 10, iy + 46, info.width - 20, info.yMax - iy - 104), TnDesc(stSel), 11, new Color(1, 1, 1, 0.85f));
-            if (Ui.Button(new Rect(info.x + 10, info.yMax - 54, info.width - 20, 46), "このキャラで参加する", 16, new Color(0.75f, 0.2f, 0.3f)))
+            bool has = TnUnlock.Has(stSel);
+            var pr0 = new Rect(info.x + 4, info.y + 4, info.width - 8, info.height * 0.44f);
+            if (has) Portrait(pr0, stSel); else { Ui.Fill(pr0, new Color(0.08f, 0.06f, 0.12f)); Ui.Text(pr0, "？", 48, new Color(1, 1, 1, 0.5f), TextAnchor.MiddleCenter, false); }
+            float iy = pr0.yMax + 6;
+            Ui.Text(new Rect(info.x + 10, iy, info.width - 20, 26), has ? TnName(stSel) : "？？？", 18, Ui.Gold2, TextAnchor.UpperLeft, false);
+            if (has)
+            {
+                Ui.Text(new Rect(info.x + 10, iy + 26, info.width - 20, 20), "デッキ：" + Decks.ThemeName(Decks.ThemeOf(TnAi(stSel))), 11, Color.white, TextAnchor.UpperLeft, false);
+                Ui.Text(new Rect(info.x + 10, iy + 46, info.width - 20, info.yMax - iy - 150), TnDesc(stSel), 11, new Color(1, 1, 1, 0.85f));
+                var marks = string.Join(" ", FcDiffs.Select(d => (TnUnlock.Won(stSel, d.k) ? "★" : "☆") + d.name));
+                Ui.Text(new Rect(info.x + 10, info.yMax - 116, info.width - 20, 18), "優勝：" + marks, 9, new Color(1f, 0.9f, 0.6f), TextAnchor.MiddleLeft, false);
+            }
+            else Ui.Text(new Rect(info.x + 10, iy + 30, info.width - 20, 80), "まだ使えないキャラクターです。\n\n解放の条件：" + TnUnlock.Text(stSel, TnName), 12, Color.white);
+            // むずかしさ
+            float dw = (info.width - 20 - 9) / 4;
+            for (int i = 0; i < FcDiffs.Length; i++)
+            {
+                Color c = i == 0 ? new Color(0.2f, 0.55f, 0.35f) : i == 1 ? new Color(0.2f, 0.4f, 0.75f) : i == 2 ? new Color(0.75f, 0.45f, 0.1f) : new Color(0.7f, 0.12f, 0.2f);
+                if (i != stDiff) c = new Color(c.r * 0.45f, c.g * 0.45f, c.b * 0.45f);
+                if (Ui.Button(new Rect(info.x + 10 + i * (dw + 3), info.yMax - 94, dw, 30), FcDiffs[i].name, i == 3 ? 9 : 11, c)) stDiff = i;
+            }
+            if (Ui.Button(new Rect(info.x + 10, info.yMax - 58, info.width - 20, 50), has ? "このキャラで参加する" : "まだ使えません（未解放）", 16, new Color(0.75f, 0.2f, 0.3f), has))
             { NewStory(stSel); PlayBgm("select"); Go("story"); }
             var area = new Rect(info.xMax + 10, 52, Ui.W - info.xMax - 18, Ui.H - 60);
             int cols = 8; float gap = 6, cw = (area.width - 18 - (cols - 1) * gap) / cols;
@@ -108,7 +126,8 @@ namespace Sereness
                 var id = J.Str(J.L(L[i])[0]);
                 var r = new Rect((i % cols) * (cw + gap), (i / cols) * (cw + gap), cw, cw);
                 Ui.Box(r, new Color(0.1f, 0.08f, 0.22f), id == stSel ? new Color(1f, 0.85f, 0.4f) : new Color(Ui.Gold.r, Ui.Gold.g, Ui.Gold.b, 0.5f), id == stSel ? 2.5f : 1);
-                Portrait(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), id);
+                if (TnUnlock.Has(id)) Portrait(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), id);
+                else { Ui.Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), new Color(0.08f, 0.06f, 0.12f)); Ui.Text(r, "？", Mathf.RoundToInt(cw * 0.3f), new Color(1, 1, 1, 0.45f), TextAnchor.MiddleCenter, false); }
                 if (GUI.Button(r, GUIContent.none, GUIStyle.none)) stSel = id;
             }
             GUI.EndScrollView();
@@ -120,6 +139,7 @@ namespace Sereness
             if (st == null) { Go("story_sel"); return; }
             { var o0 = GUI.color; GUI.color = new Color(0.4f, 0.36f, 0.5f); Ui.Cover(new Rect(0, 0, Ui.W, Ui.H), Img.Get("st/arena")); GUI.color = o0; }
             TopBar("セレネスカード大会", "title");
+            Ui.Text(new Rect(Ui.W - 160, 12, 150, 30), FcDiffs[st.diff].name, 14, Ui.Gold2, TextAnchor.MiddleRight, false);
             var face = st.cleared ? "laugh" : st.lastLose ? "sad" : st.round == 0 ? "surprise" : "smile";
             Portrait(new Rect(8, 52, 250, Ui.H - 60), st.cid, face);
             float x0 = 270, rw = Ui.W - x0 - 8, y = 52;
@@ -184,15 +204,19 @@ namespace Sereness
             var act = DeckStore.Active >= 0 ? DeckStore.Decks[DeckStore.Active] : null;
             var my = act != null && act.Problems().Count == 0 ? act.List() : Decks.Build(Decks.ThemeOf(TnAi(st.cid)));
             Game.MyEvo = act != null && act.Problems().Count == 0 ? act.EvoList() : null;
-            var op = Decks.Build(Decks.ThemeOf(TnAi(o)), st.round >= 3 ? 1.0 : st.round * 0.3);
-            Cpu.SkipPlay = Cpu.SkipAtk = 0;
+            var D = FcDiffs[Mathf.Clamp(st.diff, 0, 3)];
+            var op = Decks.Build(Decks.ThemeOf(TnAi(o)), System.Math.Max(D.rare, st.diff == 0 ? 0 : st.round >= 3 ? 1.0 : st.round * 0.3));
+            Cpu.SkipPlay = D.skipPlay; Cpu.SkipAtk = D.skipAtk;
             StartTcg($"セレネスカード大会 {Rounds[st.round]}", TnName(st.cid), my, TnName(o), op, won =>
             {
+                Cpu.SkipPlay = Cpu.SkipAtk = 0;
                 if (won)
                 {
+                    foreach (var nu in TnUnlock.Defeated(o)) st.got.Add($"新キャラクター「{TnName(nu)}」解放");
                     int c = RoundCoin[st.round]; Party.Coins += c; st.got.Add($"{Rounds[st.round]}：{c}コイン");
                     st.lastLose = false; st.round++;
-                    if (st.round >= 5) { st.cleared = true; st.round = 4; Party.Coins += 5000; st.got.Add("優勝：5000コイン"); PlayBgm("title"); Go("story_champ"); return; }
+                    if (st.round >= 5) { st.cleared = true; st.round = 4; Party.Coins += 5000; st.got.Add("優勝：5000コイン");
+                        foreach (var nu in TnUnlock.Champion(st.cid, FcDiffs[st.diff].k, st.attempt)) st.got.Add($"新キャラクター「{TnName(nu)}」解放"); PlayBgm("title"); Go("story_champ"); return; }
                 }
                 else { var a = st.attempt + 1; NewStory(st.cid, a); st.lastLose = true; }
                 PlayBgm("select"); Go("story");

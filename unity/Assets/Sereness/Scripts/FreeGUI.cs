@@ -20,7 +20,7 @@ namespace Sereness
         const int FcWinCoin = 150, FcLoseCoin = 50;
 
         string fcMe = "eri", fcOp = "rand"; int fcDiff = 1, fcSide = 0, fcDeckI = -1;
-        string fcOpNow; bool fcWon; int fcGot;
+        string fcOpNow, fcLockMsg; bool fcWon; int fcGot; float fcLockT;
 
         static int FcWin { get => PlayerPrefs.GetInt("sereness.fcWin", 0); set { PlayerPrefs.SetInt("sereness.fcWin", value); PlayerPrefs.Save(); } }
         static int FcLose { get => PlayerPrefs.GetInt("sereness.fcLose", 0); set { PlayerPrefs.SetInt("sereness.fcLose", value); PlayerPrefs.Save(); } }
@@ -30,7 +30,7 @@ namespace Sereness
             DeckStore.Load();
             var last = PlayerPrefs.GetString("sereness.fcLast", "");   // 前回の選び方（自分|相手|むずかしさ）
             var p = last.Split('|');
-            if (p.Length == 3) { if (Tn(p[0]) != null) fcMe = p[0]; fcOp = p[1] == "rand" || Tn(p[1]) != null ? p[1] : "rand"; int.TryParse(p[2], out fcDiff); fcDiff = Mathf.Clamp(fcDiff, 0, 3); }
+            if (p.Length == 3) { if (Tn(p[0]) != null && TnUnlock.Has(p[0])) fcMe = p[0]; fcOp = p[1] == "rand" || (Tn(p[1]) != null && TnUnlock.Has(p[1])) ? p[1] : "rand"; int.TryParse(p[2], out fcDiff); fcDiff = Mathf.Clamp(fcDiff, 0, 3); }
             fcSide = 0; scroll = Vector2.zero;
             Go("fcsel");
         }
@@ -95,16 +95,20 @@ namespace Sereness
                 var id = J.Str(J.L(L[i])[0]);
                 var r = new Rect((i % cols) * (cw + gap), (i / cols) * (cw + gap), cw, cw);
                 Ui.Box(r, new Color(0.1f, 0.08f, 0.22f), id == cur ? new Color(1f, 0.85f, 0.4f) : new Color(Ui.Gold.r, Ui.Gold.g, Ui.Gold.b, 0.4f), id == cur ? 2.5f : 1);
-                Portrait(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), id);
+                bool has = TnUnlock.Has(id);
+                if (has) Portrait(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), id);
+                else { Ui.Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), new Color(0.08f, 0.06f, 0.12f)); Ui.Text(r, "？", Mathf.RoundToInt(cw * 0.3f), new Color(1, 1, 1, 0.45f), TextAnchor.MiddleCenter, false); }
                 if (id == fcMe) { Ui.Fill(new Rect(r.x, r.y, 22, 13), new Color(0.2f, 0.4f, 0.85f)); Ui.Text(new Rect(r.x, r.y, 22, 13), "1P", 9, Color.white, TextAnchor.MiddleCenter, false); }
                 if (id == fcOp) { Ui.Fill(new Rect(r.xMax - 28, r.y, 28, 13), new Color(0.8f, 0.2f, 0.3f)); Ui.Text(new Rect(r.xMax - 28, r.y, 28, 13), "CPU", 9, Color.white, TextAnchor.MiddleCenter, false); }
                 if (GUI.Button(r, GUIContent.none, GUIStyle.none))
                 {
-                    if (fcSide == 0) { fcMe = id; fcSide = 1; } else fcOp = id;   // 自分を選んだら、次は相手を選ぶ
+                    if (!has) { fcLockMsg = $"{TnUnlock.Text(id, TnName)}と使えるようになります"; fcLockT = 2.5f; }
+                    else if (fcSide == 0) { fcMe = id; fcSide = 1; } else fcOp = id;   // 自分を選んだら、次は相手を選ぶ
                 }
             }
             GUI.EndScrollView();
-            if (fcSide == 1 && Ui.Button(new Rect(gx, area.yMax + 6, 200, 30), "🎲 相手はおまかせ", 12, fcOp == "rand" ? new Color(0.55f, 0.35f, 0.1f) : new Color(0.22f, 0.12f, 0.32f))) fcOp = "rand";
+            if (fcLockT > 0) { fcLockT -= Time.deltaTime; Ui.Fill(new Rect(gx, area.yMax - 34, gw, 30), new Color(0, 0, 0, 0.85f)); Ui.Text(new Rect(gx, area.yMax - 34, gw, 30), "未解放：" + fcLockMsg, 11, Ui.Gold2, TextAnchor.MiddleCenter, false); }
+            if (fcSide == 1 && Ui.Button(new Rect(gx, area.yMax + 6, 200, 30), "相手はおまかせ（ランダム）", 12, fcOp == "rand" ? new Color(0.55f, 0.35f, 0.1f) : new Color(0.22f, 0.12f, 0.32f))) fcOp = "rand";
 
             // 下：むずかしさ・デッキ・対戦開始
             float by = H - 112;
@@ -134,7 +138,8 @@ namespace Sereness
         void FreeFight()
         {
             var dk = FcDeck(); if (dk == null) return;
-            var pool = TnList.Select(t => J.Str(J.L(t)[0])).Where(x => x != fcMe).ToList();
+            var pool = TnList.Select(t => J.Str(J.L(t)[0])).Where(x => x != fcMe && TnUnlock.Has(x)).ToList();
+            if (pool.Count == 0) pool.Add(fcMe);
             fcOpNow = fcOp == "rand" || Tn(fcOp) == null ? pool[Random.Range(0, pool.Count)] : fcOp;
             var D = FcDiffs[fcDiff];
             PlayerPrefs.SetString("sereness.fcLast", $"{fcMe}|{fcOp}|{fcDiff}"); PlayerPrefs.Save();

@@ -54,6 +54,8 @@ namespace Sereness
         {
             Ui.Begin();
             Ui.Fill(new Rect(0, 0, Ui.W, Ui.H), new Color(0.12f, 0.07f, 0.17f));
+            bool newChar = TnUnlock.NewQueue.Count > 0 && screen != "tcg" && screen != "story_vs" && screen != "battle";
+            GUI.enabled = !newChar;
             switch (screen)
             {
                 case "title": TitleGUI(); break;
@@ -74,6 +76,22 @@ namespace Sereness
                 case "packopen": PackOpenGUI(); break;
                 default: TitleGUI(); break;
             }
+            GUI.enabled = true;
+            if (newChar) NewCharGUI();
+        }
+
+        // 新しいキャラクターが使えるようになった（押すと閉じる）
+        void NewCharGUI()
+        {
+            var id = TnUnlock.NewQueue[0];
+            Ui.Fill(new Rect(0, 0, Ui.W, Ui.H), new Color(0.03f, 0.01f, 0.08f, 0.88f));
+            Ui.Text(new Rect(0, 20, Ui.W, 44), "NEW CHARACTER", 34, Ui.Gold2, TextAnchor.MiddleCenter);
+            float ph = Ui.H - 200, pw = ph * 0.75f;
+            Portrait(new Rect((Ui.W - pw) / 2, 72, pw, ph), id, "smile");
+            Ui.Text(new Rect(0, Ui.H - 124, Ui.W, 34), TnName(id), 24, Color.white, TextAnchor.MiddleCenter);
+            Ui.Text(new Rect(Ui.W * 0.2f, Ui.H - 88, Ui.W * 0.6f, 44), TnDesc(id), 12, new Color(1, 1, 1, 0.85f), TextAnchor.MiddleCenter);
+            Ui.Text(new Rect(0, Ui.H - 36, Ui.W, 24), "キャラクター選択に追加されました（押して閉じる）", 11, Ui.Gold2, TextAnchor.MiddleCenter, false);
+            if (GUI.Button(new Rect(0, 0, Ui.W, Ui.H), GUIContent.none, GUIStyle.none)) TnUnlock.NewQueue.RemoveAt(0);
         }
 
         // ---- タイトル ----

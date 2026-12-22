@@ -60,6 +60,15 @@ class P {
   static void Ok(string name, bool cond) => Console.WriteLine((cond ? "  OK   " : "  失敗 ") + name);
   static void Tests() {
     Console.WriteLine("場面テスト:");
+    { var T = typeof(Sereness.TnUnlock); int n0 = Sereness.TnUnlock.UnlockedCount;
+      bool anaBefore = Sereness.TnUnlock.Has("ana");
+      var a1 = Sereness.TnUnlock.Champion("eri", "normal", 1);
+      Ok($"大会キャラ：はじめ{n0}人→エリで無敗優勝で {string.Join("・", a1)} が解放", !anaBefore && a1.Contains("ana") && Sereness.TnUnlock.Has("ana") && a1.Count >= 3);
+      var a2 = Sereness.TnUnlock.Champion("ana", "hard", 2);
+      Ok($"大会キャラ：HARDで優勝で {string.Join("・", a2)} が解放", a2.Contains("serene"));
+      var dd = Sereness.TnUnlock.Defeated("p1c");
+      Ok($"大会キャラ：対戦で勝つと解放（{string.Join("・", dd)}）", Sereness.TnUnlock.Has("p1c"));
+      Ok("大会キャラ：解放は保存される", UnityEngine.PlayerPrefs.GetString("sereness.tnUnl").Contains("serene")); }
     { int okN = 0; for (int t = 0; t < 30; t++) {
         UnityEngine.PlayerPrefs.SetInt("sereness.collInit", 0); UnityEngine.PlayerPrefs.SetString("sereness.owned", ""); UnityEngine.PlayerPrefs.SetString("sereness.packs", "");
         typeof(Sereness.Collection).GetField("owned", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, null);
