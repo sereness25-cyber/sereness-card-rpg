@@ -16,7 +16,9 @@ namespace Sereness
         bool tEquipPick;        // 装備先を選んでいる
         float tCpuT;
         string tTitle;          // 上に出す大会名など
-        Action<bool> tDone;     // 対戦が終わったとき（勝ったか）
+        Action<int> tDone;      // 対戦が終わったとき（勝った方：0＝自分、1＝相手、-1＝引き分け）
+        readonly System.Collections.Generic.List<TCard> tMull = new System.Collections.Generic.List<TCard>();   // 交換するカード
+        bool tBoard;            // 対戦後に「盤面を見る」
         TCard tZoom; TUnit tZoomU; int tZoomOwner;
         bool tLog;
         Vector2 tLogScroll;
@@ -27,9 +29,11 @@ namespace Sereness
         };
         static Color RarityColor(string r) => RarCol[r == "UR" ? 4 : r == "SSR" ? 3 : r == "SR" ? 2 : r == "R" ? 1 : 0];
 
-        public void StartTcg(string title, string myName, System.Collections.Generic.List<string> myDeck, string cpuName, System.Collections.Generic.List<string> cpuDeck, Action<bool> done)
+        /// <summary>first：-1＝ランダム、0＝自分が先攻、1＝後攻。cpuMull：CPU も手札を交換するか（EASY はしない）</summary>
+        public void StartTcg(string title, string myName, System.Collections.Generic.List<string> myDeck, string cpuName, System.Collections.Generic.List<string> cpuDeck, Action<int> done, int first = -1, bool cpuMull = true)
         {
-            tg = Game.New(myName, myDeck, cpuName, cpuDeck);
+            tg = Game.New(myName, myDeck, cpuName, cpuDeck, first, true);
+            tMull.Clear(); tBoard = false; tCpuMull = cpuMull;
             tTitle = title; tDone = done; tSel = null; tAtk = null; tEquipPick = false; tZoom = null; tZoomU = null; tLog = false;
             tCpuT = 1f;
             PlayBgm(UnityEngine.Random.value < 0.5f ? "battle1" : "battle4");
@@ -44,7 +48,7 @@ namespace Sereness
                 pl.shake = Mathf.Max(0, pl.shake - dt); pl.popT = Mathf.Max(0, pl.popT - dt);
                 foreach (var x in pl.chars) { x.shake = Mathf.Max(0, x.shake - dt); x.flash = Mathf.Max(0, x.flash - dt); x.popT = Mathf.Max(0, x.popT - dt); }
             }
-            if (tg.status == "playing" && tg.P(tg.cur).cpu)
+            if (tg.status == "playing" && tg.phase != "mulligan" && tg.P(tg.cur).cpu)
             {
                 tCpuT -= dt * speed;
                 if (tCpuT <= 0) { Cpu.Step(tg, tg.cur); tCpuT = 0.7f; }
@@ -131,7 +135,7 @@ namespace Sereness
             float W = Ui.W, H = Ui.H;
             Ui.Fill(new Rect(0, 0, W, H), new Color(0.13f, 0.07f, 0.19f));
             bool myTurn = g.cur == 0 && g.status == "playing";
-            bool over = tZoom != null || tZoomU != null || tLog || g.status != "playing" || (g.pending != null && g.pending.pi == 0);
+            bool over = tZoom != null || tZoomU != null || tLog || g.status != "playing" || g.phase == "mulligan" || (g.pending != null && g.pending.pi == 0);
             Ui.Block = over;
             var me = g.P(0); var op = g.P(1);
             const float LW = 200, RW = 176;
@@ -253,6 +257,7 @@ namespace Sereness
             else if (g.status == "playing") Ui.Text(new Rect(bx, rp.y + rp.height / 2 - 20, bw, 40), "相手が考えています…", 14, Color.white, TextAnchor.MiddleCenter);
 
             Ui.Block = false;
+            if (g.phase == "mulligan") { MullGUI(g); return; }
             if (tZoom != null || tZoomU != null) ZoomGUI();
             else if (g.pending != null && g.pending.pi == 0 && g.status == "playing") PickGUI(g);
             else if (tLog) TcgLogGUI();
@@ -385,15 +390,54 @@ namespace Sereness
             if (Ui.Button(new Rect(inner.x, inner.yMax - 42, inner.width, 38), "閉じる", 13, new Color(0.3f, 0.3f, 0.4f))) tLog = false;
         }
 
+        bool tCpuMull;
         void TcgOverGUI()
         {
-            bool won = tg.winner == 0;
+            int w = tg.winner; bool won = w == 0;
+            if (tBoard)   // 盤面を見ている：小さなボタンだけ
+            {
+                if (Ui.Button(new Rect(Ui.W / 2 - 110, Ui.H / 2 - 24, 220, 48), "結果に戻る", 15, new Color(0.62f, 0.32f, 0.85f))) tBoard = false;
+                return;
+            }
             Ui.Fill(new Rect(0, 0, Ui.W, Ui.H), new Color(0.03f, 0.01f, 0.08f, 0.8f));
-            Ui.Text(new Rect(0, Ui.H * 0.3f, Ui.W, 60), won ? "勝利！" : "敗北…", 44, won ? Ui.Gold2 : Color.white, TextAnchor.MiddleCenter);
-            Ui.Text(new Rect(20, Ui.H * 0.3f + 64, Ui.W - 40, 40), tg.reason == "" ? "" : (won ? "相手の" : "") + tg.reason, 13, Color.white, TextAnchor.MiddleCenter);
+            Ui.Text(new Rect(0, Ui.H * 0.3f, Ui.W, 60), won ? "勝利！" : w == 1 ? "敗北…" : "引き分け", 44, won ? Ui.Gold2 : Color.white, TextAnchor.MiddleCenter);
+            Ui.Text(new Rect(20, Ui.H * 0.3f + 64, Ui.W - 40, 40), tg.reason, 13, Color.white, TextAnchor.MiddleCenter);
             if (Ui.Button(new Rect(Ui.W / 2 - 160, Ui.H - 90, 320, 54), "つぎへ", 17))
             {
-                var done = tDone; tg = null; done?.Invoke(won);
+                var done = tDone; tg = null; done?.Invoke(w);
+                return;
+            }
+            if (Ui.Button(new Rect(Ui.W / 2 - 100, Ui.H - 140, 200, 38), "盤面を見る", 13, new Color(0.3f, 0.3f, 0.45f))) tBoard = true;
+        }
+
+        // ---- 手札の交換（マリガン） ----
+        void MullGUI(Game g)
+        {
+            var pl = g.P(0);
+            Ui.Fill(new Rect(0, 0, Ui.W, Ui.H), new Color(0.05f, 0.02f, 0.1f, 0.92f));
+            Ui.Text(new Rect(0, 14, Ui.W, 40), "手札の交換", 26, Ui.Gold2, TextAnchor.MiddleCenter);
+            Ui.Text(new Rect(Ui.W * 0.1f, 56, Ui.W * 0.8f, 44),
+                $"交換したいカードを押してください。0〜5枚を1回だけ交換できます。あなたは<b>{(g.first == 0 ? "先攻" : "後攻")}</b>です。" +
+                (g.first == 0 ? "先攻の最初のターンは2枚ドローしますが、キャラは攻撃できません。" : "後攻の最初のターンは、コストを2枚まで置けます。"), 12, Color.white, TextAnchor.MiddleCenter);
+            int n = pl.hand.Count; float gap = 14, ch = Ui.H - 220, cw = Mathf.Min(ch / 1.45f, (Ui.W - 60 - gap * (n - 1)) / Mathf.Max(1, n)); ch = cw * 1.45f;
+            float x0 = (Ui.W - (cw * n + gap * (n - 1))) / 2;
+            for (int i = 0; i < n; i++)
+            {
+                var c = pl.hand[i]; bool m = tMull.Contains(c);
+                var r = new Rect(x0 + i * (cw + gap), 110 + (m ? 14 : 0), cw, ch);
+                DrawCard(r, c.D, null, 0, m, false);
+                if (m)
+                {
+                    Ui.Fill(new Rect(r.x, r.center.y - 16, r.width, 32), new Color(0.75f, 0.2f, 0.3f, 0.9f));
+                    Ui.Text(new Rect(r.x, r.center.y - 16, r.width, 32), "交換する", 14, Color.white, TextAnchor.MiddleCenter, false);
+                }
+                if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { if (m) tMull.Remove(c); else tMull.Add(c); }
+            }
+            if (Ui.Button(new Rect(Ui.W / 2 - 160, Ui.H - 70, 320, 54), tMull.Count > 0 ? $"{tMull.Count}枚交換して開始" : "この手札で開始", 17, new Color(0.75f, 0.2f, 0.3f)))
+            {
+                g.Mulligan(0, tMull.ToList()); tMull.Clear();
+                if (tCpuMull) g.Mulligan(1, g.P(1).hand.Where(h => h.D.cost >= 4).ToList());   // CPU：重いカードを戻す
+                g.Begin(); tCpuT = 1f;
             }
         }
     }

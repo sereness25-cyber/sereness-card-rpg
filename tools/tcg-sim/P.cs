@@ -31,7 +31,7 @@ class P {
           if (!Cpu.Step(g, g.cur)) break; steps++;
         }
       } catch (Exception e) { errs++; if (errs <= 4) Console.WriteLine(e.GetType().Name + ": " + e.Message + "\n" + string.Join("\n", e.StackTrace.Split('\n').Take(5)) + "\n  直前: " + string.Join(" / ", g.log.Skip(Math.Max(0, g.log.Count - 3)))); }
-      if (g.status == "playing") w[2]++; else { w[g.winner]++; reasons[g.reason] = reasons.TryGetValue(g.reason, out var v) ? v + 1 : 1; }
+      if (g.status == "playing" || g.winner < 0) w[2]++; else { w[g.winner]++; reasons[g.reason] = reasons.TryGetValue(g.reason, out var v) ? v + 1 : 1; }
       turns += g.turn;
       if ((r == 7 && Environment.GetEnvironmentVariable("SHOWLOG") == "1") || Environment.GetEnvironmentVariable("SHOWLOG") == "2") Console.WriteLine(string.Join("\n", g.log));
     }
@@ -60,6 +60,12 @@ class P {
   static void Ok(string name, bool cond) => Console.WriteLine((cond ? "  OK   " : "  失敗 ") + name);
   static void Tests() {
     Console.WriteLine("場面テスト:");
+    { var d = Decks.Build("aggro"); var g = Game.New("A", d, "B", Decks.Build("magic"), 0, true);
+      bool waiting = g.phase == "mulligan" && g.turn == 0; var back = g.p[0].hand.Take(3).ToList(); int deckN = g.p[0].deck.Count;
+      g.Mulligan(0, back); g.Begin();
+      Ok("マリガン：3枚交換しても手札と山札の数は同じ、そのあと対戦が始まる", waiting && g.p[0].deck.Count == deckN - 2 && g.p[0].hand.Count == 7 && g.turn == 1 && g.phase == "main"); }
+    { var g = Setup(); g.DamageMaster(0, 99); g.DamageMaster(1, 99); g.Check();
+      Ok("両方のマスターHPが同時に0で引き分け", g.status == "over" && g.winner == -1); }
     { var T = typeof(Sereness.TnUnlock); int n0 = Sereness.TnUnlock.UnlockedCount;
       bool anaBefore = Sereness.TnUnlock.Has("ana");
       var a1 = Sereness.TnUnlock.Champion("eri", "normal", 1);

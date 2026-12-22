@@ -1,6 +1,6 @@
 {
-"version": "0.13.0",
-"note": "大会キャラの解放と、ストーリーのむずかしさを追加",
+"version": "0.14.0",
+"note": "マリガン・引き分け・盤面を見る・対戦を始める画面",
 "files": {
 "Assets/Resources/Sereness/art/S001.jpg": "12443da052c90d2b349913c7d972f755c54174b2",
 "Assets/Resources/Sereness/art/S002.jpg": "da60ac2d12bd7882122385de2f3db5db51f8d19c",
@@ -587,7 +587,7 @@
 "Assets/Resources/Sereness/st/vsbg.jpg": "39f4f1d4a7cbfb81a3ba8ee52de43910bf5ec992",
 "Assets/Sereness/Editor/PlayBig.cs": "d7687b2fefba7d657e27f83ca65c27aa5eea97a9",
 "Assets/Sereness/Editor/Updater.cs": "041a85f142e6cc40d3055477eef3a43504f68ab6",
-"Assets/Sereness/Scripts/App.cs": "95288484b598b4211b56a8cee498d194bc2b280f",
+"Assets/Sereness/Scripts/App.cs": "b10e49df32001dad277c7406936bdeb3a90b8722",
 "Assets/Sereness/Scripts/Battle.cs": "dfea2d6ca31e3898cd12ce91b78cb9b5be0307b5",
 "Assets/Sereness/Scripts/BattleGUI.cs": "dc7b45429e67988ed1698ef44f37c7d9617cb6d0",
 "Assets/Sereness/Scripts/CardLook.cs": "53e2fc481f7f999988bac7fb6608f8c060f8cdd5",
@@ -597,18 +597,19 @@
 "Assets/Sereness/Scripts/DeckGUI.cs": "1fe73b22024c9572b8d47d0a88b070ad21ab4edf",
 "Assets/Sereness/Scripts/Effects.cs": "03f77964b58bc41cede0762af02cdab430a0cb87",
 "Assets/Sereness/Scripts/EffectsCards.cs": "4c11b8b46ec14a82ef70586f14de00d0575e0603",
-"Assets/Sereness/Scripts/FreeGUI.cs": "bf60c0237fc999ef42b8d221b52b580e6ff2500e",
+"Assets/Sereness/Scripts/FreeGUI.cs": "c9375ef2c33c6f759100aad337bb8299aa10dafe",
 "Assets/Sereness/Scripts/Img.cs": "85ac114b96fca44998c37909f7ccb30cc3ff6cf1",
 "Assets/Sereness/Scripts/Json.cs": "4df680dda14bef99e9551633a8b2d4d802e856c3",
 "Assets/Sereness/Scripts/Party.cs": "a7f2807ab2e30edba3a7b1ed9c592326ec8427da",
+"Assets/Sereness/Scripts/SetupGUI.cs": "0f641a93aca2f4e97d7e34d38caeed355977e0ca",
 "Assets/Sereness/Scripts/ShopGUI.cs": "dcad29d6443c2355f9aa4da059d02bda17b1bed5",
-"Assets/Sereness/Scripts/StoryGUI.cs": "0f608788e6d19c6eec827ba21def35e5fe85cb69",
-"Assets/Sereness/Scripts/Tcg.cs": "735882189ef1b7bafb62f421d94572430bfe427f",
+"Assets/Sereness/Scripts/StoryGUI.cs": "49733539bb1d210d5c5a4ec2e3f56813b4caebdc",
+"Assets/Sereness/Scripts/Tcg.cs": "aa8f7a6e1ca1dc90e113574eb3e157cf74e838c4",
 "Assets/Sereness/Scripts/TcgCpu.cs": "f8bb369e38be6c4f6b4a3f92197c9a560b21d77d",
-"Assets/Sereness/Scripts/TcgGUI.cs": "f554b78b2447f344405c2c51304a774278eeadb0",
+"Assets/Sereness/Scripts/TcgGUI.cs": "baf84dfb42faebdf3641977db73b4e54bc3e5bec",
 "Assets/Sereness/Scripts/TnUnlock.cs": "76054bc02757f2b29f5bbfd9ef2309a303a70872",
 "Assets/Sereness/Scripts/Ui.cs": "161005b2c80f65d9eac8deb0eeafe7222607d9d5",
 "Assets/Sereness/Scripts/ZukanGUI.cs": "798d2f6a6981b290a3ad4b6740648240004e54e4",
-"Assets/Sereness/version.txt": "6d07dbd584147f56c91649feb3c1a302b2dfbb56"
+"Assets/Sereness/version.txt": "2a0b6b74462ee34be465e1fb069c1c261af9e36f"
 }
 }

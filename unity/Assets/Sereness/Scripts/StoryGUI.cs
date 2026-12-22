@@ -207,8 +207,9 @@ namespace Sereness
             var D = FcDiffs[Mathf.Clamp(st.diff, 0, 3)];
             var op = Decks.Build(Decks.ThemeOf(TnAi(o)), System.Math.Max(D.rare, st.diff == 0 ? 0 : st.round >= 3 ? 1.0 : st.round * 0.3));
             Cpu.SkipPlay = D.skipPlay; Cpu.SkipAtk = D.skipAtk;
-            StartTcg($"セレネスカード大会 {Rounds[st.round]}", TnName(st.cid), my, TnName(o), op, won =>
+            StartTcg($"セレネスカード大会 {Rounds[st.round]}", TnName(st.cid), my, TnName(o), op, w =>
             {
+                bool won = w == 0;   // 引き分けは負けと同じ（1回戦からやり直し）
                 Cpu.SkipPlay = Cpu.SkipAtk = 0;
                 if (won)
                 {
@@ -220,7 +221,7 @@ namespace Sereness
                 }
                 else { var a = st.attempt + 1; NewStory(st.cid, a); st.lastLose = true; }
                 PlayBgm("select"); Go("story");
-            });
+            }, -1, st.diff > 0);
         }
 
         // ---- 優勝 ----

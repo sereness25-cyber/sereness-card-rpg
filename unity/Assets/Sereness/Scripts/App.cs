@@ -71,6 +71,8 @@ namespace Sereness
                 case "decks": DeckEditGUI(); break;
                 case "shop": ShopGUI(); break;
                 case "fcsel": FreeSelGUI(); break;
+                case "setup": SetupGUI(); break;
+                case "setupover": SetupOverGUI(); break;
                 case "zukan": ZukanGUI(); break;
                 case "fcover": FreeOverGUI(); break;
                 case "packopen": PackOpenGUI(); break;
@@ -98,7 +100,7 @@ namespace Sereness
         // タイトルの絵に描いてあるボタンの場所（絵の大きさに対する %）。ブラウザ版の TITLE_HOT_P と同じ
         // 横画面のタイトル絵（ブラウザ版の TITLE_IMG）。絵に描いてあるボタンの場所（％）
         static readonly (string go, float x1, float y1, float x2, float y2, string label)[] TitleHot = {
-            ("story", 37.0f, 44.4f, 64.9f, 52.6f, "対戦を始める"), ("decks", 38.9f, 54.7f, 63.1f, 60.8f, "デッキ編集"), ("zukan", 38.9f, 62.7f, 63.1f, 68.8f, "カード図鑑"),
+            ("setup", 37.0f, 44.4f, 64.9f, 52.6f, "対戦を始める"), ("decks", 38.9f, 54.7f, 63.1f, 60.8f, "デッキ編集"), ("zukan", 38.9f, 62.7f, 63.1f, 68.8f, "カード図鑑"),
             ("options", 38.9f, 70.5f, 63.1f, 76.5f, "オプション"), ("help", 38.9f, 78.3f, 63.1f, 84.4f, "ヘルプ"), ("quit", 38.9f, 86.2f, 63.1f, 92.2f, "ゲーム終了"),
         };
         // 上に並ぶボタン（ブラウザ版の横画面と同じ）
@@ -115,6 +117,7 @@ namespace Sereness
             else if (go == "decks") { PlayBgm("select"); DecksStart(); }
             else if (go == "shop") { PlayBgm("select"); ShopStart(); }
             else if (go == "fcsel") { PlayBgm("select"); FreeStart(); }
+            else if (go == "setup") { PlayBgm("select"); SetupStart(); }
             else if (go == "zukan") { PlayBgm("select"); ZukanStart(); }
             else if (go == "quit") Application.Quit();
             else soonMsg = label;

@@ -125,7 +125,8 @@ namespace Sereness.Tcg
         public Player P(int i) => p[i];
         public void Log(string s) { log.Add(s); if (log.Count > 400) log.RemoveAt(0); }
 
-        public static Game New(string myName, List<string> myDeck, string cpuName, List<string> cpuDeck, int first = -1)
+        /// <summary>mull＝true なら、手札の交換（マリガン）をしてから Begin() で始める</summary>
+        public static Game New(string myName, List<string> myDeck, string cpuName, List<string> cpuDeck, int first = -1, bool mull = false)
         {
             var g = new Game();
             g.p[0] = g.MakePlayer(myName, myDeck, false);
@@ -134,9 +135,22 @@ namespace Sereness.Tcg
             g.cur = g.first;
             for (int pi = 0; pi < 2; pi++) for (int i = 0; i < Rule.Hand0; i++) g.Draw1(pi);
             g.Log($"{g.p[g.first].name}が先攻");
-            g.StartTurn(g.first);
+            if (mull) g.phase = "mulligan"; else g.StartTurn(g.first);
             return g;
         }
+
+        /// <summary>手札の交換：選んだカードを山札に戻して切りなおし、同じ枚数を引く（1回だけ）</summary>
+        public void Mulligan(int pi, List<Card> back)
+        {
+            var pl = p[pi]; back = back.Where(c => pl.hand.Contains(c)).ToList();
+            if (back.Count == 0) return;
+            foreach (var c in back) pl.hand.Remove(c);
+            pl.deck.AddRange(back); Shuffle(pl.deck);
+            for (int i = 0; i < back.Count; i++) { pl.hand.Add(pl.deck[pl.deck.Count - 1]); pl.deck.RemoveAt(pl.deck.Count - 1); }
+            Log($"{pl.name}は手札を{back.Count}枚交換した");
+        }
+        /// <summary>マリガンのあと、対戦を始める</summary>
+        public void Begin() { if (phase == "mulligan") StartTurn(first); }
 
         /// <summary>次の対戦で自分が使う進化デッキ（null ならデッキから自動）</summary>
         public static List<string> MyEvo;
@@ -405,7 +419,7 @@ namespace Sereness.Tcg
             if (!battle) n = Effects.MasterReduce(this, pi, n);
             if (n <= 0) return;
             pl.hp = Mathf.Max(0, pl.hp - n); pl.shake = 0.4f; pl.pop = "-" + n; pl.popT = 1.1f;
-            if (pl.hp <= 0) Lose(pi, "マスターHPが0になった");
+            // 負けの判定は Check() でまとめて行う（両方が同時に0なら引き分け）
         }
         public void HealMaster(int pi, int n)
         {
@@ -468,6 +482,8 @@ namespace Sereness.Tcg
                         if (Owner(x) == pi && CurHp(pi, x) <= 0) { Destroy(x, "damage"); any = true; }
                 if (!any) break;
             }
+            if (status == "playing" && p[0].hp <= 0 && p[1].hp <= 0)
+            { status = "over"; winner = -1; reason = "両者が同時に敗北条件を満たした（引き分け）"; pending = null; pickQ.Clear(); After.Clear(); Log(reason); return; }
             for (int pi = 0; pi < 2; pi++) if (p[pi].hp <= 0) Lose(pi, "マスターHPが0になった");
         }
 
