@@ -14,14 +14,16 @@ namespace Sereness
         SkillDef pendSkill;
         Vector2 popScroll;
         int lastArea = 0;
+        bool btWinDone;   // 勝ったときの処理（ダンジョンのドロップなど）をしたか
         static readonly string[] SpeedLabel = { "", "▶ ×1", "▶▶ ×2", "▶▶▶ ×3" };
 
         void StartBattle(int area, string kind)
         {
             lastArea = area;
-            bt = Battle.Start(area, kind);
+            bt = Battle.Start(area, kind, 1, dg);
+            btWinDone = false;
             popup = null; stepT = 0.6f;
-            PlayBgm(kind == "boss" ? "battle3" : kind == "strong" ? "battle2" : "battle0");
+            PlayBgm(kind == "boss" || kind == "hidden" ? "battle3" : kind == "strong" ? "battle2" : "battle0");
             Go("battle");
         }
 
@@ -47,7 +49,8 @@ namespace Sereness
         void AreasGUI()
         {
             TopBar("カードバトルRPG", "title");
-            Ui.Text(new Rect(300, 12, Ui.W - 520, 34), $"パーティ：{string.Join("・", Party.Members.Select(id => $"{Db.Chars[id].name} Lv{Party.Get(id).lv}"))}\nコイン {Party.Coins}・やくそう {Party.Herb}", 11, Ui.Gold2);
+            Ui.Block = dgPickA >= 0 || dgAreaMsg != null;
+            Ui.Text(new Rect(300, 12, Ui.W - 520, 34), $"パーティ：{string.Join("・", Party.Members.Select(id => $"{Db.Chars[id].name} Lv{Party.Get(id).lv}"))}\nコイン {Party.Coins}・やくそう {Party.Herb}・上やくそう {Party.HHerb}・脱出の羽 {Party.Esc}", 11, Ui.Gold2);
             if (Ui.Button(new Rect(Ui.W - 210, 10, 200, 34), "全員を回復する（宿屋）", 12, new Color(0.15f, 0.45f, 0.3f))) { Party.HealAll(); Party.Herb = Mathf.Max(Party.Herb, 3); }
             var area = new Rect(12, 54, Ui.W - 24, Ui.H - 62);
             var list = Db.Areas;
@@ -58,14 +61,20 @@ namespace Sereness
                 var A = list[i]; float y = (i / 2) * rowH, x = (i % 2) * (colW + 10), w = colW;
                 Ui.Box(new Rect(x, y, w, rowH - 6), Ui.Panel, new Color(Ui.Gold.r, Ui.Gold.g, Ui.Gold.b, 0.6f), 1);
                 Ui.Cover(new Rect(x + 2, y + 2, 54, rowH - 10), Img.Card(J.S(A, "bg")));
-                int rec = J.L(J.G(A, "bosses")).Select(b => J.I(b, "lv")).DefaultIfEmpty(5).Max();
-                Ui.Text(new Rect(x + 62, y + 4, w - 250, 22), J.S(A, "name"), 14, Color.white, TextAnchor.UpperLeft, false);
-                Ui.Text(new Rect(x + 62, y + 26, w - 250, 20), $"{J.S(A, "tier")}・推奨Lv.{rec}", 11, Ui.Gold2, TextAnchor.UpperLeft, false);
-                if (Ui.Button(new Rect(x + w - 186, y + 10, 58, 36), "戦闘", 12)) StartBattle(i, null);
-                if (Ui.Button(new Rect(x + w - 124, y + 10, 58, 36), "強敵", 12, new Color(0.55f, 0.15f, 0.2f))) StartBattle(i, "strong");
-                if (Ui.Button(new Rect(x + w - 62, y + 10, 58, 36), "ボス", 12, new Color(0.45f, 0.08f, 0.15f))) StartBattle(i, "boss");
+                int id = J.I(A, "id"); var dr = Dungeon.Rec(id); bool open = Dungeon.Open(id); var fl = Dungeon.Floors(A);
+                Ui.Text(new Rect(x + 62, y + 4, w - 200, 22), J.S(A, "name") + (dr.first ? "　<color=#7fe0a0><size=11>クリア済み</size></color>" : ""), 14, Color.white, TextAnchor.UpperLeft, false);
+                Ui.Text(new Rect(x + 62, y + 26, w - 200, 20), open ? $"{J.S(A, "tier")}・{fl[0]}〜{fl[1]}階・推奨Lv.{Dungeon.RecLv(A, 0)}" : (id >= 8 && id <= 16 ? "黒の塔をクリアすると入れる" : "はじまりの街道をクリアすると入れる"), 11, open ? Ui.Gold2 : new Color(1, 1, 1, 0.5f), TextAnchor.UpperLeft, false);
+                if (Ui.Button(new Rect(x + w - 130, y + 10, 124, 36), open ? "入る ▶" : "未解放", 13, new Color(0.45f, 0.2f, 0.6f), open)) dgPickA = i;
             }
             GUI.EndScrollView();
+            Ui.Block = false;
+            if (dgPickA >= 0) DgPickGUI();
+            else if (dgAreaMsg != null)
+            {
+                Dialog(out var inner, "全滅…");
+                Ui.Text(new Rect(inner.x, inner.y, inner.width, inner.height - 56), dgAreaMsg, 14, Color.white);
+                if (Ui.Button(new Rect(inner.x, inner.yMax - 46, inner.width, 42), "OK", 15)) dgAreaMsg = null;
+            }
         }
 
         // ---- 戦闘 ----
@@ -275,6 +284,7 @@ namespace Sereness
         {
             Ui.Fill(new Rect(0, 0, Ui.W, Ui.H), new Color(0.03f, 0.01f, 0.08f, 0.85f));
             float y = Ui.H * 0.14f;
+            if (b.phase == "win" && !btWinDone) { btWinDone = true; DgOnWin(b); }
             string title = b.phase == "win" ? (b.isBoss ? "ボス撃破！" : "勝利！") : b.phase == "lose" ? "全滅してしまった…" : "うまく逃げられた";
             Ui.Text(new Rect(0, y, Ui.W, 50), title, 34, b.phase == "win" ? Ui.Gold2 : Color.white, TextAnchor.MiddleCenter);
             y += 64;
@@ -287,6 +297,12 @@ namespace Sereness
             }
             else if (b.phase == "lose") { Ui.Text(new Rect(24, y, Ui.W - 48, 40), "HPを回復して、もう一度挑戦しよう。", 13, Color.white, TextAnchor.MiddleCenter); }
             float by = Ui.H - 64, bw = 260;
+            if (dg != null)
+            {
+                string lbl = b.phase == "lose" ? "エリア選択へ" : b.phase == "win" && b.kind == "boss" ? "クリア報酬へ ▶" : "先へ進む ▶";
+                if (Ui.Button(new Rect(Ui.W / 2 - 160, by, 320, 48), lbl, 16, new Color(0.62f, 0.32f, 0.85f))) DgAfterBattle(b);
+                return;
+            }
             if (Ui.Button(new Rect(Ui.W / 2 - bw - 8, by, bw, 48), "もう一度戦う", 15)) { StartBattle(lastArea, b.kind); return; }
             if (Ui.Button(new Rect(Ui.W / 2 + 8, by, bw, 48), "エリア選択へ", 15, new Color(0.3f, 0.3f, 0.45f))) { bt = null; PlayBgm("select"); Go("areas"); }
         }

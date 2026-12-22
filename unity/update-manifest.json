@@ -1,6 +1,6 @@
 {
-"version": "0.20.0",
-"note": "対戦画面のテーマ切り替え・パック収録の編集",
+"version": "0.21.0",
+"note": "RPGのダンジョン（扉カードを選んで進む）",
 "files": {
 "Assets/Resources/Sereness/art/S001.jpg": "12443da052c90d2b349913c7d972f755c54174b2",
 "Assets/Resources/Sereness/art/S002.jpg": "da60ac2d12bd7882122385de2f3db5db51f8d19c",
@@ -604,14 +604,16 @@
 "Assets/Resources/Sereness/th/top_gothic.png": "00acf195b4e520cd63c4c5a485ec423ad91bc6d4",
 "Assets/Sereness/Editor/PlayBig.cs": "d7687b2fefba7d657e27f83ca65c27aa5eea97a9",
 "Assets/Sereness/Editor/Updater.cs": "041a85f142e6cc40d3055477eef3a43504f68ab6",
-"Assets/Sereness/Scripts/App.cs": "41aa9708b14b3e47032064d0ab7d4a238cda08fc",
-"Assets/Sereness/Scripts/Battle.cs": "dfea2d6ca31e3898cd12ce91b78cb9b5be0307b5",
-"Assets/Sereness/Scripts/BattleGUI.cs": "dc7b45429e67988ed1698ef44f37c7d9617cb6d0",
+"Assets/Sereness/Scripts/App.cs": "5ad63d93654864bfb11cadc2e1d85b6b1e8af93a",
+"Assets/Sereness/Scripts/Battle.cs": "9851e85bbe940277f5037f4ae0518be0c76e52d0",
+"Assets/Sereness/Scripts/BattleGUI.cs": "2fbd6a4a1256059589ac26a6f6343f5f0c3c52e9",
 "Assets/Sereness/Scripts/CardLook.cs": "53e2fc481f7f999988bac7fb6608f8c060f8cdd5",
 "Assets/Sereness/Scripts/Collection.cs": "30d03eaf1adcecbe2d5b15bce2486a42ff86568b",
 "Assets/Sereness/Scripts/Db.cs": "88270f34df2626cb24898d073f71c13c91fc3be3",
 "Assets/Sereness/Scripts/DeckEditGUI.cs": "ca61235d99f56ae000fc7333f88f1e24acb4fd00",
 "Assets/Sereness/Scripts/DeckGUI.cs": "1fe73b22024c9572b8d47d0a88b070ad21ab4edf",
+"Assets/Sereness/Scripts/Dungeon.cs": "6207bbf4a8d7e81f4906e931bea664cf65f0c05d",
+"Assets/Sereness/Scripts/DungeonGUI.cs": "be244ca1aed448c2c27ee9cb0fa8c88168ec4367",
 "Assets/Sereness/Scripts/Effects.cs": "4bb95e1d7793d3c6b0c975d150a1f004e852dda6",
 "Assets/Sereness/Scripts/EffectsCards.cs": "2a969bccc7abe6b59e73d2bd035d4b515d03e39d",
 "Assets/Sereness/Scripts/FreeGUI.cs": "eb6bbee92225452ef983a278b0e30b9b670689fa",
@@ -619,7 +621,7 @@
 "Assets/Sereness/Scripts/Json.cs": "4df680dda14bef99e9551633a8b2d4d802e856c3",
 "Assets/Sereness/Scripts/OptionsGUI.cs": "cedff5eaf64010be2a94c08fbfe18b602480afc3",
 "Assets/Sereness/Scripts/PackEditGUI.cs": "eabd0462c9612a40585aa3ddf9efcd70f777c1b5",
-"Assets/Sereness/Scripts/Party.cs": "a7f2807ab2e30edba3a7b1ed9c592326ec8427da",
+"Assets/Sereness/Scripts/Party.cs": "7e06f359ea9c9a8c8be9bf12212f5084ee0b4af4",
 "Assets/Sereness/Scripts/Profile.cs": "995b014ab4ed695e58f90bde661abed33d24c8d8",
 "Assets/Sereness/Scripts/ProfileGUI.cs": "433ea2858d6a2bbbda4d21c7b5a4871fd45724d8",
 "Assets/Sereness/Scripts/SetupGUI.cs": "fc86411bb18ef6fbbdf39fc4b0a44e838895792b",
@@ -638,6 +640,6 @@
 "Assets/Sereness/Scripts/TowerGUI.cs": "a3ae6794fa289ccd1b42907887bca9d423c0c70f",
 "Assets/Sereness/Scripts/Ui.cs": "715f02af8126879e898f4178f2fbfb4d48d07e15",
 "Assets/Sereness/Scripts/ZukanGUI.cs": "798d2f6a6981b290a3ad4b6740648240004e54e4",
-"Assets/Sereness/version.txt": "a76a868aac358d65f7a7689376476d5e600fd3ea"
+"Assets/Sereness/version.txt": "b1f053b22f10276cb9f6e78c66d575e98a225350"
 }
 }

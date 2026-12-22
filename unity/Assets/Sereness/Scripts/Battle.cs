@@ -71,16 +71,24 @@ namespace Sereness
         }
 
         /// <summary>戦闘を始める。kind は null（ふつう）／"strong"／"boss"</summary>
-        public static Battle Start(int areaIndex, string kind, double diffMul = 1)
+        /// <summary>dg：ダンジョンの中なら、その階・ボスの番号・難易度の倍率を使う</summary>
+        public static Battle Start(int areaIndex, string kind, double diffMul = 1, Dungeon dg = null)
         {
             var A = Db.Areas[areaIndex];
-            var b = new Battle { area = areaIndex, kind = kind, isBoss = kind == "boss" };
+            if (kind == "rand") kind = null;
+            var b = new Battle { area = areaIndex, kind = kind, isBoss = kind == "boss" || kind == "hidden" };
             var lvr = J.L(J.G(A, "lv"));
             int lo = lvr.Count > 0 ? (int)(double)lvr[0] : 1, hi = lvr.Count > 1 ? (int)(double)lvr[1] : lo;
-            if (kind == "boss")
+            if (dg != null) { diffMul = Dungeon.Diffs[dg.diff].m; lo = lo + Mathf.RoundToInt((hi - lo) * dg.f / (float)Mathf.Max(1, dg.n - 1)); }
+            if (kind == "hidden")
+            {
+                var h = J.G(A, "hidden");
+                b.foes.Add(Foe(J.S(h, "cid"), J.I(h, "lv"), "boss"));
+            }
+            else if (kind == "boss")
             {
                 var bs = J.L(J.G(A, "bosses"));
-                var bo = bs[Random.Range(0, bs.Count)];
+                var bo = bs[dg != null ? Mathf.Clamp(dg.boss, 0, bs.Count - 1) : Random.Range(0, bs.Count)];
                 b.foes.Add(Foe(J.S(bo, "cid"), J.I(bo, "lv"), "boss"));
             }
             else if (kind == "strong")
@@ -93,7 +101,7 @@ namespace Sereness
                 var fs = J.L(J.G(A, "foes"));
                 int n = 1 + Random.Range(0, 3);
                 for (int i = 0; i < n; i++)
-                    b.foes.Add(Foe(J.Str(fs[Random.Range(0, fs.Count)]), Mathf.Max(1, Random.Range(lo, hi + 1) - (n > 2 ? 1 : 0)), null));
+                    b.foes.Add(Foe(J.Str(fs[Random.Range(0, fs.Count)]), Mathf.Max(1, (dg != null ? lo + Random.Range(0, 3) : Random.Range(lo, hi + 1)) - (n > 2 ? 1 : 0)), null));
             }
             if (diffMul != 1) foreach (var f in b.foes) { f.hp = f.max = Mathf.RoundToInt((float)(f.max * diffMul)); f.atk = Mathf.RoundToInt((float)(f.atk * diffMul)); f.def = Mathf.RoundToInt((float)(f.def * diffMul)); }
             // 同じ名前の敵には A・B・C を付ける

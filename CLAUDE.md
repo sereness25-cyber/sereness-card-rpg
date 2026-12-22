@@ -45,6 +45,7 @@
   オプション（CPUの速さ・BGM・音量・ストーリーの会話）とヘルプは `OptionsGUI.cs`（設定の値は `Options`、`StoryEvGUI.cs` の下）。
   対戦のできごとは `Game.OnEvent`（`Ev("summon"/"draw"/"fx"...)`）で画面に届く。セリフ・効果発動／ドローの演出は `TcgFxGUI.cs`、効果音は `Sfx.cs`（プログラムで音を作る）。
   対戦画面のテーマ（9種類）は `ThemeGUI.cs`（画像は `Resources/Sereness/th/`＝ブラウザ版の TH2 から取り出したもの）。パック収録の編集は `PackEditGUI.cs`（`CardDef.SetPack`、PlayerPrefs `sereness.packMap`）。
+  RPGのダンジョンは `Dungeon.cs`（部屋選び・扉・宝箱8ランク・ランダム装備 `Gear`・難易度・クリア記録 PlayerPrefs `sereness.dg.<エリアid>`）と `DungeonGUI.cs`。戦闘は `Battle.Start(..., dg)`、持ち物は `Party.Eq`/`Party.Gear`/`HHerb`/`Esc`。
   デッキは `DeckGUI.cs`（`DeckStore` が PlayerPrefs に保存）。自分の進化デッキは `Game.MyEvo` で渡す。
   `tools/tcg-sim` は最初に「場面テスト」（進化・リュシエル・ルッカなど）をして、そのあと400試合まわす。
 - 戦闘のロジックを変えたら `dotnet run --project tools/battle-sim`（Unity なしで戦闘を300回回す）でエラーが出ないか確かめる。

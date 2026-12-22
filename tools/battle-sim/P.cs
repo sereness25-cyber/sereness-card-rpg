@@ -10,4 +10,20 @@ for(int r=0;r<300;r++){foreach(var id in new[]{"eri","ana","p01","liz","lum","st
     if(k<2&&L.Count>0)b.Choose(i,"技",L[UnityEngine.Random.Range(0,L.Count)],UnityEngine.Random.Range(0,3));else b.Choose(i,new[]{"攻","気","防","薬","攻","攻"}[k]);}
    if(r%7==0){b.pick.Clear();b.AutoPick();}b.Go();}else b.Step();}
  if(b.phase=="win")wins++;else if(b.phase=="lose")loses++;}catch(Exception e){errs++;if(errs<4)Console.WriteLine(e);}}
-Console.WriteLine($"win {wins} lose {loses} err {errs}");var c0=Party.Get("eri");Console.WriteLine($"eri lv {c0.lv} skills {Party.Skills("eri").Count}");}}
+Console.WriteLine($"win {wins} lose {loses} err {errs}");
+ // ダンジョン：入る→扉を選ぶ→戦闘（オート）→ボスでクリア、を何回も
+ {int clr=0,die=0,derr=0,doors=0,stuck=0;var kinds=new System.Collections.Generic.Dictionary<string,int>();
+  foreach(var id in new[]{"eri","ana","p01"}){var c=Party.Get(id);while(c.lv<300)Party.LvUp(id);}Party.Members=new[]{"eri","ana","p01"}.ToList();
+  for(int r=0;r<200;r++){int ai=r%Db.Areas.Count;Party.HealAll();var g=Dungeon.Enter(ai,r%3);
+   try{for(int step=0;step<400;step++){var ds=g.Doors();if(ds.Count<1||ds.Count>3)throw new Exception("doors "+ds.Count);
+     foreach(var d in ds){kinds[d.t]=kinds.TryGetValue(d.t,out var k)?k+1:1;if(g.CardImg(d,0)==null&&d.t!="secret")throw new Exception("img "+d.t);}
+     doors++;var t=g.Choose(UnityEngine.Random.Range(0,ds.Count),out var bk);
+     if(bk!=null){var b=Battle.Start(ai,bk=="rand"?null:bk,1,g);for(int q=0;q<600&&(b.phase=="pick"||b.phase=="run");q++){if(b.phase=="pick"){b.AutoPick();b.Go();}else b.Step();}
+      if(b.phase=="lose"){die++;break;}if(b.phase!="win"){stuck++;break;}g.Drops(b);if(bk=="hidden")g.HiddenClear();
+      if(bk=="boss"){g.Clear(out var un,out var fn);clr++;break;}}}
+   }catch(Exception e){derr++;if(derr<4)Console.WriteLine(e);}}
+  var rec=Dungeon.Rec(1);
+  Console.WriteLine($"dungeon clear {clr} wipe {die} stuck {stuck} err {derr} doors {doors} gear {Party.Gear.Count} eq {Party.Eq.Values.Sum()} herb {Party.Herb}/{Party.HHerb}/{Party.Esc} rec1 first={rec.first} open={rec.open} laps={string.Join(",",rec.laps)}");
+  Console.WriteLine(string.Join(" ",kinds.Select(kv=>kv.Key+":"+kv.Value)));
+  var gs=Party.Gear.Values.GroupBy(x=>x.rar).Select(x=>x.Key+":"+x.Count());Console.WriteLine("rar "+string.Join(" ",gs));
+  var any=Party.Gear.Values.First();Console.WriteLine("例 "+any.rar+" "+any.nm+" "+Dungeon.GearStat(any));}var c0=Party.Get("eri");Console.WriteLine($"eri lv {c0.lv} skills {Party.Skills("eri").Count}");}}
