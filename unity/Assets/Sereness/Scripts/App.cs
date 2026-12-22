@@ -69,6 +69,7 @@ namespace Sereness
                 case "decks": DeckEditGUI(); break;
                 case "shop": ShopGUI(); break;
                 case "fcsel": FreeSelGUI(); break;
+                case "zukan": ZukanGUI(); break;
                 case "fcover": FreeOverGUI(); break;
                 case "packopen": PackOpenGUI(); break;
                 default: TitleGUI(); break;
@@ -96,6 +97,7 @@ namespace Sereness
             else if (go == "decks") { PlayBgm("select"); DecksStart(); }
             else if (go == "shop") { PlayBgm("select"); ShopStart(); }
             else if (go == "fcsel") { PlayBgm("select"); FreeStart(); }
+            else if (go == "zukan") { PlayBgm("select"); ZukanStart(); }
             else if (go == "quit") Application.Quit();
             else soonMsg = label;
         }

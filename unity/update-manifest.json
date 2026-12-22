@@ -1,6 +1,6 @@
 {
-"version": "0.11.0",
-"note": "フリーマッチ（コンピュータ対戦）を追加",
+"version": "0.12.0",
+"note": "カード図鑑を追加",
 "files": {
 "Assets/Resources/Sereness/art/S001.jpg": "12443da052c90d2b349913c7d972f755c54174b2",
 "Assets/Resources/Sereness/art/S002.jpg": "da60ac2d12bd7882122385de2f3db5db51f8d19c",
@@ -587,7 +587,7 @@
 "Assets/Resources/Sereness/st/vsbg.jpg": "39f4f1d4a7cbfb81a3ba8ee52de43910bf5ec992",
 "Assets/Sereness/Editor/PlayBig.cs": "d7687b2fefba7d657e27f83ca65c27aa5eea97a9",
 "Assets/Sereness/Editor/Updater.cs": "041a85f142e6cc40d3055477eef3a43504f68ab6",
-"Assets/Sereness/Scripts/App.cs": "b8ae84153b1476e9bbf7541dbf5d30d028fdac4d",
+"Assets/Sereness/Scripts/App.cs": "930536f7f7e04f8997355ba589bfa4b73b9aab83",
 "Assets/Sereness/Scripts/Battle.cs": "dfea2d6ca31e3898cd12ce91b78cb9b5be0307b5",
 "Assets/Sereness/Scripts/BattleGUI.cs": "dc7b45429e67988ed1698ef44f37c7d9617cb6d0",
 "Assets/Sereness/Scripts/CardLook.cs": "53e2fc481f7f999988bac7fb6608f8c060f8cdd5",
@@ -607,6 +607,7 @@
 "Assets/Sereness/Scripts/TcgCpu.cs": "f8bb369e38be6c4f6b4a3f92197c9a560b21d77d",
 "Assets/Sereness/Scripts/TcgGUI.cs": "f554b78b2447f344405c2c51304a774278eeadb0",
 "Assets/Sereness/Scripts/Ui.cs": "161005b2c80f65d9eac8deb0eeafe7222607d9d5",
-"Assets/Sereness/version.txt": "4e7c5e5c024f4c8677753116a5b6c7bd70d6eda0"
+"Assets/Sereness/Scripts/ZukanGUI.cs": "798d2f6a6981b290a3ad4b6740648240004e54e4",
+"Assets/Sereness/version.txt": "adfd0554b353125ecbfc16846270d128d7dbd160"
 }
 }
