@@ -138,11 +138,13 @@ namespace Sereness.Tcg
             return g;
         }
 
+        /// <summary>次の対戦で自分が使う進化デッキ（null ならデッキから自動）</summary>
+        public static List<string> MyEvo;
         Player MakePlayer(string name, List<string> deck, bool cpu)
         {
             var pl = new Player { name = name, cpu = cpu };
             foreach (var id in deck) pl.deck.Add(new Card { uid = uid++, id = id });
-            foreach (var id in Decks.EvoFor(deck)) pl.evo.Add(new Card { uid = uid++, id = id });
+            foreach (var id in (!cpu && MyEvo != null ? MyEvo : Decks.EvoFor(deck))) pl.evo.Add(new Card { uid = uid++, id = id });
             Shuffle(pl.deck);
             return pl;
         }

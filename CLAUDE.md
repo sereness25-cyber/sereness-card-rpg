@@ -33,6 +33,7 @@
 - カードバトル（`Tcg.cs` `TcgCpu.cs` `Effects.cs`）を変えたら `dotnet run --project tools/tcg-sim`（CPU同士で200回対戦）で確かめる。
   カードの効果は `EffectsCards.cs` に1枚ずつ書く（`On("S012", summon: ...)` など）。共通の道具・攻撃や軽減のフックは `Effects.cs`。
   登録したカードだけ「効果つき」（いまは234枚すべて）。進化デッキは `Decks.EvoFor` がデッキから自動で作る。
+  デッキは `DeckGUI.cs`（`DeckStore` が PlayerPrefs に保存）。自分の進化デッキは `Game.MyEvo` で渡す。
   `tools/tcg-sim` は最初に「場面テスト」（進化・リュシエル・ルッカなど）をして、そのあと400試合まわす。
 - 戦闘のロジックを変えたら `dotnet run --project tools/battle-sim`（Unity なしで戦闘を300回回す）でエラーが出ないか確かめる。
 - **ユーザーの Unity は自動更新する**（`unity/Assets/Sereness/Editor/Updater.cs`）。Unity を開くと GitHub の
