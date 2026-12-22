@@ -60,6 +60,13 @@ class P {
   static void Ok(string name, bool cond) => Console.WriteLine((cond ? "  OK   " : "  失敗 ") + name);
   static void Tests() {
     Console.WriteLine("場面テスト:");
+    { int c0 = Sereness.Party.Coins, p0 = Sereness.Collection.Unopened.Count;
+      Sereness.Profile.GainExp(80);
+      Ok($"レベル：80EXPでLv2、コイン+200", Sereness.Profile.Lv == 2 && Sereness.Profile.Exp == 0 && Sereness.Party.Coins == c0 + 200);
+      int need = 0; for (int lv = 2; lv < 10; lv++) need += Sereness.Profile.Need(lv);
+      Sereness.Profile.GainExp(need + 5);
+      Ok($"レベル：まとめてLv10（ジェム{Sereness.Profile.Gems}・パック+{Sereness.Collection.Unopened.Count - p0}・アイコン6）", Sereness.Profile.Lv == 10 && Sereness.Profile.Exp == 5 && Sereness.Profile.Gems == 200 && Sereness.Collection.Unopened.Count - p0 == 2 && Sereness.Profile.HasIcon(6) && Sereness.Profile.LvUps.Count == 9);
+      Ok("レベル：経験値の表（フリー勝ち60・ストーリー勝ち120）", Sereness.Profile.ExpTable["cpu"].win == 60 && Sereness.Profile.ExpTable["story"].win == 120); }
     { var d = Decks.Build("aggro"); var g = Game.New("A", d, "B", Decks.Build("magic"), 0, true);
       bool waiting = g.phase == "mulligan" && g.turn == 0; var back = g.p[0].hand.Take(3).ToList(); int deckN = g.p[0].deck.Count;
       g.Mulligan(0, back); g.Begin();

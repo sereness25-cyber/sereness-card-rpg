@@ -54,8 +54,9 @@ namespace Sereness
         {
             Ui.Begin();
             Ui.Fill(new Rect(0, 0, Ui.W, Ui.H), new Color(0.12f, 0.07f, 0.17f));
-            bool newChar = TnUnlock.NewQueue.Count > 0 && screen != "tcg" && screen != "story_vs" && screen != "battle";
-            GUI.enabled = !newChar;
+            bool calm = screen != "tcg" && screen != "story_vs" && screen != "battle";
+            bool lvUp = Profile.LvUps.Count > 0 && calm, newChar = !lvUp && TnUnlock.NewQueue.Count > 0 && calm;
+            GUI.enabled = !newChar && !lvUp;
             switch (screen)
             {
                 case "title": TitleGUI(); break;
@@ -72,6 +73,8 @@ namespace Sereness
                 case "shop": ShopGUI(); break;
                 case "fcsel": FreeSelGUI(); break;
                 case "setup": SetupGUI(); break;
+                case "profile": ProfileGUI(); break;
+                case "lvroad": LvRoadGUI(); break;
                 case "setupover": SetupOverGUI(); break;
                 case "zukan": ZukanGUI(); break;
                 case "fcover": FreeOverGUI(); break;
@@ -79,7 +82,8 @@ namespace Sereness
                 default: TitleGUI(); break;
             }
             GUI.enabled = true;
-            if (newChar) NewCharGUI();
+            if (lvUp) LvUpGUI();
+            else if (newChar) NewCharGUI();
         }
 
         // 新しいキャラクターが使えるようになった（押すと閉じる）
@@ -148,8 +152,12 @@ namespace Sereness
                 if (Ui.Button(new Rect(x, y, w, 28), c.label, 12, new Color(0.12f, 0.08f, 0.2f, 0.85f))) TitleGo(c.go, c.label);
                 x -= 6;
             }
-            Ui.Box(new Rect(8, y, 130, 28), new Color(0.12f, 0.08f, 0.2f, 0.85f), Ui.Gold, 1);
-            Ui.Text(new Rect(8, y, 130, 28), $"{Party.Coins:N0} コイン", 12, Ui.Gold2, TextAnchor.MiddleCenter, false);
+            // 2段目の左：レベル（押すとプロフィール）・ジェム・コイン
+            var lr = new Rect(8, y + 34, 96, 30); LvChip(lr);
+            if (!Ui.Block && GUI.Button(lr, GUIContent.none, GUIStyle.none)) { PlayBgm("select"); ProfileStart(); }
+            GemChip(new Rect(110, y + 34, 140, 30));
+            Ui.Box(new Rect(256, y + 34, 130, 30), new Color(0.12f, 0.08f, 0.2f, 0.85f), Ui.Gold, 1);
+            Ui.Text(new Rect(256, y + 34, 130, 30), $"{Party.Coins:N0} コイン", 12, Ui.Gold2, TextAnchor.MiddleCenter, false);
             if (soonMsg == null)
             {
                 foreach (var h in TitleHot)

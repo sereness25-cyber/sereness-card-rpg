@@ -54,6 +54,14 @@ namespace Sereness
             int un = Collection.Unopened.Count;
             if (Ui.Button(new Rect(x + (bw + 8) / 2, y, (bw - 8) / 2, 40), $"未開封パック（{un}）", 13, new Color(0.45f, 0.35f, 0.15f), un > 0)) OpenNext();
             y += 48;
+            if (pk.Pool.Any(c => c.rarity == "UR"))
+            {
+                bool gc = Profile.Gems >= Collection.UrPackGems;
+                if (Ui.Button(new Rect(x, y, bw, 40), $"◆ UR確定パック（{Collection.UrPackGems}ジェム）", 13, new Color(0.4f, 0.28f, 0.7f), gc))
+                { var p = Collection.BuyUr(pk); if (p != null) StartOpen(p); }
+                Ui.Text(new Rect(x, y + 42, bw, 18), $"5枚入り。最後の1枚はURが確定　所持 ◆{Profile.Gems:N0}", 10, new Color(0.85f, 0.8f, 1f), TextAnchor.MiddleLeft, false);
+                y += 64;
+            }
             Ui.Text(new Rect(x, y, bw, 20), $"持っているカード {Collection.Kinds}種類", 11, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleLeft, false);
             if (shopMsgT > 0) { shopMsgT -= Time.deltaTime; Ui.Fill(new Rect(Ui.W / 2 - 200, Ui.H - 70, 400, 30), new Color(0, 0, 0, 0.8f)); Ui.Text(new Rect(Ui.W / 2 - 200, Ui.H - 70, 400, 30), shopMsg, 12, Ui.Gold2, TextAnchor.MiddleCenter, false); }
             Ui.Block = false;

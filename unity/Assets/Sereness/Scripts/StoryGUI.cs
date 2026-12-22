@@ -210,6 +210,7 @@ namespace Sereness
             StartTcg($"セレネスカード大会 {Rounds[st.round]}", TnName(st.cid), my, TnName(o), op, w =>
             {
                 bool won = w == 0;   // 引き分けは負けと同じ（1回戦からやり直し）
+                st.got.Add($"経験値 +{Profile.BattleExp("story", w)}");
                 Cpu.SkipPlay = Cpu.SkipAtk = 0;
                 if (won)
                 {
@@ -217,6 +218,7 @@ namespace Sereness
                     int c = RoundCoin[st.round]; Party.Coins += c; st.got.Add($"{Rounds[st.round]}：{c}コイン");
                     st.lastLose = false; st.round++;
                     if (st.round >= 5) { st.cleared = true; st.round = 4; Party.Coins += 5000; st.got.Add("優勝：5000コイン");
+                        if (Profile.GrantIcon(16)) st.got.Add("キャラクターアイコン No.17");
                         foreach (var nu in TnUnlock.Champion(st.cid, FcDiffs[st.diff].k, st.attempt)) st.got.Add($"新キャラクター「{TnName(nu)}」解放"); PlayBgm("title"); Go("story_champ"); return; }
                 }
                 else { var a = st.attempt + 1; NewStory(st.cid, a); st.lastLose = true; }

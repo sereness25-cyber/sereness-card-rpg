@@ -20,7 +20,7 @@ namespace Sereness
         const int FcWinCoin = 150, FcLoseCoin = 50;
 
         string fcMe = "eri", fcOp = "rand"; int fcDiff = 1, fcSide = 0, fcDeckI = -1;
-        string fcOpNow, fcLockMsg; bool fcWon, fcDraw; int fcGot; float fcLockT;
+        string fcOpNow, fcLockMsg; bool fcWon, fcDraw; int fcGot, fcExp; float fcLockT;
 
         static int FcWin { get => PlayerPrefs.GetInt("sereness.fcWin", 0); set { PlayerPrefs.SetInt("sereness.fcWin", value); PlayerPrefs.Save(); } }
         static int FcLose { get => PlayerPrefs.GetInt("sereness.fcLose", 0); set { PlayerPrefs.SetInt("sereness.fcLose", value); PlayerPrefs.Save(); } }
@@ -151,7 +151,7 @@ namespace Sereness
             {
                 Cpu.SkipPlay = Cpu.SkipAtk = 0;
                 fcWon = w == 0; fcDraw = w < 0; fcGot = fcWon ? FcWinCoin : FcLoseCoin;
-                Party.Coins += fcGot;
+                Party.Coins += fcGot; fcExp = Profile.BattleExp("cpu", w);
                 if (fcWon) FcWin++; else if (!fcDraw) FcLose++;   // 引き分けは戦績に数えない（ブラウザ版と同じ）
                 PlayBgm("select"); Go("fcover");
             }, -1, fcDiff > 0);
@@ -168,7 +168,7 @@ namespace Sereness
             Ui.Text(new Rect(x0, 40, w, 20), $"フリーマッチ {FcDiffs[fcDiff].name}・VS {TnName(fcOpNow)}", 13, Ui.Gold2, TextAnchor.MiddleLeft, false);
             Ui.Text(new Rect(x0, 66, w, 70), fcWon ? "勝利！" : fcDraw ? "引き分け" : "敗北…", 52, fcWon ? Ui.Gold2 : Color.white, TextAnchor.MiddleLeft);
             Ui.Text(new Rect(x0, 142, w, 26), fcWon ? $"{TnName(fcMe)}が {TnName(fcOpNow)} に勝ちました！" : fcDraw ? "決着がつきませんでした。" : $"{TnName(fcOpNow)} に負けてしまいました。", 15, Color.white, TextAnchor.MiddleLeft, false);
-            Ui.Text(new Rect(x0, 176, w, 26), $"+{fcGot} コイン獲得！（所持 {Party.Coins} コイン）", 15, Ui.Gold2, TextAnchor.MiddleLeft, false);
+            Ui.Text(new Rect(x0, 176, w, 26), $"+{fcGot} コイン獲得！（所持 {Party.Coins} コイン）　⭐ +{fcExp} EXP（Lv.{Profile.Lv}）", 15, Ui.Gold2, TextAnchor.MiddleLeft, false);
             Ui.Text(new Rect(x0, 204, w, 22), $"戦績 {FcWin}勝 {FcLose}敗", 12, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleLeft, false);
             float bw = Mathf.Min(w, 340), by = H - 180;
             if (Ui.Button(new Rect(x0, by, bw, 50), "もう一度対戦", 17, new Color(0.62f, 0.32f, 0.85f))) { FreeFight(); return; }

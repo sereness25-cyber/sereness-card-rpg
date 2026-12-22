@@ -10,7 +10,7 @@ namespace Sereness
     {
         static readonly string[] SuThemes = { "control", "aggro", "rush", "equip", "heal", "support", "magic" };
         static readonly (string k, string l)[] SuOrders = { ("rand", "ランダム"), ("first", "先攻"), ("second", "後攻") };
-        string suOrder = "rand", suTheme; int suResult; int suGot;
+        string suOrder = "rand", suTheme; int suResult, suGot, suExp;
 
         void SetupStart() { DeckStore.Load(); scroll = Vector2.zero; Go("setup"); }
 
@@ -79,7 +79,7 @@ namespace Sereness
             int first = suOrder == "first" ? 0 : suOrder == "second" ? 1 : -1;
             StartTcg($"CPU対戦\n相手：{Decks.ThemeName(suTheme)}", "あなた", d.List(), "CPU", Decks.Build(suTheme), w =>
             {
-                suResult = w; suGot = w == 0 ? FcWinCoin : FcLoseCoin; Party.Coins += suGot;
+                suResult = w; suGot = w == 0 ? FcWinCoin : FcLoseCoin; Party.Coins += suGot; suExp = Profile.BattleExp("cpu", w);
                 PlayBgm("select"); Go("setupover");
             }, first);
         }
@@ -90,7 +90,7 @@ namespace Sereness
             Ui.Fill(new Rect(0, 0, W, H), new Color(0.08f, 0.04f, 0.14f));
             Ui.Text(new Rect(0, H * 0.18f, W, 70), suResult == 0 ? "勝利！" : suResult == 1 ? "敗北…" : "引き分け", 52, suResult == 0 ? Ui.Gold2 : Color.white, TextAnchor.MiddleCenter);
             Ui.Text(new Rect(0, H * 0.18f + 76, W, 26), $"相手：{Decks.ThemeName(suTheme)}", 14, Color.white, TextAnchor.MiddleCenter, false);
-            Ui.Text(new Rect(0, H * 0.18f + 108, W, 28), $"+{suGot} コイン獲得！（所持 {Party.Coins} コイン）", 16, Ui.Gold2, TextAnchor.MiddleCenter, false);
+            Ui.Text(new Rect(0, H * 0.18f + 108, W, 28), $"+{suGot} コイン獲得！（所持 {Party.Coins} コイン）　⭐ +{suExp} EXP（Lv.{Profile.Lv}）", 16, Ui.Gold2, TextAnchor.MiddleCenter, false);
             float bw = 240, bx = W / 2 - (bw * 3 + 20) / 2, by = H - 90;
             if (Ui.Button(new Rect(bx, by, bw, 52), "もう一度（同じ相手）", 14, new Color(0.62f, 0.32f, 0.85f))) { SetupFight(false); return; }
             if (Ui.Button(new Rect(bx + bw + 10, by, bw, 52), "対戦設定へ", 14, new Color(0.3f, 0.3f, 0.45f))) { Go("setup"); return; }

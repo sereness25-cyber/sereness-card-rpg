@@ -39,6 +39,7 @@
   カード図鑑は `ZukanGUI.cs`（全カード／持っているカード、絞り込み、未入手を隠す）。
   大会キャラの解放は `TnUnlock.cs`（条件はブラウザ版と同じ。ストーリーとフリーマッチは解放したキャラだけ選べる。ストーリーにもむずかしさ4段階）。
   対戦の始め方：`StartTcg(..., done(勝った方 0/1/-1), first, cpuMull)`。最初は必ずマリガン（`Game.New(..., mull:true)` → `Mulligan` → `Begin`）。両者同時にHP0で引き分け（`Check()` でまとめて判定）。「対戦を始める」は `SetupGUI.cs`。
+  プレイヤーのレベル・経験値・ジェム・アイコン・称号は `Profile.cs`（ブラウザ版と同じ決まり。対戦の結果で `Profile.BattleExp`）、画面は `ProfileGUI.cs`（プロフィール・レベル報酬ロード・LEVEL UP!）。
   デッキは `DeckGUI.cs`（`DeckStore` が PlayerPrefs に保存）。自分の進化デッキは `Game.MyEvo` で渡す。
   `tools/tcg-sim` は最初に「場面テスト」（進化・リュシエル・ルッカなど）をして、そのあと400試合まわす。
 - 戦闘のロジックを変えたら `dotnet run --project tools/battle-sim`（Unity なしで戦闘を300回回す）でエラーが出ないか確かめる。

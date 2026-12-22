@@ -111,6 +111,33 @@ namespace Sereness
             return p;
         }
 
+        /// <summary>チケット＝未開封パックをもらう（min＝このレア度以上を1枚保証。null なら普通）</summary>
+        public static OwnedPack Ticket(string min = null)
+        {
+            Load();
+            var pk = Packs[Random.Range(0, Packs.Length)]; var ids = pk.Draw();
+            int need = min == null ? -1 : System.Array.IndexOf(Rarities, min);
+            if (need >= 0 && !ids.Any(id => System.Array.IndexOf(Rarities, CardDef.Of(id).rarity) >= need))
+            {
+                var ok = pk.Pool.Where(c => System.Array.IndexOf(Rarities, c.rarity) >= need).ToList();
+                if (ok.Count > 0) ids[ids.Count - 1] = ok[Random.Range(0, ok.Count)].id;
+            }
+            var p = new OwnedPack { pack = pk.id, ids = ids, gift = true }; packs.Add(p); Save();
+            return p;
+        }
+        public const int UrPackGems = 2000;
+        /// <summary>UR確定パック（ジェム2000）：最後の1枚が、そのパックのURから確定</summary>
+        public static OwnedPack BuyUr(PackInfo pk)
+        {
+            Load();
+            var urs = pk.Pool.Where(c => c.rarity == "UR").ToList();
+            if (urs.Count == 0 || Profile.Gems < UrPackGems) return null;
+            var ids = Enumerable.Range(0, pk.count - 1).Select(_ => pk.DrawOne()).ToList(); ids.Add(urs[Random.Range(0, urs.Count)].id);
+            Profile.AddGems(-UrPackGems, $"UR確定パック（{pk.name}）");
+            var p = new OwnedPack { pack = pk.id, ids = ids }; packs.Add(p); Save();
+            return p;
+        }
+
         /// <summary>パックを開ける。カードがコレクションに入る。戻り値：それぞれが初めて手に入ったか</summary>
         public static List<bool> Open(OwnedPack p)
         {
