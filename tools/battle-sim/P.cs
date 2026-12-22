@@ -26,4 +26,5 @@ Console.WriteLine($"win {wins} lose {loses} err {errs}");
   Console.WriteLine($"dungeon clear {clr} wipe {die} stuck {stuck} err {derr} doors {doors} gear {Party.Gear.Count} eq {Party.Eq.Values.Sum()} herb {Party.Herb}/{Party.HHerb}/{Party.Esc} rec1 first={rec.first} open={rec.open} laps={string.Join(",",rec.laps)}");
   Console.WriteLine(string.Join(" ",kinds.Select(kv=>kv.Key+":"+kv.Value)));
   var gs=Party.Gear.Values.GroupBy(x=>x.rar).Select(x=>x.Key+":"+x.Count());Console.WriteLine("rar "+string.Join(" ",gs));
+  {int bad=0;for(int i=0;i<300;i++){var g1=Dungeon.BuyBox(1,3);var g2=Dungeon.BuyBox(2,3);if(Dungeon.RarIndex(g1.rar)<1||Dungeon.RarIndex(g2.rar)<2||g2.rar=="UR")bad++;}Console.WriteLine($"装備箱 300回×2 条件はずれ {bad}");}
   var any=Party.Gear.Values.First();Console.WriteLine("例 "+any.rar+" "+any.nm+" "+Dungeon.GearStat(any));}var c0=Party.Get("eri");Console.WriteLine($"eri lv {c0.lv} skills {Party.Skills("eri").Count}");}}

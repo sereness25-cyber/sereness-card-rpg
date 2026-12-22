@@ -45,38 +45,6 @@ namespace Sereness
             }
         }
 
-        // ---- エリアを選ぶ（2列） ----
-        void AreasGUI()
-        {
-            TopBar("カードバトルRPG", "title");
-            Ui.Block = dgPickA >= 0 || dgAreaMsg != null;
-            Ui.Text(new Rect(300, 12, Ui.W - 520, 34), $"パーティ：{string.Join("・", Party.Members.Select(id => $"{Db.Chars[id].name} Lv{Party.Get(id).lv}"))}\nコイン {Party.Coins}・やくそう {Party.Herb}・上やくそう {Party.HHerb}・脱出の羽 {Party.Esc}", 11, Ui.Gold2);
-            if (Ui.Button(new Rect(Ui.W - 210, 10, 200, 34), "全員を回復する（宿屋）", 12, new Color(0.15f, 0.45f, 0.3f))) { Party.HealAll(); Party.Herb = Mathf.Max(Party.Herb, 3); }
-            var area = new Rect(12, 54, Ui.W - 24, Ui.H - 62);
-            var list = Db.Areas;
-            float rowH = 62, colW = (area.width - 18 - 10) / 2;
-            scroll = GUI.BeginScrollView(area, scroll, new Rect(0, 0, area.width - 18, Mathf.Ceil(list.Count / 2f) * rowH));
-            for (int i = 0; i < list.Count; i++)
-            {
-                var A = list[i]; float y = (i / 2) * rowH, x = (i % 2) * (colW + 10), w = colW;
-                Ui.Box(new Rect(x, y, w, rowH - 6), Ui.Panel, new Color(Ui.Gold.r, Ui.Gold.g, Ui.Gold.b, 0.6f), 1);
-                Ui.Cover(new Rect(x + 2, y + 2, 54, rowH - 10), Img.Card(J.S(A, "bg")));
-                int id = J.I(A, "id"); var dr = Dungeon.Rec(id); bool open = Dungeon.Open(id); var fl = Dungeon.Floors(A);
-                Ui.Text(new Rect(x + 62, y + 4, w - 200, 22), J.S(A, "name") + (dr.first ? "　<color=#7fe0a0><size=11>クリア済み</size></color>" : ""), 14, Color.white, TextAnchor.UpperLeft, false);
-                Ui.Text(new Rect(x + 62, y + 26, w - 200, 20), open ? $"{J.S(A, "tier")}・{fl[0]}〜{fl[1]}階・推奨Lv.{Dungeon.RecLv(A, 0)}" : (id >= 8 && id <= 16 ? "黒の塔をクリアすると入れる" : "はじまりの街道をクリアすると入れる"), 11, open ? Ui.Gold2 : new Color(1, 1, 1, 0.5f), TextAnchor.UpperLeft, false);
-                if (Ui.Button(new Rect(x + w - 130, y + 10, 124, 36), open ? "入る ▶" : "未解放", 13, new Color(0.45f, 0.2f, 0.6f), open)) dgPickA = i;
-            }
-            GUI.EndScrollView();
-            Ui.Block = false;
-            if (dgPickA >= 0) DgPickGUI();
-            else if (dgAreaMsg != null)
-            {
-                Dialog(out var inner, "全滅…");
-                Ui.Text(new Rect(inner.x, inner.y, inner.width, inner.height - 56), dgAreaMsg, 14, Color.white);
-                if (Ui.Button(new Rect(inner.x, inner.yMax - 46, inner.width, 42), "OK", 15)) dgAreaMsg = null;
-            }
-        }
-
         // ---- 戦闘 ----
         void BattleGUI()
         {

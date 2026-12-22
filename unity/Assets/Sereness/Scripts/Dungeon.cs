@@ -226,6 +226,13 @@ namespace Sereness
             if (keep) Party.Gear[g.uid] = g;
             return g;
         }
+        /// <summary>武具屋の装備箱（k=1：R以上、k=2：SR以上・URなし）。強さはクリアしたダンジョンの数で上がる</summary>
+        public static Gear BuyBox(int k, int clearedCount)
+        {
+            int lv = 5 + clearedCount * 5; Gear g = null;
+            for (int t = 0; t < 50; t++) { g = GearRoll(lv, k == 2 ? 2.5 : 1, false, false); if (RarIndex(g.rar) >= (k == 2 ? 2 : 1)) break; }
+            Party.Gear[g.uid] = g; return g;
+        }
         static Gear GearMin(int ilv, double boost, bool ur, int min, int max)
         {
             Gear g = null;
