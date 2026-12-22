@@ -1,4 +1,4 @@
-// カードバトルの画面（縦長スマホ）
+// カードバトルの画面（横画面：左＝マスター・情報、真ん中＝場と手札、右＝操作ボタン）
 using System;
 using System.Linq;
 using Sereness.Tcg;
@@ -134,18 +134,46 @@ namespace Sereness
             bool over = tZoom != null || tZoomU != null || tLog || g.status != "playing" || (g.pending != null && g.pending.pi == 0);
             Ui.Block = over;
             var me = g.P(0); var op = g.P(1);
+            const float LW = 200, RW = 176;
+            float fx = LW + 14, fw = W - LW - RW - 28;   // 真ん中（場と手札）
 
-            // 相手のバー
-            MasterBar(new Rect(8, 6, W - 16, 40), op, 1, g);
-            SysStrip(new Rect(8, 48, W - 16, 18), op, over);
-            // 相手のキャラ
-            float cw = (W - 16 - 4 * 6) / 5f, chh = cw * 1.45f;
-            float oy = 70;
+            // ---- 左の列：相手のマスター → 情報 → 自分のマスター ----
+            var opBar = new Rect(8, 6, LW, 68);
+            MasterBar(opBar, op, 1, g);
+            SysStrip(new Rect(8, opBar.yMax + 4, LW, 40), op, over);
+            var myBar = new Rect(8, H - 74, LW, 68);
+            SysStrip(new Rect(8, myBar.y - 44, LW, 40), me, over);
+            MasterBar(myBar, me, 0, g);
+            var info = new Rect(8, opBar.yMax + 50, LW, myBar.y - 50 - (opBar.yMax + 50));
+            Ui.Box(info, new Color(0.06f, 0.03f, 0.1f, 0.9f), new Color(1, 1, 1, 0.15f), 1);
+            string phaseNm = g.status != "playing" ? "対戦終了" : !myTurn ? "相手のターン" : g.phase == "battle" ? "バトルフェイズ" : "メインフェイズ";
+            Ui.Text(new Rect(info.x + 6, info.y + 4, info.width - 12, 20), $"{phaseNm}　ターン{g.turn}", 12, Ui.Gold2, TextAnchor.MiddleLeft, false);
             bool masterOk = false;
             var targets = tAtk != null ? g.AttackTargets(0, tAtk, out masterOk) : null;
+            string hint = tEquipPick ? "装備するキャラを選んでね" : tAtk != null ? (masterOk ? "攻撃する相手（キャラか、左上の相手のHP）を押してね" : "守護キャラがいるので、守護キャラしか攻撃できない") : g.log.Count > 0 ? g.log[g.log.Count - 1] : "";
+            Ui.Text(new Rect(info.x + 6, info.y + 26, info.width - 12, info.height - 62), hint, 11, Color.white);
+            if (Ui.Button(new Rect(info.x + 6, info.yMax - 32, info.width / 2 - 9, 26), "履歴", 11, new Color(0.25f, 0.2f, 0.35f))) { tLog = true; tLogScroll = new Vector2(0, 99999); }
+            if (Ui.Button(new Rect(info.x + info.width / 2 + 3, info.yMax - 32, info.width / 2 - 9, 26), "速さ " + SpeedLabel[speed].Replace("▶", "").Trim(), 11, new Color(0.25f, 0.2f, 0.35f))) speed = speed % 3 + 1;
+            // 相手のHPを押してマスター攻撃
+            if (tAtk != null && masterOk)
+            {
+                Ui.Fill(new Rect(opBar.x - 3, opBar.y - 3, opBar.width + 6, opBar.height + 6), new Color(1f, 0.85f, 0.35f, 0.4f + 0.3f * Mathf.Sin(Time.time * 6)));
+                MasterBar(opBar, op, 1, g);
+                Ui.Text(new Rect(opBar.x, opBar.yMax - 16, opBar.width - 6, 14), "ここを押してマスターを攻撃", 9, new Color(1f, 0.9f, 0.5f), TextAnchor.MiddleRight, false);
+                if (!over && GUI.Button(opBar, GUIContent.none, GUIStyle.none)) { g.Attack(0, tAtk, null); tAtk = null; }
+            }
+
+            // ---- 真ん中：相手の場・自分の場・手札 ----
+            float gap = 8;
+            float handTop = H * 0.665f;
+            float rowH = (handTop - 6 - 16 - 6) / 2f;                         // 場の1列の高さ
+            float cw = Mathf.Min((fw - 4 * gap) / 5f, rowH / 1.45f), chh = cw * 1.45f;
+            float rx0 = fx + (fw - (cw * 5 + gap * 4)) / 2;
+            float oy = 6, yy = oy + rowH + 16 + (rowH - chh);
+            Ui.Fill(new Rect(fx, oy + rowH + 7, fw, 2), new Color(1f, 0.85f, 0.4f, 0.25f));   // 真ん中の線
             for (int i = 0; i < Rule.CharMax; i++)
             {
-                var r = new Rect(8 + i * (cw + 6), oy, cw, chh);
+                var r = new Rect(rx0 + i * (cw + gap), oy, cw, chh);
                 if (i >= op.chars.Count) { Ui.Box(r, new Color(0.2f, 0.12f, 0.28f, 0.5f), new Color(1, 1, 1, 0.12f), 1); continue; }
                 var x = op.chars[i];
                 float sx = x.shake > 0 ? Mathf.Sin(Time.time * 70) * 5 * (x.shake / 0.35f) : 0;
@@ -159,22 +187,9 @@ namespace Sereness
                     else { tZoomU = x; tZoomOwner = 1; }
                 }
             }
-
-            // 真ん中：ログとボタン
-            float my = oy + chh + 6;
-            Ui.Box(new Rect(8, my, W - 16, 44), new Color(0.06f, 0.03f, 0.1f, 0.9f), new Color(1, 1, 1, 0.15f), 1);
-            string phaseNm = g.status != "playing" ? "対戦終了" : !myTurn ? "相手のターン" : g.phase == "battle" ? "バトルフェイズ" : "メインフェイズ";
-            Ui.Text(new Rect(14, my + 2, 130, 18), $"{phaseNm}　T{g.turn}", 11, Ui.Gold2, TextAnchor.MiddleLeft, false);
-            string hint = tEquipPick ? "装備するキャラを選んでね" : tAtk != null ? (masterOk ? "攻撃する相手（キャラか、相手のHP）を押してね" : "守護キャラがいるので、守護キャラしか攻撃できない") : g.log.Count > 0 ? g.log[g.log.Count - 1] : "";
-            Ui.Text(new Rect(14, my + 20, W - 110, 22), hint, 10, Color.white, TextAnchor.MiddleLeft, false);
-            if (Ui.Button(new Rect(W - 92, my + 8, 40, 28), "履歴", 10, new Color(0.25f, 0.2f, 0.35f))) { tLog = true; tLogScroll = new Vector2(0, 99999); }
-            if (Ui.Button(new Rect(W - 48, my + 8, 36, 28), SpeedLabel[speed].Replace("▶", "").Trim(), 10, new Color(0.25f, 0.2f, 0.35f))) speed = speed % 3 + 1;
-
-            // 自分のキャラ
-            float yy = my + 50;
             for (int i = 0; i < Rule.CharMax; i++)
             {
-                var r = new Rect(8 + i * (cw + 6), yy, cw, chh);
+                var r = new Rect(rx0 + i * (cw + gap), yy, cw, chh);
                 if (i >= me.chars.Count) { Ui.Box(r, new Color(0.2f, 0.12f, 0.28f, 0.5f), new Color(1, 1, 1, 0.12f), 1); continue; }
                 var x = me.chars[i];
                 float sx = x.shake > 0 ? Mathf.Sin(Time.time * 70) * 5 * (x.shake / 0.35f) : 0;
@@ -190,57 +205,52 @@ namespace Sereness
                     else { tZoomU = x; tZoomOwner = 0; }
                 }
             }
-
-            // 自分のバー
-            float by = yy + chh + 6;
-            MasterBar(new Rect(8, by, W - 16, 40), me, 0, g);
-            SysStrip(new Rect(8, by + 42, W - 16, 18), me, over);
-            // 相手のHPを押してマスター攻撃
-            if (tAtk != null && masterOk)
-            {
-                var orb = new Rect(8, 6, 120, 40);
-                Ui.Fill(new Rect(orb.x - 2, orb.y - 2, orb.width + 4, orb.height + 4), new Color(1f, 0.85f, 0.35f, 0.5f + 0.3f * Mathf.Sin(Time.time * 6)));
-                MasterBar(new Rect(8, 6, W - 16, 40), op, 1, g);
-                if (!over && GUI.Button(orb, GUIContent.none, GUIStyle.none)) { g.Attack(0, tAtk, null); tAtk = null; }
-            }
-
             // 手札
-            float hy = by + 68, hh = H - hy - 56, hw = Mathf.Min(hh / 1.45f, (W - 16) / 5.2f);
+            Ui.Fill(new Rect(fx, handTop - 4, fw, H - handTop + 4), new Color(0.08f, 0.04f, 0.12f, 0.6f));
+            float hh = H - handTop - 6, hw = hh / 1.45f;
             int n = me.hand.Count;
-            float step = n <= 1 ? 0 : Mathf.Min(hw + 4, (W - 16 - hw) / (n - 1));
+            float step = n <= 1 ? 0 : Mathf.Min(hw + 6, (fw - 8 - hw) / (n - 1));
+            float hx0 = fx + (fw - (n <= 1 ? hw : step * (n - 1) + hw)) / 2;
             for (int i = 0; i < n; i++)
             {
                 var c = me.hand[i];
-                var r = new Rect(8 + i * step, hy + (tSel == c ? -12 : 0), hw, hw * 1.45f);
+                var r = new Rect(hx0 + i * step, handTop + 2 + (tSel == c ? -14 : 0), hw, hh);
                 bool can = myTurn && g.WhyNot(0, c) == "";
                 DrawCard(r, c.D, null, 0, myTurn && !can, tSel == c);
                 if (!over && GUI.Button(r, GUIContent.none, GUIStyle.none)) { tSel = tSel == c ? null : c; tEquipPick = false; tAtk = null; }
             }
 
-            // 下のボタン
-            float bb = H - 50;
+            // ---- 右の列：操作ボタン ----
+            var rp = new Rect(W - RW - 8, 6, RW, H - 12);
+            Ui.Box(rp, new Color(0.1f, 0.05f, 0.17f, 0.9f), new Color(Ui.Gold.r, Ui.Gold.g, Ui.Gold.b, 0.5f), 1);
+            if (!string.IsNullOrEmpty(tTitle)) Ui.Text(new Rect(rp.x + 6, rp.y + 6, rp.width - 12, 40), tTitle, 11, Ui.Gold2, TextAnchor.UpperCenter);
+            float bx = rp.x + 8, bw = rp.width - 16, by = rp.yMax - 8;
             if (myTurn && tSel != null)
             {
                 var why = g.WhyNot(0, tSel);
-                if (Ui.Button(new Rect(8, bb, 110, 42), "使う", 15, new Color(0.75f, 0.2f, 0.3f), why == ""))
+                by -= 34; if (Ui.Button(new Rect(bx, by, bw, 34), "× 選ぶのをやめる", 12, new Color(0.3f, 0.3f, 0.45f))) { tSel = null; tEquipPick = false; }
+                by -= 40; if (Ui.Button(new Rect(bx, by, bw, 34), "詳しく見る", 12, new Color(0.3f, 0.3f, 0.45f))) tZoom = tSel;
+                by -= 48; if (Ui.Button(new Rect(bx, by, bw, 42), "コストに置く", 14, null, tSel != null && g.CostWhy(0) == "")) { g.PlaceCost(0, tSel); tSel = null; }
+                by -= 54; if (Ui.Button(new Rect(bx, by, bw, 48), "使う", 17, new Color(0.75f, 0.2f, 0.3f), why == ""))
                 {
                     if (tSel.D.type == "equip") tEquipPick = true;
                     else { g.Play(0, tSel); tSel = null; }
                 }
-                if (Ui.Button(new Rect(124, bb, 130, 42), "コストに置く", 14, null, g.CostWhy(0) == "")) { g.PlaceCost(0, tSel); tSel = null; }
-                if (Ui.Button(new Rect(260, bb, 60, 42), "詳しく", 12, new Color(0.3f, 0.3f, 0.45f))) tZoom = tSel;
-                if (Ui.Button(new Rect(326, bb, W - 334, 42), "×", 14, new Color(0.3f, 0.3f, 0.45f))) { tSel = null; tEquipPick = false; }
-                if (why != "" && !tEquipPick) Ui.Text(new Rect(8, bb - 22, W - 16, 20), why, 10, new Color(1f, 0.8f, 0.6f), TextAnchor.MiddleCenter, false);
+                if (tSel != null)
+                {
+                    Ui.Text(new Rect(bx, by - 120, bw, 116), $"<b>{tSel.D.name}</b>\n" + (why != "" && !tEquipPick ? $"<color=#ffcc99>{why}</color>" : tEquipPick ? "装備するキャラを押してね" : "使えます"), 11, Color.white, TextAnchor.LowerLeft);
+                }
             }
             else if (myTurn)
             {
-                if (g.phase == "main" && Ui.Button(new Rect(8, bb, (W - 22) / 2, 42), "バトルへ ▶", 15, new Color(0.75f, 0.2f, 0.3f))) { g.ToBattle(0); tAtk = null; }
-                if (g.phase == "battle") Ui.Text(new Rect(8, bb, (W - 22) / 2, 42), "光っているキャラを押して攻撃", 11, Ui.Gold2, TextAnchor.MiddleCenter);
                 var ew = g.EndWhy(0);
-                if (ew != "") Ui.Text(new Rect(8, bb - 22, W - 16, 20), ew, 10, new Color(1f, 0.8f, 0.6f), TextAnchor.MiddleCenter, false);
-                if (Ui.Button(new Rect(14 + (W - 22) / 2, bb, (W - 22) / 2, 42), "ターン終了", 15, new Color(0.3f, 0.3f, 0.5f), ew == "")) { g.EndTurn(0); tAtk = null; tSel = null; tCpuT = 0.9f; }
+                by -= 52; if (Ui.Button(new Rect(bx, by, bw, 48), "ターン終了", 16, new Color(0.3f, 0.3f, 0.5f), ew == "")) { g.EndTurn(0); tAtk = null; tSel = null; tCpuT = 0.9f; }
+                if (g.phase == "main") { by -= 58; if (Ui.Button(new Rect(bx, by, bw, 52), "バトルへ ▶", 17, new Color(0.75f, 0.2f, 0.3f))) { g.ToBattle(0); tAtk = null; } }
+                else { by -= 58; Ui.Text(new Rect(bx, by, bw, 52), "光っているキャラを押して攻撃", 12, Ui.Gold2, TextAnchor.MiddleCenter); }
+                if (ew != "") Ui.Text(new Rect(bx, by - 64, bw, 60), ew, 11, new Color(1f, 0.8f, 0.6f), TextAnchor.LowerCenter);
+                else Ui.Text(new Rect(bx, by - 80, bw, 76), "手札を押すと、使う・コストに置くを選べます。", 11, new Color(1, 1, 1, 0.7f), TextAnchor.LowerCenter);
             }
-            else if (g.status == "playing") Ui.Text(new Rect(8, bb, W - 16, 42), "相手が考えています…", 14, Color.white, TextAnchor.MiddleCenter);
+            else if (g.status == "playing") Ui.Text(new Rect(bx, rp.y + rp.height / 2 - 20, bw, 40), "相手が考えています…", 14, Color.white, TextAnchor.MiddleCenter);
 
             Ui.Block = false;
             if (tZoom != null || tZoomU != null) ZoomGUI();
@@ -249,34 +259,37 @@ namespace Sereness
             else if (g.status != "playing") TcgOverGUI();
         }
 
+        // マスターのバー（左の列。HP の玉・名前・枚数・コスト）
         void MasterBar(Rect r, Player pl, int pi, Game g)
         {
             Ui.Box(r, new Color(0.18f, 0.1f, 0.28f, 0.95f), Ui.Gold, 1.5f);
             float sx = pl.shake > 0 ? Mathf.Sin(Time.time * 70) * 4 : 0;
-            var orb = new Rect(r.x + 4 + sx, r.y + 3, 34, 34);
-            Ui.Fill(orb, new Color(0.75f, 0.15f, 0.25f));
-            Ui.Text(orb, pl.hp.ToString(), 16, Color.white, TextAnchor.MiddleCenter, false);
-            Ui.Text(new Rect(r.x + 44, r.y + 2, 120, 18), pl.name, 12, Color.white, TextAnchor.MiddleLeft, false);
-            Ui.Text(new Rect(r.x + 44, r.y + 20, 150, 16), $"手札 {pl.hand.Count}・山札 {pl.deck.Count}・墓地 {pl.grave.Count}" + (pl.evo.Count > 0 ? $"・進化 {pl.evo.Count}" : ""), 9, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleLeft, false);
-            // コスト（使える数／全部）
-            float cx = r.xMax - 150;
-            Ui.Text(new Rect(cx, r.y + 2, 146, 16), $"コスト {pl.Available}/{pl.cost.Count}", 11, Ui.Gold2, TextAnchor.MiddleRight, false);
+            var orb = new Rect(r.x + 5 + sx, r.y + 6, 44, 44);
+            CardLook.Draw(orb, Ui.White, 22, new Color(0.75f, 0.15f, 0.25f));
+            CardLook.Num(orb, pl.hp.ToString(), 20, Color.white, false);
+            Ui.Text(new Rect(r.x + 4, r.y + 50, 50, 14), "HP", 9, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleCenter, false);
+            float tx = r.x + 56, tw = r.width - 60;
+            Ui.Text(new Rect(tx, r.y + 2, tw, 18), pl.name, 12, Color.white, TextAnchor.MiddleLeft, false);
+            Ui.Text(new Rect(tx, r.y + 19, tw, 14), $"手札{pl.hand.Count} 山札{pl.deck.Count} 墓地{pl.grave.Count}" + (pl.evo.Count > 0 ? $" 進化{pl.evo.Count}" : ""), 9, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleLeft, false);
+            Ui.Text(new Rect(tx, r.y + 34, tw, 14), $"コスト {pl.Available}/{pl.cost.Count}", 10, Ui.Gold2, TextAnchor.MiddleLeft, false);
+            float pw = (tw - 2) / Rule.CostMax;
             for (int i = 0; i < Rule.CostMax; i++)
             {
-                var c = new Rect(cx + 2 + i * 14.4f, r.y + 22, 11, 12);
+                var c = new Rect(tx + i * pw, r.y + 51, pw - 2, 10);
                 Color col = i < pl.cost.Count ? (pl.cost[i].used ? new Color(0.35f, 0.3f, 0.4f) : new Color(0.75f, 0.5f, 1f)) : new Color(1, 1, 1, 0.1f);
                 Ui.Fill(c, col);
             }
             if (pl.popT > 0 && pl.pop != null)
-                Ui.Text(new Rect(orb.x - 6, orb.y - (1.1f - pl.popT) * 24, 60, 30), pl.pop, 20, pl.pop.StartsWith("+") ? new Color(0.5f, 1f, 0.7f) : new Color(1f, 0.4f, 0.45f), TextAnchor.MiddleLeft, false);
+                Ui.Text(new Rect(orb.x + 30, orb.y - (1.1f - pl.popT) * 24, 80, 30), pl.pop, 20, pl.pop.StartsWith("+") ? new Color(0.5f, 1f, 0.7f) : new Color(1f, 0.4f, 0.45f), TextAnchor.MiddleLeft, false);
         }
 
+        // システムの札（2×2）
         void SysStrip(Rect r, Player pl, bool over)
         {
-            float w = (r.width - 3 * 4) / 4f;
+            float w = (r.width - 4) / 2f, h = (r.height - 4) / 2f;
             for (int i = 0; i < Rule.SysMax; i++)
             {
-                var c = new Rect(r.x + i * (w + 4), r.y, w, r.height);
+                var c = new Rect(r.x + (i % 2) * (w + 4), r.y + (i / 2) * (h + 4), w, h);
                 if (i >= pl.sys.Count) { Ui.Box(c, new Color(0.2f, 0.12f, 0.28f, 0.35f), new Color(1, 1, 1, 0.08f), 1); continue; }
                 var s = pl.sys[i];
                 Ui.Box(c, new Color(0.25f, 0.4f, 0.55f, 0.95f), Ui.Gold, 1);
@@ -294,12 +307,13 @@ namespace Sereness
             var k = g.pending;
             if (tPickFor != k) { tPickFor = k; tPickSel.Clear(); tPickScroll = Vector2.zero; }
             Ui.Fill(new Rect(0, 0, Ui.W, Ui.H), new Color(0, 0, 0, 0.6f));
-            var box = new Rect(10, Ui.H * 0.16f, Ui.W - 20, Ui.H * 0.7f);
+            float bwid = Mathf.Min(Ui.W - 40, 820);
+            var box = new Rect((Ui.W - bwid) / 2, 16, bwid, Ui.H - 32);
             Ui.Box(box, new Color(0.13f, 0.08f, 0.22f, 0.98f), Ui.Gold, 2);
             Ui.Text(new Rect(box.x + 10, box.y + 8, box.width - 20, 46), k.label + (k.max > 1 ? $"（{k.max}つまで）" : ""), 13, Ui.Gold2, TextAnchor.UpperLeft);
             var area = new Rect(box.x + 8, box.y + 58, box.width - 16, box.height - 120);
             bool cards = k.opts.All(o => !(o is string));
-            float cw = 78, chh = cw * 1.45f, gap = 8;
+            float cw = 96, chh = cw * 1.45f, gap = 10;
             int cols = Mathf.Max(1, Mathf.FloorToInt((area.width - 18 + gap) / (cw + gap)));
             float contentH = cards ? Mathf.Ceil(k.opts.Count / (float)cols) * (chh + gap) : k.opts.Count * 48;
             tPickScroll = GUI.BeginScrollView(area, tPickScroll, new Rect(0, 0, area.width - 18, Mathf.Max(area.height, contentH)));
@@ -325,39 +339,40 @@ namespace Sereness
                 }
             }
             GUI.EndScrollView();
-            float by = box.yMax - 54, bw = k.optional ? (box.width - 30) / 2 : box.width - 20;
-            if (Ui.Button(new Rect(box.x + 10, by, bw, 44), "決定", 15, new Color(0.75f, 0.2f, 0.3f), tPickSel.Count > 0))
+            float by = box.yMax - 54, bw = k.optional ? 220 : 300, bx0 = box.x + (box.width - (k.optional ? bw * 2 + 10 : bw)) / 2;
+            if (Ui.Button(new Rect(bx0, by, bw, 44), "決定", 15, new Color(0.75f, 0.2f, 0.3f), tPickSel.Count > 0))
             { var sel = tPickSel.ToList(); tPickSel.Clear(); tPickFor = null; g.Answer(sel); }
-            if (k.optional && Ui.Button(new Rect(box.x + 20 + bw, by, bw, 44), "選ばない", 14, new Color(0.3f, 0.3f, 0.45f)))
+            if (k.optional && Ui.Button(new Rect(bx0 + bw + 10, by, bw, 44), "選ばない", 14, new Color(0.3f, 0.3f, 0.45f)))
             { tPickSel.Clear(); tPickFor = null; g.Answer(new System.Collections.Generic.List<object>()); }
         }
 
+        // カードを大きく見る（左にカード、右に説明とボタン）
         void ZoomGUI()
         {
             var d = tZoom != null ? tZoom.D : tZoomU.D;
             Ui.Fill(new Rect(0, 0, Ui.W, Ui.H), new Color(0, 0, 0, 0.75f));
-            float w = Ui.W * 0.6f, h = w * 1.45f;
-            DrawCard(new Rect((Ui.W - w) / 2, 40, w, h), d, tZoomU, tZoomOwner);
-            var tr = new Rect(20, 50 + h, Ui.W - 40, Ui.H - h - 175);
+            float h = Ui.H - 40, w = h / 1.45f, total = w + 20 + 420, x0 = (Ui.W - total) / 2;
+            DrawCard(new Rect(x0, 20, w, h), d, tZoomU, tZoomOwner);
+            var tr = new Rect(x0 + w + 20, 20, 420, Ui.H - 40 - 160);
             Ui.Box(tr, new Color(0.13f, 0.08f, 0.22f, 0.97f), Ui.Gold, 1.5f);
             var jobNm = d.job == "attacker" ? "アタッカー" : d.job == "defender" ? "ディフェンダー（守護）" : d.job == "supporter" ? "サポーター" : d.job == "sorcerer" ? "ソーサラー" : "";
             string body = $"<b>{d.name}</b>　{d.rarity}・コスト{d.cost}{(d.IsChar ? $"\nATK {d.atk}／HP {d.hp}　{jobNm}" : d.type == "equip" ? $"\n装備：ATK+{d.eqAtk}／HP+{d.eqHp}" : "")}\n\n{d.text}";
-            if (!d.EffectReady) body += "\n\n<color=#ffb070>※この効果は Unity版ではまだ準備中です（いまは能力値だけで戦います）</color>";
             if (tZoomU != null && tZoomU.eq.Count > 0) body += "\n\n装備：" + string.Join("、", tZoomU.eq.Select(e => e.D.name));
-            Ui.Text(new Rect(tr.x + 10, tr.y + 8, tr.width - 20, tr.height - 16), body, 12);
+            Ui.Text(new Rect(tr.x + 12, tr.y + 10, tr.width - 24, tr.height - 20), body, 13);
             var aw = tZoom != null && tg.P(0).sys.Contains(tZoom) ? Effects.ActWhy(tg, 0, tZoom) : null;
             var uw = tZoomU != null && tg.Owner(tZoomU) == 0 ? Effects.UActWhy(tg, 0, tZoomU) : null;
+            float bx = tr.x, bw = tr.width, by = Ui.H - 20;
+            by -= 46; if (Ui.Button(new Rect(bx, by, bw, 44), "閉じる", 14, new Color(0.3f, 0.3f, 0.45f))) { tZoom = null; tZoomU = null; }
             if (uw != null)
             {
-                if (uw != "") Ui.Text(new Rect(20, Ui.H - 128, Ui.W - 40, 20), uw, 10, new Color(1f, 0.8f, 0.6f), TextAnchor.MiddleCenter, false);
-                if (Ui.Button(new Rect(40, Ui.H - 106, Ui.W - 80, 44), Effects.UActName(tZoomU), 14, new Color(0.75f, 0.2f, 0.3f), uw == "")) { var u = tZoomU; tZoomU = null; Effects.UActivate(tg, 0, u); }
+                by -= 52; if (Ui.Button(new Rect(bx, by, bw, 46), Effects.UActName(tZoomU), 14, new Color(0.75f, 0.2f, 0.3f), uw == "")) { var u = tZoomU; tZoomU = null; Effects.UActivate(tg, 0, u); }
+                if (uw != "") Ui.Text(new Rect(bx, by - 24, bw, 22), uw, 11, new Color(1f, 0.8f, 0.6f), TextAnchor.MiddleCenter, false);
             }
             if (aw != null)
             {
-                if (aw != "") Ui.Text(new Rect(20, Ui.H - 128, Ui.W - 40, 20), aw, 10, new Color(1f, 0.8f, 0.6f), TextAnchor.MiddleCenter, false);
-                if (Ui.Button(new Rect(40, Ui.H - 106, Ui.W - 80, 44), "発動する", 15, new Color(0.75f, 0.2f, 0.3f), aw == "")) { var s = tZoom; tZoom = null; Effects.Activate(tg, 0, s); }
+                by -= 52; if (Ui.Button(new Rect(bx, by, bw, 46), "発動する", 15, new Color(0.75f, 0.2f, 0.3f), aw == "")) { var s = tZoom; tZoom = null; Effects.Activate(tg, 0, s); }
+                if (aw != "") Ui.Text(new Rect(bx, by - 24, bw, 22), aw, 11, new Color(1f, 0.8f, 0.6f), TextAnchor.MiddleCenter, false);
             }
-            if (Ui.Button(new Rect(40, Ui.H - 56, Ui.W - 80, 44), "閉じる", 14, new Color(0.3f, 0.3f, 0.45f))) { tZoom = null; tZoomU = null; }
         }
 
         void TcgLogGUI()
@@ -376,7 +391,7 @@ namespace Sereness
             Ui.Fill(new Rect(0, 0, Ui.W, Ui.H), new Color(0.03f, 0.01f, 0.08f, 0.8f));
             Ui.Text(new Rect(0, Ui.H * 0.3f, Ui.W, 60), won ? "勝利！" : "敗北…", 44, won ? Ui.Gold2 : Color.white, TextAnchor.MiddleCenter);
             Ui.Text(new Rect(20, Ui.H * 0.3f + 64, Ui.W - 40, 40), tg.reason == "" ? "" : (won ? "相手の" : "") + tg.reason, 13, Color.white, TextAnchor.MiddleCenter);
-            if (Ui.Button(new Rect(40, Ui.H - 120, Ui.W - 80, 50), "つぎへ", 16))
+            if (Ui.Button(new Rect(Ui.W / 2 - 160, Ui.H - 90, 320, 54), "つぎへ", 17))
             {
                 var done = tDone; tg = null; done?.Invoke(won);
             }

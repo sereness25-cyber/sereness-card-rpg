@@ -1,15 +1,15 @@
 // 画面を描く道具（Unity の IMGUI を使う。シーンに何も置かなくても動く）
-// 画面は縦長スマホを基準に、横幅 390 の座標で描く（どの画面サイズでも同じ見た目に拡大・縮小）。
+// 画面は横画面。横 960×縦 540 以上の座標で描く（どの画面サイズでも同じ見た目に拡大・縮小。横長の端末では横が広くなる）。
 using UnityEngine;
 
 namespace Sereness
 {
     public static class Ui
     {
-        public const float BaseW = 390f;
+        public const float BaseW = 960f, BaseH = 540f;
         public static float Scale = 1f;
-        public static float W => BaseW;
-        public static float H = 844f;
+        public static float W = BaseW;
+        public static float H = BaseH;
         public static Font Font;
         static GUIStyle _lbl;
         static Texture2D _white;
@@ -32,7 +32,8 @@ namespace Sereness
         public static void Begin()
         {
             if (Font == null) Font = Resources.Load<Font>("Sereness/font/ZenKakuGothicNew-Bold");
-            Scale = Screen.width / BaseW;
+            Scale = Mathf.Min(Screen.width / BaseW, Screen.height / BaseH);
+            W = Screen.width / Scale;
             H = Screen.height / Scale;
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(Scale, Scale, 1));
         }

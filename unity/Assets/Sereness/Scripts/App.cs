@@ -25,7 +25,7 @@ namespace Sereness
         {
             I = this;
             Application.targetFrameRate = 60;
-            Screen.orientation = ScreenOrientation.Portrait;
+            Screen.orientation = ScreenOrientation.LandscapeLeft;
             if (Camera.main == null)
             {
                 var cam = new GameObject("Camera").AddComponent<Camera>();
@@ -75,47 +75,69 @@ namespace Sereness
 
         // ---- タイトル ----
         // タイトルの絵に描いてあるボタンの場所（絵の大きさに対する %）。ブラウザ版の TITLE_HOT_P と同じ
+        // 横画面のタイトル絵（ブラウザ版の TITLE_IMG）。絵に描いてあるボタンの場所（％）
         static readonly (string go, float x1, float y1, float x2, float y2, string label)[] TitleHot = {
-            ("story", 13.5f, 43.0f, 86.4f, 47.1f, "ストーリーモード"),
-            ("fcsel", 20, 48.2f, 80, 51.2f, "フリーマッチ"), ("soon", 20, 51.4f, 80, 54.4f, "イベントバトル"), ("tower", 20, 54.7f, 80, 57.7f, "チャレンジ"),
-            ("shop", 20, 57.9f, 80, 61.2f, "ショップ"), ("decks", 20, 62.0f, 80, 65.0f, "デッキ編集"), ("zukan", 20, 65.2f, 80, 68.2f, "カード図鑑"),
-            ("soon", 20, 68.5f, 80, 71.4f, "ミッション"), ("soon", 20, 71.5f, 80, 74.3f, "実績・称号"), ("options", 20, 74.4f, 80, 77.3f, "オプション"),
-            ("help", 20, 77.4f, 80, 80.2f, "ヘルプ"), ("quit", 20, 80.5f, 80, 83.4f, "ゲーム終了"),
-            ("pbhome", 4.5f, 85.3f, 48.8f, 89.7f, "カードでポン！"), ("rpg", 50.3f, 85.3f, 95.8f, 89.7f, "カードバトルRPG"),
+            ("story", 37.0f, 44.4f, 64.9f, 52.6f, "対戦を始める"), ("decks", 38.9f, 54.7f, 63.1f, 60.8f, "デッキ編集"), ("zukan", 38.9f, 62.7f, 63.1f, 68.8f, "カード図鑑"),
+            ("options", 38.9f, 70.5f, 63.1f, 76.5f, "オプション"), ("help", 38.9f, 78.3f, 63.1f, 84.4f, "ヘルプ"), ("quit", 38.9f, 86.2f, 63.1f, 92.2f, "ゲーム終了"),
+        };
+        // 上に並ぶボタン（ブラウザ版の横画面と同じ）
+        static readonly (string go, string label)[] TitleChips = {
+            ("story", "ストーリー"), ("fcsel", "フリーマッチ"), ("tower", "カードタワー"), ("rpg", "カードバトルRPG"), ("shop", "パックショップ"), ("zukan", "カード一覧"),
         };
         string soonMsg;
         static string verText;
 
-        // ---- タイトル（ブラウザ版と同じ絵。絵に描いてあるボタンを押せる） ----
+        void TitleGo(string go, string label)
+        {
+            if (go == "rpg") { PlayBgm("select"); Go("areas"); }
+            else if (go == "story") { PlayBgm("select"); StoryStart(); }
+            else if (go == "decks") { PlayBgm("select"); DecksStart(); }
+            else if (go == "shop") { PlayBgm("select"); ShopStart(); }
+            else if (go == "quit") Application.Quit();
+            else soonMsg = label;
+        }
+
+        // ---- タイトル（ブラウザ版の横画面と同じ絵。絵に描いてあるボタンを押せる） ----
         void TitleGUI()
         {
-            var t = Img.Get("ex/title_p3.webp");
-            var o = GUI.color; GUI.color = new Color(0.45f, 0.45f, 0.6f);
-            Ui.Cover(new Rect(0, 0, Ui.W, Ui.H), t);   // 横のすきまは、ぼんやり暗く
-            GUI.color = o;
-            var r = Ui.Fit(new Rect(0, 0, Ui.W, Ui.H), t, false);
+            var t = Img.Get("st/title_l");
+            // 画面いっぱいに（はみ出す分は切る）。ボタンの場所は絵に合わせて計算する
+            Rect r = new Rect(0, 0, Ui.W, Ui.H);
+            if (t != null)
+            {
+                float s = Mathf.Max(Ui.W / t.width, Ui.H / t.height);
+                r = new Rect((Ui.W - t.width * s) / 2, (Ui.H - t.height * s) / 2, t.width * s, t.height * s);
+                GUI.DrawTexture(r, t);
+            }
 #if UNITY_EDITOR
             if (verText == null) { try { verText = "版 " + System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath, "Sereness", "version.txt")).Trim(); } catch { verText = ""; } }
-            Ui.Text(new Rect(Ui.W - 110, Ui.H - 20, 104, 18), verText, 10, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleRight, false);
+            Ui.Text(new Rect(Ui.W - 110, Ui.H - 20, 104, 18), verText, 10, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleRight, false);
 #endif
+            Ui.Block = soonMsg != null;
+            // 上のボタン（右寄せ）
+            float x = Ui.W - 8, y = 8;
+            for (int i = TitleChips.Length - 1; i >= 0; i--)
+            {
+                var c = TitleChips[i]; float w = c.label.Length * 13 + 22; x -= w;
+                if (Ui.Button(new Rect(x, y, w, 28), c.label, 12, new Color(0.12f, 0.08f, 0.2f, 0.85f))) TitleGo(c.go, c.label);
+                x -= 6;
+            }
+            Ui.Box(new Rect(8, y, 130, 28), new Color(0.12f, 0.08f, 0.2f, 0.85f), Ui.Gold, 1);
+            Ui.Text(new Rect(8, y, 130, 28), $"{Party.Coins:N0} コイン", 12, Ui.Gold2, TextAnchor.MiddleCenter, false);
             if (soonMsg == null)
             {
                 foreach (var h in TitleHot)
                 {
                     var hr = new Rect(r.x + r.width * h.x1 / 100, r.y + r.height * h.y1 / 100, r.width * (h.x2 - h.x1) / 100, r.height * (h.y2 - h.y1) / 100);
-                    if (!GUI.Button(hr, GUIContent.none, GUIStyle.none)) continue;
-                    if (h.go == "rpg") { PlayBgm("select"); Go("areas"); }
-                    else if (h.go == "story") { PlayBgm("select"); StoryStart(); }
-                    else if (h.go == "decks") { PlayBgm("select"); DecksStart(); }
-                    else if (h.go == "shop") { PlayBgm("select"); ShopStart(); }
-                    else if (h.go == "quit") Application.Quit();
-                    else soonMsg = h.label;
+                    if (hr.Contains(Event.current.mousePosition)) Ui.Fill(hr, new Color(1, 1, 1, 0.08f));
+                    if (GUI.Button(hr, GUIContent.none, GUIStyle.none)) TitleGo(h.go, h.label);
                 }
             }
-            else
+            Ui.Block = false;
+            if (soonMsg != null)
             {
                 Dialog(out var inner, soonMsg);
-                Ui.Text(new Rect(inner.x, inner.y, inner.width, 80), "このモードは、Unity版ではまだ準備中です。\nいまは「ストーリーモード」「ショップ」「デッキ編集」「カードバトルRPG」で遊べます。", 14);
+                Ui.Text(new Rect(inner.x, inner.y, inner.width, 80), "このモードは、Unity版ではまだ準備中です。\nいまは「対戦を始める（ストーリー）」「パックショップ」「デッキ編集」「カードバトルRPG」で遊べます。", 14);
                 if (Ui.Button(new Rect(inner.x, inner.yMax - 46, inner.width, 42), "タイトルに戻る", 14)) soonMsg = null;
             }
         }
@@ -124,42 +146,38 @@ namespace Sereness
         void CharsGUI()
         {
             TopBar("キャラクターとデータ", "title");
-            float cw = (Ui.W - 16 * 2 - 10 * 2) / 3f, ch = cw * 1.45f;
+            int cols = 6; float cw = (Ui.W - 32 - 10 * (cols - 1)) / cols, ch = Mathf.Min(cw * 1.45f, (Ui.H - 140) / 1f);
             int n = 0;
             foreach (var id in Db.CharOrder)
             {
                 if (!Db.Chars.TryGetValue(id, out var c)) continue;
-                float x = 16 + (n % 3) * (cw + 10), y = 64 + (n / 3) * (ch + 12);
+                float x = 16 + (n % cols) * (cw + 10), y = 60 + (n / cols) * (ch + 12);
                 var r = new Rect(x, y, cw, ch);
                 Ui.Box(r, Ui.Panel, Ui.Gold);
-                var img = new Rect(x + 3, y + 3, cw - 6, ch - 46);
-                Ui.TopCrop(img, Img.Get(c.BustImg()));
+                Ui.TopCrop(new Rect(x + 3, y + 3, cw - 6, ch - 46), Img.Get(c.BustImg()));
                 Ui.Text(new Rect(x, y + ch - 42, cw, 22), c.name, 15, Color.white, TextAnchor.MiddleCenter);
                 Ui.Text(new Rect(x, y + ch - 22, cw, 18), $"技 {c.skills.Count}・パッシブ {c.passives.Count}", 10, Ui.Gold2, TextAnchor.MiddleCenter);
                 if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { selChar = id; Go("char"); }
                 n++;
             }
-            float by = 64 + 2 * (ch + 12) + 8;
-            Ui.Text(new Rect(16, by, Ui.W - 32, 80),
-                $"ダンジョン：{Db.Areas.Count}か所\nカード：{(Db.Cards?.Count ?? 0)}枚\nキャラをタップすると、技とパッシブの一覧が見られます。", 12, new Color(1, 1, 1, 0.85f));
+            Ui.Text(new Rect(16, Ui.H - 56, Ui.W - 32, 50),
+                $"ダンジョン：{Db.Areas.Count}か所　カード：{(Db.Cards?.Count ?? 0)}枚\nキャラをタップすると、技とパッシブの一覧が見られます。", 12, new Color(1, 1, 1, 0.85f));
         }
 
-        // ---- キャラクター詳細 ----
+        // ---- キャラクター詳細（左：絵と能力、右：技とパッシブ） ----
         void CharGUI()
         {
             if (!Db.Chars.TryGetValue(selChar, out var c)) { Go("chars"); return; }
             TopBar(c.name, "chars");
-            var full = Img.Get(c.FullImg());
-            Ui.Fit(new Rect(0, 56, Ui.W * 0.42f, Ui.H * 0.42f), full);
-            float x = Ui.W * 0.44f, w = Ui.W - x - 14;
-            Ui.Text(new Rect(x, 64, w, 34), c.name, 26, Color.white);
-            if (c.titles.Count > 0) Ui.Text(new Rect(x, 98, w, 20), c.titles[0], 12, Ui.Gold2);
+            float lw = Ui.W * 0.34f;
+            Ui.Fit(new Rect(8, 52, lw, Ui.H - 190), Img.Get(c.FullImg()));
+            float x = 16, w = lw - 8, ty = Ui.H - 134;
+            Ui.Text(new Rect(x, ty, w, 30), c.name + (c.titles.Count > 0 ? $"　<size=12><color=#f7dd9e>{c.titles[0]}</color></size>" : ""), 22, Color.white);
             var aptNm = c.apt == "hp" ? "HP" : c.apt == "atk" ? "攻撃力" : c.apt == "def" ? "防御力" : "-";
-            Ui.Text(new Rect(x, 122, w, 120),
-                $"HP {c.baseHp}（+{c.growHp}/Lv）\n攻撃 {c.baseAtk}（+{c.growAtk}/Lv）\n防御 {c.baseDef}（+{c.growDef}/Lv）\n得意：{aptNm}", 13);
+            Ui.Text(new Rect(x, ty + 34, w, 100),
+                $"HP {c.baseHp}（+{c.growHp}/Lv）　攻撃 {c.baseAtk}（+{c.growAtk}/Lv）\n防御 {c.baseDef}（+{c.growDef}/Lv）　得意：{aptNm}", 12);
 
-            float ly = 56 + Ui.H * 0.42f + 8;
-            var area = new Rect(12, ly, Ui.W - 24, Ui.H - ly - 12);
+            var area = new Rect(lw + 16, 52, Ui.W - lw - 28, Ui.H - 64);
             Ui.Box(area, Ui.Panel, Ui.Gold);
             float rowH = 44, total = (c.skills.Count + c.passives.Count + 2) * rowH;
             scroll = GUI.BeginScrollView(new Rect(area.x + 4, area.y + 4, area.width - 8, area.height - 8), scroll, new Rect(0, 0, area.width - 24, total));

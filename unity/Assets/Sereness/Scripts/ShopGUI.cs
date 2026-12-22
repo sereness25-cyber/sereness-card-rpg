@@ -25,37 +25,37 @@ namespace Sereness
             Ui.Text(r, $"コイン {Party.Coins:N0}", 12, Ui.Gold2, TextAnchor.MiddleCenter, false);
         }
 
-        // ---- ショップ ----
+        // ---- ショップ（左：パックの絵、右：説明とボタン） ----
         void ShopGUI()
         {
             bool over = shopConfirm != null || shopRates != null || shopGift; Ui.Block = over;
-            TopBar("ショップ", "title");
-            CoinChip(new Rect(Ui.W - 130, 14, 120, 28));
+            TopBar("パックショップ", "title");
+            CoinChip(new Rect(Ui.W - 150, 12, 140, 30));
             var P = Collection.Packs; shopI = Mathf.Clamp(shopI, 0, P.Length - 1); var pk = P[shopI];
-            float y = 54, ih = Mathf.Min(Ui.H * 0.42f, 300);
-            if (Ui.Button(new Rect(8, y + ih / 2 - 24, 40, 48), "‹", 22, new Color(0.25f, 0.2f, 0.4f), shopI > 0)) shopI--;
-            if (Ui.Button(new Rect(Ui.W - 48, y + ih / 2 - 24, 40, 48), "›", 22, new Color(0.25f, 0.2f, 0.4f), shopI < P.Length - 1)) shopI++;
+            float lw = Ui.W * 0.46f, top = 52, ih = Ui.H - top - 40;
+            if (Ui.Button(new Rect(12, top + ih / 2 - 30, 44, 60), "‹", 24, new Color(0.25f, 0.2f, 0.4f), shopI > 0)) shopI--;
+            if (Ui.Button(new Rect(lw - 44, top + ih / 2 - 30, 44, 60), "›", 24, new Color(0.25f, 0.2f, 0.4f), shopI < P.Length - 1)) shopI++;
             float bob = Mathf.Sin(Time.time * 2f) * 4;
-            Ui.Fit(new Rect(56, y + bob, Ui.W - 112, ih), Img.Get(pk.img), false);
-            y += ih + 8;
-            // 点（何番目のパックか）
-            for (int i = 0; i < P.Length; i++) Ui.Fill(new Rect(Ui.W / 2 - P.Length * 9 + i * 18 + 4, y, 10, 10), i == shopI ? Ui.Gold : new Color(1, 1, 1, 0.3f));
-            y += 18;
-            Ui.Text(new Rect(0, y, Ui.W, 18), $"第{pk.series}弾", 12, Ui.Gold2, TextAnchor.MiddleCenter, false); y += 18;
-            Ui.Text(new Rect(0, y, Ui.W, 26), pk.name, 19, Color.white, TextAnchor.MiddleCenter, false); y += 26;
-            if (pk.sub != null) { Ui.Text(new Rect(0, y, Ui.W, 18), $"〜{pk.sub}〜", 11, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleCenter, false); y += 18; }
-            Ui.Text(new Rect(0, y, Ui.W, 18), $"{pk.count}枚入り・収録{pk.Pool.Count}種", 11, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleCenter, false); y += 22;
-            Ui.Text(new Rect(0, y, Ui.W, 24), $"{pk.price} コイン", 17, Ui.Gold2, TextAnchor.MiddleCenter, false); y += 28;
+            Ui.Fit(new Rect(64, top + bob, lw - 116, ih), Img.Get(pk.img), false);
+            for (int i = 0; i < P.Length; i++) Ui.Fill(new Rect(lw / 2 + 6 - P.Length * 9 + i * 18, Ui.H - 26, 10, 10), i == shopI ? Ui.Gold : new Color(1, 1, 1, 0.3f));
+            // 右側
+            float x = lw + 20, w = Ui.W - x - 30, y = top + 20;
+            Ui.Text(new Rect(x, y, w, 20), $"第{pk.series}弾", 13, Ui.Gold2, TextAnchor.MiddleLeft, false); y += 22;
+            Ui.Text(new Rect(x, y, w, 34), pk.name, 26, Color.white, TextAnchor.MiddleLeft, false); y += 36;
+            if (pk.sub != null) { Ui.Text(new Rect(x, y, w, 20), $"〜{pk.sub}〜", 13, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleLeft, false); y += 22; }
+            Ui.Text(new Rect(x, y, w, 20), $"{pk.count}枚入り・収録{pk.Pool.Count}種", 13, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleLeft, false); y += 30;
+            Ui.Text(new Rect(x, y, w, 30), $"{pk.price} コイン", 22, Ui.Gold2, TextAnchor.MiddleLeft, false); y += 40;
             bool can = Party.Coins >= pk.price;
-            if (Ui.Button(new Rect(40, y, Ui.W - 80, 46), "購入する", 17, new Color(0.75f, 0.2f, 0.3f), can)) shopConfirm = pk;
-            y += 50;
-            if (!can) { Ui.Text(new Rect(0, y, Ui.W, 18), "コインが足りません。ストーリーで勝ってコインを集めましょう！", 10, new Color(1f, 0.75f, 0.6f), TextAnchor.MiddleCenter, false); y += 20; }
-            if (Ui.Button(new Rect(40, y, (Ui.W - 88) / 2, 36), "排出率", 13, new Color(0.25f, 0.25f, 0.4f))) shopRates = pk;
+            float bw = Mathf.Min(w, 380);
+            if (Ui.Button(new Rect(x, y, bw, 52), "購入する", 18, new Color(0.75f, 0.2f, 0.3f), can)) shopConfirm = pk;
+            y += 58;
+            if (!can) { Ui.Text(new Rect(x, y, bw, 20), "コインが足りません。ストーリーで勝ってコインを集めましょう！", 11, new Color(1f, 0.75f, 0.6f), TextAnchor.MiddleLeft, false); y += 24; }
+            if (Ui.Button(new Rect(x, y, (bw - 8) / 2, 40), "排出率確認", 13, new Color(0.25f, 0.25f, 0.4f))) shopRates = pk;
             int un = Collection.Unopened.Count;
-            if (Ui.Button(new Rect(48 + (Ui.W - 88) / 2, y, (Ui.W - 88) / 2, 36), $"未開封パック（{un}）", 12, new Color(0.45f, 0.35f, 0.15f), un > 0)) OpenNext();
-            y += 42;
-            Ui.Text(new Rect(0, y, Ui.W, 18), $"持っているカード {Collection.Kinds}種類", 10, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleCenter, false);
-            if (shopMsgT > 0) { shopMsgT -= Time.deltaTime; Ui.Fill(new Rect(30, Ui.H - 70, Ui.W - 60, 30), new Color(0, 0, 0, 0.8f)); Ui.Text(new Rect(30, Ui.H - 70, Ui.W - 60, 30), shopMsg, 12, Ui.Gold2, TextAnchor.MiddleCenter, false); }
+            if (Ui.Button(new Rect(x + (bw + 8) / 2, y, (bw - 8) / 2, 40), $"未開封パック（{un}）", 13, new Color(0.45f, 0.35f, 0.15f), un > 0)) OpenNext();
+            y += 48;
+            Ui.Text(new Rect(x, y, bw, 20), $"持っているカード {Collection.Kinds}種類", 11, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleLeft, false);
+            if (shopMsgT > 0) { shopMsgT -= Time.deltaTime; Ui.Fill(new Rect(Ui.W / 2 - 200, Ui.H - 70, 400, 30), new Color(0, 0, 0, 0.8f)); Ui.Text(new Rect(Ui.W / 2 - 200, Ui.H - 70, 400, 30), shopMsg, 12, Ui.Gold2, TextAnchor.MiddleCenter, false); }
             Ui.Block = false;
 
             if (shopGift)
@@ -122,41 +122,39 @@ namespace Sereness
             if (opPack == null) { Go("shop"); return; }
             var pk = Collection.Pack(opPack.pack);
             Ui.Fill(new Rect(0, 0, Ui.W, Ui.H), new Color(0.06f, 0.03f, 0.1f));
-            Ui.Text(new Rect(0, 14, Ui.W, 26), $"第{pk.series}弾 {pk.name}", 15, Ui.Gold2, TextAnchor.MiddleCenter, false);
+            Ui.Text(new Rect(0, 10, Ui.W, 26), $"第{pk.series}弾 {pk.name}", 16, Ui.Gold2, TextAnchor.MiddleCenter, false);
             if (opNew == null)
             {
                 // まだ開けていない：パックを押すと開く
                 float sx = opShake > 0 ? Mathf.Sin(Time.time * 60) * 6 * opShake : 0;
                 float bob = Mathf.Sin(Time.time * 2f) * 5;
-                var pr = new Rect(Ui.W * 0.18f + sx, Ui.H * 0.12f + bob, Ui.W * 0.64f, Ui.H * 0.6f);
+                float ph = Ui.H - 140, pw = ph * 0.6f;
+                var pr = new Rect((Ui.W - pw) / 2 + sx, 44 + bob, pw, ph);
                 Ui.Fit(pr, Img.Get(pk.img), false);
-                // きらっと光る帯
                 float k = Mathf.Repeat(Time.time * 0.35f, 1.6f) - 0.3f;
                 Ui.Fill(new Rect(pr.x + pr.width * k, pr.y, pr.width * 0.12f, pr.height), new Color(1, 1, 1, 0.08f));
-                Ui.Text(new Rect(0, Ui.H * 0.75f, Ui.W, 30), "パックを押して開ける", 16, Color.white, TextAnchor.MiddleCenter, false);
+                Ui.Text(new Rect(0, Ui.H - 92, Ui.W, 28), "パックを押して開ける", 16, Color.white, TextAnchor.MiddleCenter, false);
                 if (opShake > 0) { opShake -= Time.deltaTime * 2.5f; if (opShake <= 0) opNew = Collection.Open(opPack) ?? opPack.ids.Select(_ => false).ToList(); }
                 else if (GUI.Button(pr, GUIContent.none, GUIStyle.none)) opShake = 1f;
-                if (Ui.Button(new Rect(30, Ui.H - 58, Ui.W - 60, 44), "あとで開ける", 13, new Color(0.3f, 0.3f, 0.45f))) { opPack = null; Go("shop"); }
+                if (Ui.Button(new Rect(Ui.W / 2 - 130, Ui.H - 56, 260, 44), "あとで開ける", 13, new Color(0.3f, 0.3f, 0.45f))) { opPack = null; Go("shop"); }
                 return;
             }
-            // カードを並べる（押すとめくれる）
+            // カードを横に並べる（押すとめくれる）
             int n = opPack.ids.Count;
-            float cw = (Ui.W - 40) / 3f, ch = cw * 1.45f;
+            float gap = 16, ch = Ui.H - 160, cw = Mathf.Min(ch / 1.45f, (Ui.W - 60 - gap * (n - 1)) / n); ch = cw * 1.45f;
+            float x0 = (Ui.W - (cw * n + gap * (n - 1))) / 2;
             for (int i = 0; i < n; i++)
             {
-                int row = i < 3 ? 0 : 1, col = row == 0 ? i : i - 3, inRow = row == 0 ? Mathf.Min(3, n) : n - 3;
-                float x0 = (Ui.W - inRow * cw - (inRow - 1) * 10) / 2;
-                var r = new Rect(x0 + col * (cw + 10), 60 + row * (ch + 34), cw, ch);
+                var r = new Rect(x0 + i * (cw + gap), 52, cw, ch);
                 var d = CardDef.Of(opPack.ids[i]);
                 if (opFlip[i] && opT[i] < 1) opT[i] = Mathf.Min(1, opT[i] + Time.deltaTime * 3.5f);
                 float t = opT[i];
-                float sxs = Mathf.Abs(Mathf.Cos(t * Mathf.PI));          // 横に縮んでから広がる
+                float sxs = Mathf.Abs(Mathf.Cos(t * Mathf.PI));
                 var rr = new Rect(r.center.x - r.width * sxs / 2, r.y, r.width * sxs, r.height);
                 if (t < 0.5f)
                 {
-                    // 裏：レア度が高いほど光る
                     int rk = RarRank(d.rarity);
-                    if (rk >= 2) Ui.Fill(new Rect(rr.x - 3, rr.y - 3, rr.width + 6, rr.height + 6), new Color(1f, 0.85f, 0.35f, 0.25f + 0.2f * Mathf.Sin(Time.time * 5) + rk * 0.1f));
+                    if (rk >= 2) Ui.Fill(new Rect(rr.x - 4, rr.y - 4, rr.width + 8, rr.height + 8), new Color(1f, 0.85f, 0.35f, 0.25f + 0.2f * Mathf.Sin(Time.time * 5) + rk * 0.1f));
                     Ui.Box(rr, new Color(0.22f, 0.12f, 0.36f), Ui.Gold, 2);
                     Ui.Fit(new Rect(rr.x + 6, rr.y + rr.height * 0.25f, rr.width - 12, rr.height * 0.5f), Img.Get(pk.img), false);
                 }
@@ -165,33 +163,35 @@ namespace Sereness
                     DrawCard(rr, d, null, 0, false, RarRank(d.rarity) >= 3);
                     if (t >= 1)
                     {
-                        if (opNew[i]) { Ui.Fill(new Rect(r.x - 4, r.y - 8, 38, 16), new Color(0.9f, 0.2f, 0.3f)); Ui.Text(new Rect(r.x - 4, r.y - 8, 38, 16), "NEW", 10, Color.white, TextAnchor.MiddleCenter, false); }
-                        Ui.Text(new Rect(r.x, r.yMax + 2, r.width, 16), $"{d.rarity}・所持{Collection.Owned(d.id)}枚", 10, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter, false);
+                        if (opNew[i]) { Ui.Fill(new Rect(r.x - 4, r.y - 8, 44, 18), new Color(0.9f, 0.2f, 0.3f)); Ui.Text(new Rect(r.x - 4, r.y - 8, 44, 18), "NEW", 11, Color.white, TextAnchor.MiddleCenter, false); }
+                        Ui.Text(new Rect(r.x, r.yMax + 4, r.width, 18), $"{d.rarity}・所持{Collection.Owned(d.id)}枚", 11, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter, false);
                     }
                 }
                 if (opZoom == null && GUI.Button(r, GUIContent.none, GUIStyle.none)) { if (!opFlip[i]) opFlip[i] = true; else if (t >= 1) opZoom = d; }
             }
             bool all = opFlip.All(f => f);
-            float by = Ui.H - 110;
-            if (!all) { if (Ui.Button(new Rect(30, by, Ui.W - 60, 46), "全部めくる", 15, new Color(0.75f, 0.2f, 0.3f), opZoom == null)) for (int i = 0; i < n; i++) opFlip[i] = true; }
+            float by = Ui.H - 62;
+            if (!all) { if (Ui.Button(new Rect(Ui.W / 2 - 160, by, 320, 50), "全部めくる", 16, new Color(0.75f, 0.2f, 0.3f), opZoom == null)) for (int i = 0; i < n; i++) opFlip[i] = true; }
             else
             {
-                int un = Collection.Unopened.Count;
-                if (Ui.Button(new Rect(30, by, Ui.W - 60, 46), un > 0 ? $"次のパックを開ける（あと{un}）" : "もう1パック買う", 14, new Color(0.75f, 0.2f, 0.3f), opZoom == null && (un > 0 || Party.Coins >= pk.price)))
+                int un = Collection.Unopened.Count; float bw = 240;
+                float bx = Ui.W / 2 - (bw * 3 + 20) / 2;
+                if (Ui.Button(new Rect(bx, by, bw, 50), "ショップへ", 14, new Color(0.3f, 0.3f, 0.45f), opZoom == null)) { opPack = null; Go("shop"); }
+                if (Ui.Button(new Rect(bx + bw + 10, by, bw, 50), un > 0 ? $"次のパックを開ける（あと{un}）" : "もう1パック買う", 14, new Color(0.75f, 0.2f, 0.3f), opZoom == null && (un > 0 || Party.Coins >= pk.price)))
                 {
                     if (un > 0) OpenNext(); else { var p = Collection.Buy(pk); if (p != null) StartOpen(p); }
                 }
-                if (Ui.Button(new Rect(30, by + 52, (Ui.W - 68) / 2, 40), "ショップへ", 13, new Color(0.3f, 0.3f, 0.45f), opZoom == null)) { opPack = null; Go("shop"); }
-                if (Ui.Button(new Rect(38 + (Ui.W - 68) / 2, by + 52, (Ui.W - 68) / 2, 40), "デッキ編集へ", 13, new Color(0.45f, 0.35f, 0.15f), opZoom == null)) { opPack = null; DecksStart(); }
+                if (Ui.Button(new Rect(bx + (bw + 10) * 2, by, bw, 50), "デッキ編集へ", 14, new Color(0.45f, 0.35f, 0.15f), opZoom == null)) { opPack = null; DecksStart(); }
             }
             if (opZoom != null)
             {
                 Ui.Fill(new Rect(0, 0, Ui.W, Ui.H), new Color(0, 0, 0, 0.8f));
-                float w = Ui.W * 0.6f, h = w * 1.45f;
-                DrawCard(new Rect((Ui.W - w) / 2, 40, w, h), opZoom);
-                Ui.Box(new Rect(20, 50 + h, Ui.W - 40, Ui.H - h - 130), new Color(0.13f, 0.08f, 0.22f, 0.97f), Ui.Gold, 1.5f);
-                Ui.Text(new Rect(30, 58 + h, Ui.W - 60, Ui.H - h - 146), $"<b>{opZoom.name}</b>　{opZoom.rarity}\n\n{opZoom.text}", 12);
-                if (Ui.Button(new Rect(30, Ui.H - 60, Ui.W - 60, 44), "閉じる", 13, new Color(0.3f, 0.3f, 0.45f))) opZoom = null;
+                float h = Ui.H - 40, w = h / 1.45f, x1 = (Ui.W - (w + 20 + 400)) / 2;
+                DrawCard(new Rect(x1, 20, w, h), opZoom);
+                var tr = new Rect(x1 + w + 20, 20, 400, Ui.H - 100);
+                Ui.Box(tr, new Color(0.13f, 0.08f, 0.22f, 0.97f), Ui.Gold, 1.5f);
+                Ui.Text(new Rect(tr.x + 12, tr.y + 10, tr.width - 24, tr.height - 20), $"<b>{opZoom.name}</b>　{opZoom.rarity}\n\n{opZoom.text}", 13);
+                if (Ui.Button(new Rect(tr.x, Ui.H - 66, tr.width, 46), "閉じる", 14, new Color(0.3f, 0.3f, 0.45f))) opZoom = null;
             }
         }
     }

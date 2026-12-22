@@ -27,7 +27,8 @@
 - Claude はクラウドで C# を書き、**`dotnet build tools/unity-check` が通ること**を確かめてから push する
   （Unity の参照DLL＝NuGet の UnityEngine.Modules を使う。dotnet がなければ `apt-get install -y dotnet-sdk-8.0`）。
 - 画面は IMGUI（`Ui.cs` の道具）で描く。シーン・プレハブは使わない（クラウドで作れて、確かめやすいため）。
-  画面は横幅 390 の座標で描き、縦長スマホに合わせる。
+  **横画面**（ユーザーの希望）。横 960×縦 540 以上の座標で描く（`Ui.W`/`Ui.H` は端末に合わせて広がる）。
+  レイアウトはブラウザ版の横画面に合わせる（タイトルは `st/title_l.jpg`＝ブラウザ版の TITLE_IMG）。
 - 画像・音・データは `python3 tools/sync-unity-assets.py` で `web/` と `data/` から `unity/Assets/Resources/Sereness/` へ写す
   （Unity は webp を読めないので PNG/JPG に変換）。読むときは `Img.Get("ex/rb/....webp")` のようにブラウザ版の場所のままでよい。
 - カードバトル（`Tcg.cs` `TcgCpu.cs` `Effects.cs`）を変えたら `dotnet run --project tools/tcg-sim`（CPU同士で200回対戦）で確かめる。

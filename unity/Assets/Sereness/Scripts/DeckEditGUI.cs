@@ -1,6 +1,6 @@
-// デッキ編集（ブラウザ版と同じ作り）
-// 上：デッキ名・枚数・マイデッキの切りかえ → タブ（メインデッキ／進化デッキ／システム／自動編成）
-// → 「デッキ」の列（入れたカード）→ 「カード一覧」（持っているカード。下の − n/所持 ＋ で出し入れ）→ 下：コピー・削除・保存
+// デッキ編集（ブラウザ版の横画面と同じ作り）
+// 上：デッキ名・枚数・デッキ情報。左：マイデッキ。真ん中：タブ（メインデッキ／進化デッキ／システム／自動編成）
+// → 「デッキ」の列（入れたカード）→ 「カード一覧」（持っているカード。下の − n/所持 ＋ で出し入れ）。右：デッキ構成・枚数・コピー・削除・保存
 using System.Collections.Generic;
 using System.Linq;
 using Sereness.Tcg;
@@ -88,66 +88,100 @@ namespace Sereness
             bool over = edZoom != null || edAuto || edInfo || edDelAsk || edAsk; Ui.Block = over;
             Ui.Fill(new Rect(0, 0, W, H), new Color(0.2f, 0.11f, 0.3f));
             // 上のバー
-            if (Ui.Button(new Rect(8, 8, 66, 30), "◀ 戻る", 12, new Color(0.22f, 0.12f, 0.32f))) AskThen(() => { edDeck = null; Go("title"); });
-            Ui.Text(new Rect(80, 6, W - 210, 34), "デッキ編集", 20, Ui.Gold2, TextAnchor.MiddleCenter, false);
-            CoinChip(new Rect(W - 128, 8, 120, 30));
-            float y = 44;
-            // デッキ名・デッキ情報
-            Ui.Box(new Rect(8, y, W - 112, 30), new Color(0.12f, 0.06f, 0.18f), Ui.Gold, 1);
-            edDeck.name = GUI.TextField(new Rect(14, y + 3, W - 124, 24), edDeck.name, 16, NameStyle());
-            if (Ui.Button(new Rect(W - 100, y, 92, 30), "ⓘ デッキ情報", 11, new Color(0.22f, 0.12f, 0.32f))) edInfo = true;
-            y += 34;
-            // 枚数
-            float hw = (W - 20) / 2;
-            Ui.Box(new Rect(8, y, hw, 24), new Color(0.12f, 0.06f, 0.18f), new Color(1, 1, 1, 0.25f), 1);
-            Ui.Text(new Rect(16, y, hw - 16, 24), $"メインデッキ　<size=15><color={(edDeck.Size == Rule.Deck ? "#7fe7a0" : "#ffffff")}>{edDeck.Size}</color></size> /{Rule.Deck} 枚", 11, Color.white, TextAnchor.MiddleLeft, false);
-            Ui.Box(new Rect(12 + hw, y, hw, 24), new Color(0.12f, 0.06f, 0.18f), new Color(1, 1, 1, 0.25f), 1);
-            Ui.Text(new Rect(20 + hw, y, hw - 16, 24), $"進化デッキ　<size=15>{edDeck.EvoSize}</size> /{Rule.EvoMax} 枚", 11, Color.white, TextAnchor.MiddleLeft, false);
-            y += 28;
-            // マイデッキ（横に並ぶ）
-            var L = DeckStore.Decks;
-            var chipR = new Rect(8, y, W - 16, 32);
-            Ui.Box(chipR, new Color(0.12f, 0.06f, 0.18f), new Color(1, 1, 1, 0.2f), 1);
-            var names = L.Select((d, i) => (d.name, i)).ToList();
-            if (edIndex < 0) names.Add((edDeck.name + "（未保存）", -1));
-            float cx = 0, totalW = names.Sum(n => Mathf.Min(150, n.name.Length * 11 + 24) + 6) + 120;
-            if (!over) HScroll(chipR, totalW, ref edChipX);
-            GUI.BeginGroup(new Rect(chipR.x + 3, chipR.y + 3, chipR.width - 6, chipR.height - 6));
-            foreach (var (nm, i) in names)
-            {
-                float w = Mathf.Min(150, nm.Length * 11 + 24); var r = new Rect(cx - edChipX, 0, w, 26);
-                bool on = i == edIndex;
-                if (Ui.Button(r, (i == DeckStore.Active && i >= 0 ? "★" : "") + nm, 11, on ? new Color(0.55f, 0.35f, 0.1f) : new Color(0.22f, 0.12f, 0.32f)) && !on && i >= 0) { int k = i; AskThen(() => LoadDeck(k)); }
-                cx += w + 6;
-            }
-            if (Ui.Button(new Rect(cx - edChipX, 0, 114, 26), "＋ 新規デッキ作成", 11, new Color(0.22f, 0.12f, 0.32f), L.Count < 8)) AskThen(NewDeck);
-            GUI.EndGroup();
-            y += 36;
+            if (Ui.Button(new Rect(8, 8, 80, 30), "◀ 戻る", 12, new Color(0.22f, 0.12f, 0.32f))) AskThen(() => { edDeck = null; Go("title"); });
+            Ui.Text(new Rect(W / 2 - 150, 4, 300, 38), "デッキ編集", 22, Ui.Gold2, TextAnchor.MiddleCenter, false);
+            CoinChip(new Rect(W - 148, 8, 140, 30));
+            float y = 46;
+            // デッキ名・枚数・デッキ情報
+            float nw = W - 16 - 200 - 180 - 110 - 18;
+            Ui.Box(new Rect(8, y, nw, 30), new Color(0.12f, 0.06f, 0.18f), Ui.Gold, 1);
+            edDeck.name = GUI.TextField(new Rect(16, y + 3, nw - 16, 24), edDeck.name, 16, NameStyle());
+            float cx0 = 8 + nw + 6;
+            Ui.Box(new Rect(cx0, y, 200, 30), new Color(0.12f, 0.06f, 0.18f), new Color(1, 1, 1, 0.25f), 1);
+            Ui.Text(new Rect(cx0 + 10, y, 190, 30), $"メインデッキ　<size=17><color={(edDeck.Size == Rule.Deck ? "#7fe7a0" : "#ffffff")}>{edDeck.Size}</color></size> /{Rule.Deck} 枚", 11, Color.white, TextAnchor.MiddleLeft, false);
+            Ui.Box(new Rect(cx0 + 206, y, 180, 30), new Color(0.12f, 0.06f, 0.18f), new Color(1, 1, 1, 0.25f), 1);
+            Ui.Text(new Rect(cx0 + 216, y, 170, 30), $"進化デッキ　<size=17>{edDeck.EvoSize}</size> /{Rule.EvoMax} 枚", 11, Color.white, TextAnchor.MiddleLeft, false);
+            if (Ui.Button(new Rect(W - 118, y, 110, 30), "ⓘ デッキ情報", 12, new Color(0.22f, 0.12f, 0.32f))) edInfo = true;
+            y += 38;
+            float bodyH = H - y - 8;
 
-            // タブ
-            var panel = new Rect(8, y, W - 16, H - y - 92);
+            // ---- 左：マイデッキ ----
+            var L = DeckStore.Decks;
+            var side = new Rect(8, y, 150, bodyH);
+            Ui.Box(side, new Color(0.12f, 0.06f, 0.18f), new Color(Ui.Gold.r, Ui.Gold.g, Ui.Gold.b, 0.5f), 1);
+            Ui.Text(new Rect(side.x, side.y + 4, side.width, 20), "マイデッキ", 12, Ui.Gold2, TextAnchor.MiddleCenter, false);
+            float sy = side.y + 28;
+            for (int i = 0; i < L.Count; i++)
+            {
+                bool on = i == edIndex;
+                if (Ui.Button(new Rect(side.x + 6, sy, side.width - 12, 36), (i == DeckStore.Active ? "★" : "") + L[i].name, 11, on ? new Color(0.55f, 0.35f, 0.1f) : new Color(0.22f, 0.12f, 0.32f)) && !on) { int k = i; AskThen(() => LoadDeck(k)); }
+                sy += 40;
+            }
+            if (edIndex < 0) { Ui.Button(new Rect(side.x + 6, sy, side.width - 12, 36), edDeck.name + "（未保存）", 10, new Color(0.55f, 0.35f, 0.1f)); sy += 40; }
+            if (Ui.Button(new Rect(side.x + 6, sy, side.width - 12, 36), "＋ 新規デッキ作成", 11, new Color(0.22f, 0.12f, 0.32f), L.Count < 8)) AskThen(NewDeck);
+
+            // ---- 右：デッキ構成・枚数・ボタン ----
+            var pr = edDeck.Problems();
+            var rc = new Rect(W - 218, y, 210, bodyH);
+            var counts = new int[11];
+            foreach (var kv in edDeck.cards) { var d0 = CardDef.Of(kv.Key); if (d0 != null) counts[Mathf.Clamp(d0.cost, 1, 10)] += kv.Value; }
+            int mx = Mathf.Max(1, counts.Max());
+            var hb = new Rect(rc.x, rc.y, rc.width, 120);
+            Ui.Box(hb, new Color(0.12f, 0.06f, 0.18f), new Color(1, 1, 1, 0.2f), 1);
+            Ui.Text(new Rect(hb.x + 8, hb.y + 4, hb.width, 18), "デッキ構成（メインデッキ）", 11, Ui.Gold2, TextAnchor.MiddleLeft, false);
+            float bw0 = (hb.width - 12) / 10f;
+            for (int c = 1; c <= 10; c++)
+            {
+                float bh = 56f * counts[c] / mx, bx = hb.x + 6 + (c - 1) * bw0;
+                Ui.Fill(new Rect(bx + 3, hb.y + 98 - bh, bw0 - 6, bh), new Color(0.75f, 0.5f, 1f));
+                Ui.Text(new Rect(bx, hb.y + 100, bw0, 14), c == 10 ? "10+" : c.ToString(), 9, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleCenter, false);
+                Ui.Text(new Rect(bx, hb.y + 82 - bh, bw0, 14), counts[c].ToString(), 9, Color.white, TextAnchor.MiddleCenter, false);
+            }
+            var rb = new Rect(rc.x, hb.yMax + 6, rc.width, 84);
+            Ui.Box(rb, new Color(0.12f, 0.06f, 0.18f), new Color(1, 1, 1, 0.2f), 1);
+            Ui.Text(new Rect(rb.x + 8, rb.y + 4, rb.width - 16, 20), $"カード枚数　<size=16>{edDeck.Size}/{Rule.Deck}</size>", 11, Ui.Gold2, TextAnchor.MiddleLeft, false);
+            var rs = new[] { "UR", "SSR", "SR", "R", "N" };
+            for (int i = 0; i < 5; i++)
+            {
+                int nn = edDeck.cards.Where(kv => CardDef.Of(kv.Key)?.rarity == rs[i]).Sum(kv => kv.Value);
+                float ex = rb.x + 8 + (i % 2) * 100, ey = rb.y + 28 + (i / 2) * 18;
+                Ui.Fill(new Rect(ex, ey + 1, 34, 15), RarityColor(rs[i]));
+                Ui.Text(new Rect(ex, ey + 1, 34, 15), rs[i], 9, rs[i] == "N" ? Color.black : Color.white, TextAnchor.MiddleCenter, false);
+                Ui.Text(new Rect(ex + 38, ey, 50, 17), nn.ToString(), 12, Color.white, TextAnchor.MiddleLeft, false);
+            }
+            var wr = new Rect(rc.x, rb.yMax + 6, rc.width, 44);
+            Ui.Box(wr, pr.Count == 0 ? new Color(0.06f, 0.2f, 0.15f) : new Color(0.25f, 0.08f, 0.1f), pr.Count == 0 ? new Color(0.4f, 0.8f, 0.55f) : new Color(0.9f, 0.45f, 0.4f), 1);
+            Ui.Text(new Rect(wr.x + 6, wr.y, wr.width - 12, wr.height), pr.Count == 0 ? "✓ このデッキで対戦できます" : "⚠ " + pr[0], 10, pr.Count == 0 ? new Color(0.6f, 1f, 0.75f) : new Color(1f, 0.8f, 0.7f), TextAnchor.MiddleCenter);
+            float byy = rc.yMax - 54;
+            if (Ui.Button(new Rect(rc.x, byy, rc.width, 54), "✓ 保存する", 18, new Color(0.62f, 0.32f, 0.85f))) SaveDeck();
+            float hw2 = (rc.width - 6) / 2;
+            if (Ui.Button(new Rect(rc.x, byy - 42, hw2, 36), "デッキをコピー", 11, new Color(0.22f, 0.12f, 0.32f), L.Count < 8))
+            { var c = edDeck.Copy(); c.name = (c.name + "（コピー）"); DeckStore.Decks.Add(c); DeckStore.Save(); LoadDeck(DeckStore.Decks.Count - 1); Toast("コピーしました"); }
+            if (Ui.Button(new Rect(rc.x + hw2 + 6, byy - 42, hw2, 36), "デッキを削除", 11, new Color(0.4f, 0.14f, 0.22f), edIndex >= 0)) edDelAsk = true;
+
+            // ---- 真ん中 ----
+            var panel = new Rect(side.xMax + 8, y, rc.x - side.xMax - 16, bodyH);
             Ui.Box(panel, new Color(0.13f, 0.07f, 0.2f), Ui.Gold, 1);
             float tw = (panel.width - 12 - 9) / 4f, ty = y + 6;
             (string k, string l)[] tabs = { ("main", "メインデッキ"), ("evo", "進化デッキ"), ("sys", "システム") };
             for (int i = 0; i < 3; i++)
-                if (Ui.Button(new Rect(panel.x + 6 + i * (tw + 3), ty, tw, 26), tabs[i].l, 11, edTab == tabs[i].k ? new Color(0.8f, 0.62f, 0.25f) : new Color(0.2f, 0.11f, 0.3f))) { edTab = tabs[i].k; edScroll = Vector2.zero; edDeckX = 0; }
-            if (Ui.Button(new Rect(panel.x + 6 + 3 * (tw + 3), ty, tw, 26), "⇄ 自動編成", 11, new Color(0.2f, 0.11f, 0.3f))) edAuto = true;
-            y = ty + 30;
+                if (Ui.Button(new Rect(panel.x + 6 + i * (tw + 3), ty, tw, 28), tabs[i].l, 12, edTab == tabs[i].k ? new Color(0.8f, 0.62f, 0.25f) : new Color(0.2f, 0.11f, 0.3f))) { edTab = tabs[i].k; edScroll = Vector2.zero; edDeckX = 0; }
+            if (Ui.Button(new Rect(panel.x + 6 + 3 * (tw + 3), ty, tw, 28), "⇄ 自動編成", 12, new Color(0.2f, 0.11f, 0.3f))) edAuto = true;
+            float py = ty + 34;
 
             // デッキ（入れたカードの列）
             var box = edTab == "evo" ? edDeck.evo : edDeck.cards;
             var inDeck = box.Where(kv => kv.Value > 0).Select(kv => CardDef.Of(kv.Key)).Where(d => d != null && InTab(d)).OrderBy(d => d.cost).ThenBy(d => d.id).ToList();
-            float dzH = 104;
-            var dz = new Rect(panel.x + 6, y, panel.width - 12, dzH);
+            float dcw = 58, dch = dcw * 1.45f, dzH = dch + 30;
+            var dz = new Rect(panel.x + 6, py, panel.width - 12, dzH);
             Ui.Box(dz, new Color(0.09f, 0.05f, 0.14f), new Color(0.8f, 0.62f, 0.25f, 0.6f), 1);
-            Ui.Text(new Rect(dz.x + 6, dz.y + 2, dz.width - 12, 16), (edTab == "evo" ? $"進化デッキ（{edDeck.EvoSize}/{Rule.EvoMax}枚）" : $"デッキ（{edDeck.Size}/{Rule.Deck}枚）") + "<size=9><color=#ffffff99>　カードを押すと出し入れできます</color></size>", 11, Ui.Gold2, TextAnchor.MiddleLeft, false);
-            float dcw = 54, dch = dcw * 1.45f;
-            var row = new Rect(dz.x + 4, dz.y + 20, dz.width - 8, dch + 4);
+            Ui.Text(new Rect(dz.x + 6, dz.y + 2, dz.width - 12, 16), (edTab == "evo" ? $"進化デッキ（{edDeck.EvoSize}/{Rule.EvoMax}枚）" : $"デッキ（{edDeck.Size}/{Rule.Deck}枚）") + "<size=9><color=#ffffff99>　カードを押すと出し入れできます（ホイールで横に動く）</color></size>", 11, Ui.Gold2, TextAnchor.MiddleLeft, false);
+            var row = new Rect(dz.x + 4, dz.y + 20, dz.width - 8, dch + 6);
             if (!over) HScroll(row, inDeck.Count * (dcw + 6), ref edDeckX);
             GUI.BeginGroup(row);
             for (int i = 0; i < inDeck.Count; i++)
             {
-                var d = inDeck[i]; var r = new Rect(i * (dcw + 6) - edDeckX, 4, dcw, dch);
+                var d = inDeck[i]; var r = new Rect(i * (dcw + 6) - edDeckX, 5, dcw, dch);
                 if (r.xMax < 0 || r.x > row.width) continue;
                 DrawCard(r, d);
                 Ui.Fill(new Rect(r.x - 2, r.y - 4, 22, 14), new Color(0.98f, 0.85f, 0.45f)); Ui.Text(new Rect(r.x - 2, r.y - 4, 22, 14), "×" + box[d.id], 9, new Color(0.2f, 0.1f, 0.05f), TextAnchor.MiddleCenter, false);
@@ -155,7 +189,7 @@ namespace Sereness
             }
             if (inDeck.Count == 0) Ui.Text(new Rect(0, 10, row.width, dch - 10), "下のカード一覧の「＋」で、ここにカードを入れてください。", 11, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleCenter);
             GUI.EndGroup();
-            y += dzH + 4;
+            py += dzH + 6;
 
             // カード一覧（持っているカード）
             var list = CardDef.All.Values.Where(d => Collection.Owned(d.id) > 0 && InTab(d)
@@ -163,33 +197,33 @@ namespace Sereness
                     && (edQ == "" || d.name.Contains(edQ) || (d.text ?? "").Contains(edQ)))
                 .OrderByDescending(d => RarOrd(d.rarity)).ThenBy(d => d.cost).ThenBy(d => d.id).ToList();
             bool filt = edCost != "" || edRar != "" || edPack != "" || edQ != "";
-            Ui.Text(new Rect(panel.x + 8, y, panel.width - 16, 18), $"カード一覧　<size=10><color=#ffffffaa>持っているカード（{list.Count}種類{(filt ? "・絞り込み中" : "")}）</color></size>", 13, Ui.Gold2, TextAnchor.MiddleLeft, false);
-            y += 20;
+            Ui.Text(new Rect(panel.x + 8, py, 230, 24), $"カード一覧　<size=10><color=#ffffffaa>持っているカード（{list.Count}種類{(filt ? "・絞り込み中" : "")}）</color></size>", 13, Ui.Gold2, TextAnchor.MiddleLeft, false);
             // 絞り込み（押すたびに切りかわる）
-            float fw = (panel.width - 12 - 9) / 4f;
+            float fx = panel.x + 240, fw = (panel.xMax - 6 - fx - 9) / 4f;
             var packIds = new[] { "" }.Concat(Collection.Packs.Select(p => p.id).Reverse()).ToArray();
-            if (Ui.Button(new Rect(panel.x + 6, y, fw, 24), edPack == "" ? "パック：全部" : $"第{Collection.Pack(edPack).series}弾", 10, new Color(0.2f, 0.11f, 0.3f))) edPack = Cycle(packIds, edPack);
-            if (Ui.Button(new Rect(panel.x + 6 + fw + 3, y, fw, 24), edCost == "" ? "コスト：全部" : $"コスト{edCost}", 10, new Color(0.2f, 0.11f, 0.3f))) edCost = Cycle(CostOpts, edCost);
-            if (Ui.Button(new Rect(panel.x + 6 + (fw + 3) * 2, y, fw, 24), edRar == "" ? "レア：全部" : edRar, 10, new Color(0.2f, 0.11f, 0.3f))) edRar = Cycle(new[] { "", "UR", "SSR", "SR", "R", "N" }, edRar);
-            var qr = new Rect(panel.x + 6 + (fw + 3) * 3, y, fw, 24);
+            if (Ui.Button(new Rect(fx, py, fw, 24), edPack == "" ? "パック：全部" : $"第{Collection.Pack(edPack).series}弾", 10, new Color(0.2f, 0.11f, 0.3f))) edPack = Cycle(packIds, edPack);
+            if (Ui.Button(new Rect(fx + fw + 3, py, fw, 24), edCost == "" ? "コスト：全部" : $"コスト{edCost}", 10, new Color(0.2f, 0.11f, 0.3f))) edCost = Cycle(CostOpts, edCost);
+            if (Ui.Button(new Rect(fx + (fw + 3) * 2, py, fw, 24), edRar == "" ? "レア：全部" : edRar, 10, new Color(0.2f, 0.11f, 0.3f))) edRar = Cycle(new[] { "", "UR", "SSR", "SR", "R", "N" }, edRar);
+            var qr = new Rect(fx + (fw + 3) * 3, py, fw, 24);
             Ui.Box(qr, new Color(0.12f, 0.06f, 0.18f), new Color(1, 1, 1, 0.3f), 1);
             edQ = GUI.TextField(new Rect(qr.x + 3, qr.y + 2, qr.width - (filt ? 26 : 6), 20), edQ, 12, SmallField());
             if (edQ == "") Ui.Text(new Rect(qr.x + 5, qr.y, qr.width - 8, 24), "検索", 10, new Color(1, 1, 1, 0.35f), TextAnchor.MiddleLeft, false);
             if (filt && GUI.Button(new Rect(qr.xMax - 22, qr.y + 2, 20, 20), "×")) { edCost = edRar = edPack = edQ = ""; }
-            y += 28;
+            py += 28;
             // カードの格子
-            var area = new Rect(panel.x + 4, y, panel.width - 8, panel.yMax - y - 4);
-            float cw = (area.width - 16 - 3 * 6) / 4f, ch = cw * 1.45f, cellH = ch + 26;
-            edScroll = GUI.BeginScrollView(area, edScroll, new Rect(0, 0, area.width - 16, Mathf.Max(area.height, Mathf.Ceil(list.Count / 4f) * cellH + 4)));
-            int first = Mathf.Max(0, Mathf.FloorToInt(edScroll.y / cellH) * 4), last = Mathf.Min(list.Count, first + (Mathf.CeilToInt(area.height / cellH) + 1) * 4);
+            var area = new Rect(panel.x + 4, py, panel.width - 8, panel.yMax - py - 4);
+            int cols = Mathf.Max(3, Mathf.FloorToInt((area.width - 16 + 6) / (96 + 6)));
+            float cw = (area.width - 16 - (cols - 1) * 6) / cols, ch = cw * 1.45f, cellH = ch + 26;
+            edScroll = GUI.BeginScrollView(area, edScroll, new Rect(0, 0, area.width - 16, Mathf.Max(area.height, Mathf.Ceil(list.Count / (float)cols) * cellH + 4)));
+            int first = Mathf.Max(0, Mathf.FloorToInt(edScroll.y / cellH) * cols), last = Mathf.Min(list.Count, first + (Mathf.CeilToInt(area.height / cellH) + 1) * cols);
             for (int i = first; i < last; i++)
             {
-                var d = list[i]; var r = new Rect((i % 4) * (cw + 6), (i / 4) * cellH + 4, cw, ch);
+                var d = list[i]; var r = new Rect((i % cols) * (cw + 6), (i / cols) * cellH + 4, cw, ch);
                 int n = InDeck(d), own = Collection.Owned(d.id);
                 DrawCard(r, d, null, 0, false, n > 0);
                 if (n > 0) { Ui.Fill(new Rect(r.x - 2, r.y - 4, 24, 15), new Color(0.98f, 0.85f, 0.45f)); Ui.Text(new Rect(r.x - 2, r.y - 4, 24, 15), "×" + n, 10, new Color(0.2f, 0.1f, 0.05f), TextAnchor.MiddleCenter, false); }
                 if (!over && GUI.Button(r, GUIContent.none, GUIStyle.none)) edZoom = d;
-                float by = r.yMax + 3, bw = 24;
+                float by = r.yMax + 3, bw = 26;
                 if (Ui.Button(new Rect(r.x, by, bw, 20), "−", 13, new Color(0.2f, 0.11f, 0.3f), n > 0)) Sub(d);
                 Ui.Text(new Rect(r.x + bw, by, cw - bw * 2, 20), $"{n}/{own}", 10, Color.white, TextAnchor.MiddleCenter, false);
                 if (Ui.Button(new Rect(r.xMax - bw, by, bw, 20), "＋", 13, new Color(0.2f, 0.11f, 0.3f), CanAdd(d) == null)) Add(d);
@@ -201,17 +235,7 @@ namespace Sereness
             }
             GUI.EndScrollView();
 
-            // 下：状態とボタン
-            var pr = edDeck.Problems();
-            var wr = new Rect(8, H - 86, W - 16, 26);
-            Ui.Box(wr, pr.Count == 0 ? new Color(0.06f, 0.2f, 0.15f) : new Color(0.25f, 0.08f, 0.1f), pr.Count == 0 ? new Color(0.4f, 0.8f, 0.55f) : new Color(0.9f, 0.45f, 0.4f), 1);
-            Ui.Text(wr, pr.Count == 0 ? "✓ このデッキで対戦できます" : "⚠ " + pr[0], 11, pr.Count == 0 ? new Color(0.6f, 1f, 0.75f) : new Color(1f, 0.8f, 0.7f), TextAnchor.MiddleCenter, false);
-            float bw2 = (W - 16 - 12) / 3f, byy = H - 54;
-            if (Ui.Button(new Rect(8, byy, bw2, 44), "デッキをコピー", 12, new Color(0.22f, 0.12f, 0.32f), L.Count < 8))
-            { var c = edDeck.Copy(); c.name = (c.name + "（コピー）"); DeckStore.Decks.Add(c); DeckStore.Save(); LoadDeck(DeckStore.Decks.Count - 1); Toast("コピーしました"); }
-            if (Ui.Button(new Rect(14 + bw2, byy, bw2, 44), "デッキを削除", 12, new Color(0.4f, 0.14f, 0.22f), edIndex >= 0)) edDelAsk = true;
-            if (Ui.Button(new Rect(20 + bw2 * 2, byy, bw2, 44), "✓ 保存する", 15, new Color(0.62f, 0.32f, 0.85f))) SaveDeck();
-            if (edMsgT > 0) { edMsgT -= Time.deltaTime; Ui.Fill(new Rect(30, H - 124, W - 60, 30), new Color(0, 0, 0, 0.85f)); Ui.Text(new Rect(30, H - 124, W - 60, 30), edMsg, 12, Ui.Gold2, TextAnchor.MiddleCenter, false); }
+            if (edMsgT > 0) { edMsgT -= Time.deltaTime; Ui.Fill(new Rect(W / 2 - 200, H - 50, 400, 32), new Color(0, 0, 0, 0.85f)); Ui.Text(new Rect(W / 2 - 200, H - 50, 400, 32), edMsg, 12, Ui.Gold2, TextAnchor.MiddleCenter, false); }
             Ui.Block = false;
 
             if (edZoom != null) EdZoomGUI();
@@ -291,17 +315,19 @@ namespace Sereness
         {
             var d = edZoom;
             Ui.Fill(new Rect(0, 0, Ui.W, Ui.H), new Color(0, 0, 0, 0.78f));
-            float w = Ui.W * 0.5f, h = w * 1.45f;
-            DrawCard(new Rect((Ui.W - w) / 2, 24, w, h), d);
-            var tr = new Rect(20, 34 + h, Ui.W - 40, Ui.H - h - 150);
+            float h = Ui.H - 40, w = h / 1.45f, x0 = (Ui.W - (w + 20 + 420)) / 2;
+            DrawCard(new Rect(x0, 20, w, h), d);
+            var tr = new Rect(x0 + w + 20, 20, 420, Ui.H - 40 - 150);
             Ui.Box(tr, new Color(0.13f, 0.08f, 0.22f, 0.97f), Ui.Gold, 1.5f);
             var jobNm = d.job == "attacker" ? "アタッカー" : d.job == "defender" ? "ディフェンダー（守護）" : d.job == "supporter" ? "サポーター" : d.job == "sorcerer" ? "ソーサラー" : "";
-            Ui.Text(new Rect(tr.x + 10, tr.y + 8, tr.width - 20, tr.height - 16), $"<b>{d.name}</b>　{d.rarity}・コスト{d.cost}{(d.IsChar ? $"\nATK {d.atk}／HP {d.hp}　{jobNm}" : d.type == "equip" ? $"\n装備：ATK+{d.eqAtk}／HP+{d.eqHp}" : "")}\n\n{d.text}\n\n<size=10>所持 {Collection.Owned(d.id)}枚</size>", 12);
+            Ui.Text(new Rect(tr.x + 12, tr.y + 10, tr.width - 24, tr.height - 20), $"<b>{d.name}</b>　{d.rarity}・コスト{d.cost}{(d.IsChar ? $"\nATK {d.atk}／HP {d.hp}　{jobNm}" : d.type == "equip" ? $"\n装備：ATK+{d.eqAtk}／HP+{d.eqHp}" : "")}\n\n{d.text}\n\n<size=11>所持 {Collection.Owned(d.id)}枚</size>", 13);
             int n = InDeck(d); var why = CanAdd(d);
-            Ui.Text(new Rect(20, Ui.H - 108, Ui.W - 40, 18), $"デッキに{n}枚" + (why != null && n < Collection.Owned(d.id) ? $"（{why}）" : ""), 11, Ui.Gold2, TextAnchor.MiddleCenter, false);
-            if (Ui.Button(new Rect(30, Ui.H - 88, (Ui.W - 70) / 2, 40), "− 1枚はずす", 13, new Color(0.3f, 0.3f, 0.45f), n > 0)) Sub(d);
-            if (Ui.Button(new Rect(40 + (Ui.W - 70) / 2, Ui.H - 88, (Ui.W - 70) / 2, 40), "＋ 1枚入れる", 13, new Color(0.6f, 0.25f, 0.35f), why == null)) Add(d);
-            if (Ui.Button(new Rect(30, Ui.H - 44, Ui.W - 60, 36), "閉じる", 13, new Color(0.3f, 0.3f, 0.45f))) edZoom = null;
+            float by = Ui.H - 20;
+            by -= 42; if (Ui.Button(new Rect(tr.x, by, tr.width, 40), "閉じる", 13, new Color(0.3f, 0.3f, 0.45f))) edZoom = null;
+            by -= 50; 
+            if (Ui.Button(new Rect(tr.x, by, (tr.width - 8) / 2, 44), "− 1枚はずす", 14, new Color(0.3f, 0.3f, 0.45f), n > 0)) Sub(d);
+            if (Ui.Button(new Rect(tr.x + (tr.width + 8) / 2, by, (tr.width - 8) / 2, 44), "＋ 1枚入れる", 14, new Color(0.6f, 0.25f, 0.35f), why == null)) Add(d);
+            Ui.Text(new Rect(tr.x, by - 26, tr.width, 22), $"デッキに{n}枚" + (why != null && n < Collection.Owned(d.id) ? $"（{why}）" : ""), 12, Ui.Gold2, TextAnchor.MiddleCenter, false);
         }
 
         // ---- 自動編成 ----

@@ -43,29 +43,29 @@ namespace Sereness
             }
         }
 
-        // ---- エリアを選ぶ ----
+        // ---- エリアを選ぶ（2列） ----
         void AreasGUI()
         {
             TopBar("カードバトルRPG", "title");
-            Ui.Text(new Rect(16, 50, Ui.W - 32, 40), $"パーティ：{string.Join("・", Party.Members.Select(id => $"{Db.Chars[id].name} Lv{Party.Get(id).lv}"))}\nコイン {Party.Coins}・やくそう {Party.Herb}", 11, Ui.Gold2);
-            var area = new Rect(12, 94, Ui.W - 24, Ui.H - 150);
+            Ui.Text(new Rect(300, 12, Ui.W - 520, 34), $"パーティ：{string.Join("・", Party.Members.Select(id => $"{Db.Chars[id].name} Lv{Party.Get(id).lv}"))}\nコイン {Party.Coins}・やくそう {Party.Herb}", 11, Ui.Gold2);
+            if (Ui.Button(new Rect(Ui.W - 210, 10, 200, 34), "全員を回復する（宿屋）", 12, new Color(0.15f, 0.45f, 0.3f))) { Party.HealAll(); Party.Herb = Mathf.Max(Party.Herb, 3); }
+            var area = new Rect(12, 54, Ui.W - 24, Ui.H - 62);
             var list = Db.Areas;
-            float rowH = 62;
-            scroll = GUI.BeginScrollView(area, scroll, new Rect(0, 0, area.width - 18, list.Count * rowH));
+            float rowH = 62, colW = (area.width - 18 - 10) / 2;
+            scroll = GUI.BeginScrollView(area, scroll, new Rect(0, 0, area.width - 18, Mathf.Ceil(list.Count / 2f) * rowH));
             for (int i = 0; i < list.Count; i++)
             {
-                var A = list[i]; float y = i * rowH, w = area.width - 18;
-                Ui.Box(new Rect(0, y, w, rowH - 6), Ui.Panel, new Color(Ui.Gold.r, Ui.Gold.g, Ui.Gold.b, 0.6f), 1);
-                Ui.Cover(new Rect(2, y + 2, 54, rowH - 10), Img.Card(J.S(A, "bg")));
+                var A = list[i]; float y = (i / 2) * rowH, x = (i % 2) * (colW + 10), w = colW;
+                Ui.Box(new Rect(x, y, w, rowH - 6), Ui.Panel, new Color(Ui.Gold.r, Ui.Gold.g, Ui.Gold.b, 0.6f), 1);
+                Ui.Cover(new Rect(x + 2, y + 2, 54, rowH - 10), Img.Card(J.S(A, "bg")));
                 int rec = J.L(J.G(A, "bosses")).Select(b => J.I(b, "lv")).DefaultIfEmpty(5).Max();
-                Ui.Text(new Rect(62, y + 4, w - 200, 22), J.S(A, "name"), 14, Color.white, TextAnchor.UpperLeft, false);
-                Ui.Text(new Rect(62, y + 26, w - 200, 20), $"{J.S(A, "tier")}・推奨Lv.{rec}", 11, Ui.Gold2, TextAnchor.UpperLeft, false);
-                if (Ui.Button(new Rect(w - 186, y + 10, 58, 36), "戦闘", 12)) StartBattle(i, null);
-                if (Ui.Button(new Rect(w - 124, y + 10, 58, 36), "強敵", 12, new Color(0.55f, 0.15f, 0.2f))) StartBattle(i, "strong");
-                if (Ui.Button(new Rect(w - 62, y + 10, 58, 36), "ボス", 12, new Color(0.45f, 0.08f, 0.15f))) StartBattle(i, "boss");
+                Ui.Text(new Rect(x + 62, y + 4, w - 250, 22), J.S(A, "name"), 14, Color.white, TextAnchor.UpperLeft, false);
+                Ui.Text(new Rect(x + 62, y + 26, w - 250, 20), $"{J.S(A, "tier")}・推奨Lv.{rec}", 11, Ui.Gold2, TextAnchor.UpperLeft, false);
+                if (Ui.Button(new Rect(x + w - 186, y + 10, 58, 36), "戦闘", 12)) StartBattle(i, null);
+                if (Ui.Button(new Rect(x + w - 124, y + 10, 58, 36), "強敵", 12, new Color(0.55f, 0.15f, 0.2f))) StartBattle(i, "strong");
+                if (Ui.Button(new Rect(x + w - 62, y + 10, 58, 36), "ボス", 12, new Color(0.45f, 0.08f, 0.15f))) StartBattle(i, "boss");
             }
             GUI.EndScrollView();
-            if (Ui.Button(new Rect(40, Ui.H - 50, Ui.W - 80, 38), "全員を回復する（宿屋）", 13, new Color(0.15f, 0.45f, 0.3f))) { Party.HealAll(); Party.Herb = Mathf.Max(Party.Herb, 3); }
         }
 
         // ---- 戦闘 ----
@@ -83,9 +83,11 @@ namespace Sereness
             if (Ui.Button(new Rect(W - 158, 6, 74, 28), auto ? "AUTO ON" : "AUTO OFF", 11, auto ? new Color(0.8f, 0.55f, 0.1f) : (Color?)null)) auto = !auto;
             if (Ui.Button(new Rect(W - 80, 6, 72, 28), "にげる", 11, new Color(0.3f, 0.3f, 0.4f), !b.isBoss && b.phase == "pick")) { b.RunAway(); }
 
+            // 横画面：左が戦場（上に敵・下に味方）、右がコマンド
+            float L = W - 262;
             // 敵
-            float fy = 46, fh = H * 0.30f;
-            int n = b.foes.Count; float fw = Mathf.Min(150, (W - 24 - (n - 1) * 8) / n), fx0 = (W - (fw * n + (n - 1) * 8)) / 2;
+            float fy = 46, fh = H * 0.40f;
+            int n = b.foes.Count; float fw = Mathf.Min(fh * 0.72f, (L - 24 - (n - 1) * 8) / n), fx0 = (L - (fw * n + (n - 1) * 8)) / 2;
             int tgt = b.sel >= 0 && b.pick.TryGetValue(b.sel, out var sp) ? sp.target : -1;
             for (int i = 0; i < n; i++)
             {
@@ -112,20 +114,20 @@ namespace Sereness
 
             // ログ
             float ly0 = fy + fh + 6;
-            Ui.Box(new Rect(8, ly0, W - 16, 40), new Color(0.06f, 0.03f, 0.1f, 0.9f), new Color(1, 1, 1, 0.15f), 1);
+            Ui.Box(new Rect(8, ly0, L - 16, 40), new Color(0.06f, 0.03f, 0.1f, 0.9f), new Color(1, 1, 1, 0.15f), 1);
             var last = b.log.Count > 0 ? b.log[b.log.Count - 1] : "";
-            if (b.banner != null) Ui.Text(new Rect(14, ly0 - 26, W - 28, 24), $"『{b.banner}』", 16, new Color(1f, 0.85f, 0.4f), TextAnchor.MiddleCenter);
-            Ui.Text(new Rect(14, ly0 + 2, W - 80, 38), last, 11, Color.white, TextAnchor.MiddleLeft);
-            if (Ui.Button(new Rect(W - 62, ly0 + 7, 50, 26), "履歴", 10, new Color(0.25f, 0.2f, 0.35f))) { popup = "log"; popScroll = new Vector2(0, 99999); }
+            if (b.banner != null) Ui.Text(new Rect(14, ly0 - 26, L - 28, 24), $"『{b.banner}』", 16, new Color(1f, 0.85f, 0.4f), TextAnchor.MiddleCenter);
+            Ui.Text(new Rect(14, ly0 + 2, L - 80, 38), last, 11, Color.white, TextAnchor.MiddleLeft);
+            if (Ui.Button(new Rect(L - 62, ly0 + 7, 50, 26), "履歴", 10, new Color(0.25f, 0.2f, 0.35f))) { popup = "log"; popScroll = new Vector2(0, 99999); }
 
             // 味方
-            float ay = ly0 + 48, ah = H * 0.36f;
-            float aw = (W - 16 - 2 * 6) / 3f;
+            float ay = ly0 + 48, ah = H - ay - 8;
+            float aw = Mathf.Min(ah * 0.95f, (L - 16 - 2 * 6) / 3f), ax0 = (L - (aw * 3 + 12)) / 2;
             for (int i = 0; i < b.allies.Count; i++)
             {
                 var a = b.allies[i];
                 float sx = a.shake > 0 ? Mathf.Sin(Time.time * 70) * 6 * (a.shake / 0.35f) : 0, lu = a.lunge > 0 ? -12 * Mathf.Sin(a.lunge / 0.3f * Mathf.PI) : 0;
-                var r = new Rect(8 + i * (aw + 6) + sx, ay + lu, aw, ah);
+                var r = new Rect(ax0 + i * (aw + 6) + sx, ay + lu, aw, ah);
                 bool on = i == b.sel && b.phase == "pick";
                 Ui.Box(r, new Color(0.13f, 0.08f, 0.22f), on ? new Color(1f, 0.85f, 0.4f) : Ui.Gold, on ? 3 : 1.5f);
                 var img = new Rect(r.x + 3, r.y + 3, r.width - 6, r.height - 62);
@@ -151,25 +153,28 @@ namespace Sereness
                 if (!over && a.Alive && b.phase == "pick" && GUI.Button(r, GUIContent.none, GUIStyle.none)) b.sel = i;
             }
 
-            // コマンド
-            float cy = ay + ah + 6;
+            // コマンド（右の列）
+            var cp0 = new Rect(W - 254, 46, 246, H - 54);
+            Ui.Box(cp0, new Color(0.1f, 0.05f, 0.17f, 0.92f), Ui.Gold, 1);
+            float cy = cp0.y + 8;
             var selA = b.sel >= 0 ? b.allies[b.sel] : null;
             if (b.phase == "pick")
             {
-                Ui.Text(new Rect(8, cy, W - 16, 18), selA != null ? $"{selA.name}はどうする？" : "「行動開始！」を押してね", 12, Ui.Gold2, TextAnchor.MiddleCenter);
-                float bw = (W - 16 - 2 * 6) / 3f, bh = 38, by = cy + 20;
+                Ui.Text(new Rect(cp0.x + 6, cy, cp0.width - 12, 40), selA != null ? $"{selA.name}はどうする？" : "「行動開始！」を押してね", 14, Ui.Gold2, TextAnchor.MiddleCenter);
+                float bw = (cp0.width - 16 - 6) / 2f, bh = Mathf.Min(64, (cp0.height - 60 - 12) / 3f), by = cy + 46;
+                float X0 = cp0.x + 8, X1 = cp0.x + 8 + bw + 6;
                 string cur = selA != null && b.pick.TryGetValue(b.sel, out var cp) ? cp.k : null;
                 bool can = selA != null;
-                if (Ui.Button(new Rect(8, by, bw, bh), "たたかう", 14, cur == "攻" ? new Color(0.8f, 0.5f, 0.1f) : (Color?)null, can)) b.Choose(b.sel, "攻");
-                if (Ui.Button(new Rect(8 + bw + 6, by, bw, bh), "固有", 14, cur == "技" ? new Color(0.8f, 0.5f, 0.1f) : (Color?)null, can)) { popup = "skill"; popScroll = Vector2.zero; }
-                if (Ui.Button(new Rect(8 + 2 * (bw + 6), by, bw, bh), "気力をためる", 13, cur == "気" ? new Color(0.8f, 0.5f, 0.1f) : (Color?)null, can)) b.Choose(b.sel, "気");
-                if (Ui.Button(new Rect(8, by + bh + 6, bw, bh), "防御", 14, cur == "防" ? new Color(0.8f, 0.5f, 0.1f) : (Color?)null, can)) b.Choose(b.sel, "防");
-                if (Ui.Button(new Rect(8 + bw + 6, by + bh + 6, bw, bh), $"道具×{b.HerbLeft}", 14, cur == "薬" ? new Color(0.8f, 0.5f, 0.1f) : (Color?)null, can && (b.HerbLeft > 0 || cur == "薬"))) b.Choose(b.sel, "薬");
-                if (Ui.Button(new Rect(8 + 2 * (bw + 6), by + bh + 6, bw, bh), "行動開始！", 14, new Color(0.75f, 0.2f, 0.25f), b.AllPicked)) { b.Go(); stepT = 0.15f; }
+                if (Ui.Button(new Rect(X0, by, bw, bh), "たたかう", 14, cur == "攻" ? new Color(0.8f, 0.5f, 0.1f) : (Color?)null, can)) b.Choose(b.sel, "攻");
+                if (Ui.Button(new Rect(X1, by, bw, bh), "固有", 14, cur == "技" ? new Color(0.8f, 0.5f, 0.1f) : (Color?)null, can)) { popup = "skill"; popScroll = Vector2.zero; }
+                if (Ui.Button(new Rect(X0, by + bh + 6, bw, bh), "気力をためる", 13, cur == "気" ? new Color(0.8f, 0.5f, 0.1f) : (Color?)null, can)) b.Choose(b.sel, "気");
+                if (Ui.Button(new Rect(X1, by + bh + 6, bw, bh), "防御", 14, cur == "防" ? new Color(0.8f, 0.5f, 0.1f) : (Color?)null, can)) b.Choose(b.sel, "防");
+                if (Ui.Button(new Rect(X0, by + (bh + 6) * 2, bw, bh), $"道具×{b.HerbLeft}", 14, cur == "薬" ? new Color(0.8f, 0.5f, 0.1f) : (Color?)null, can && (b.HerbLeft > 0 || cur == "薬"))) b.Choose(b.sel, "薬");
+                if (Ui.Button(new Rect(X1, by + (bh + 6) * 2, bw, bh), "行動開始！", 14, new Color(0.75f, 0.2f, 0.25f), b.AllPicked)) { b.Go(); stepT = 0.15f; }
             }
             else if (b.phase == "run")
             {
-                Ui.Text(new Rect(8, cy + 20, W - 16, 30), "行動中…", 14, Color.white, TextAnchor.MiddleCenter);
+                Ui.Text(new Rect(cp0.x, cy + 40, cp0.width, 30), "行動中…", 14, Color.white, TextAnchor.MiddleCenter);
             }
 
             Ui.Block = false;
@@ -257,7 +262,8 @@ namespace Sereness
         Rect Dialog(out Rect inner, string title)
         {
             Ui.Fill(new Rect(0, 0, Ui.W, Ui.H), new Color(0, 0, 0, 0.6f));
-            var r = new Rect(14, Ui.H * 0.12f, Ui.W - 28, Ui.H * 0.76f);
+            float dw = Mathf.Min(560, Ui.W - 28), dh = Mathf.Min(Ui.H - 24, 500);
+            var r = new Rect((Ui.W - dw) / 2, (Ui.H - dh) / 2, dw, dh);
             Ui.Box(r, new Color(0.13f, 0.08f, 0.22f, 0.98f), Ui.Gold, 2);
             Ui.Text(new Rect(r.x + 12, r.y + 8, r.width - 24, 28), title, 16, Ui.Gold2, TextAnchor.MiddleLeft);
             inner = new Rect(r.x + 10, r.y + 42, r.width - 20, r.height - 52);
@@ -276,12 +282,13 @@ namespace Sereness
             {
                 Ui.Text(new Rect(0, y, Ui.W, 26), $"⭐ {b.gotExp} EXP（全員）", 17, Color.white, TextAnchor.MiddleCenter); y += 30;
                 Ui.Text(new Rect(0, y, Ui.W, 26), $"+{b.gotCoin} コイン（所持 {Party.Coins}）", 15, Ui.Gold2, TextAnchor.MiddleCenter); y += 40;
-                foreach (var u in b.ups.Take(10)) { Ui.Text(new Rect(24, y, Ui.W - 48, 22), u, 12, new Color(0.7f, 1f, 0.8f), TextAnchor.MiddleCenter); y += 24; }
+                var ups = b.ups.Take(12).ToList(); float hw = (Ui.W - 48) / 2;
+                for (int i = 0; i < ups.Count; i++) Ui.Text(new Rect(24 + (i % 2) * hw, y + (i / 2) * 24, hw, 22), ups[i], 12, new Color(0.7f, 1f, 0.8f), TextAnchor.MiddleCenter);
             }
             else if (b.phase == "lose") { Ui.Text(new Rect(24, y, Ui.W - 48, 40), "HPを回復して、もう一度挑戦しよう。", 13, Color.white, TextAnchor.MiddleCenter); }
-            float by = Ui.H - 130;
-            if (Ui.Button(new Rect(40, by, Ui.W - 80, 46), "もう一度戦う", 15)) { StartBattle(lastArea, b.kind); return; }
-            if (Ui.Button(new Rect(40, by + 56, Ui.W - 80, 46), "エリア選択へ", 15, new Color(0.3f, 0.3f, 0.45f))) { bt = null; PlayBgm("select"); Go("areas"); }
+            float by = Ui.H - 64, bw = 260;
+            if (Ui.Button(new Rect(Ui.W / 2 - bw - 8, by, bw, 48), "もう一度戦う", 15)) { StartBattle(lastArea, b.kind); return; }
+            if (Ui.Button(new Rect(Ui.W / 2 + 8, by, bw, 48), "エリア選択へ", 15, new Color(0.3f, 0.3f, 0.45f))) { bt = null; PlayBgm("select"); Go("areas"); }
         }
     }
 }

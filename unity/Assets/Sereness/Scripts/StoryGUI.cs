@@ -86,80 +86,79 @@ namespace Sereness
             st = new StoryState { cid = cid, attempt = attempt, opp = PickOpponents(cid) };
         }
 
-        // ---- キャラ選択 ----
+        // ---- キャラ選択（左：選んだキャラ、右：キャラの一覧） ----
         void StorySelGUI()
         {
             TopBar("ストーリーモード", "title");
-            var L = TnList; int cols = 6; float gap = 4, cw = (Ui.W - 16 - (cols - 1) * gap) / cols;
-            float y0 = 52;
-            // 選んでいるキャラ
-            var info = new Rect(8, y0, Ui.W - 16, 150);
+            var L = TnList;
+            var info = new Rect(8, 52, 300, Ui.H - 60);
             Ui.Box(info, Ui.Panel, Ui.Gold);
-            Portrait(new Rect(info.x + 4, info.y + 4, 110, info.height - 8), stSel);
-            Ui.Text(new Rect(info.x + 122, info.y + 6, info.width - 130, 26), TnName(stSel), 18, Ui.Gold2, TextAnchor.UpperLeft, false);
-            Ui.Text(new Rect(info.x + 122, info.y + 32, info.width - 130, 20), "デッキ：" + Decks.ThemeName(Decks.ThemeOf(TnAi(stSel))), 11, Color.white, TextAnchor.UpperLeft, false);
-            Ui.Text(new Rect(info.x + 122, info.y + 52, info.width - 130, 92), TnDesc(stSel), 11, new Color(1, 1, 1, 0.85f));
-            float gy = y0 + 158;
-            float rowsH = Ui.H - gy - 64;
-            scroll = GUI.BeginScrollView(new Rect(8, gy, Ui.W - 16, rowsH), scroll, new Rect(0, 0, Ui.W - 34, Mathf.Ceil(L.Count / (float)cols) * (cw + gap)));
-            float cw2 = (Ui.W - 34 - (cols - 1) * gap) / cols;
+            Portrait(new Rect(info.x + 4, info.y + 4, info.width - 8, info.height * 0.5f), stSel);
+            float iy = info.y + info.height * 0.5f + 10;
+            Ui.Text(new Rect(info.x + 10, iy, info.width - 20, 26), TnName(stSel), 18, Ui.Gold2, TextAnchor.UpperLeft, false);
+            Ui.Text(new Rect(info.x + 10, iy + 26, info.width - 20, 20), "デッキ：" + Decks.ThemeName(Decks.ThemeOf(TnAi(stSel))), 11, Color.white, TextAnchor.UpperLeft, false);
+            Ui.Text(new Rect(info.x + 10, iy + 46, info.width - 20, info.yMax - iy - 104), TnDesc(stSel), 11, new Color(1, 1, 1, 0.85f));
+            if (Ui.Button(new Rect(info.x + 10, info.yMax - 54, info.width - 20, 46), "このキャラで参加する", 16, new Color(0.75f, 0.2f, 0.3f)))
+            { NewStory(stSel); PlayBgm("select"); Go("story"); }
+            var area = new Rect(info.xMax + 10, 52, Ui.W - info.xMax - 18, Ui.H - 60);
+            int cols = 8; float gap = 6, cw = (area.width - 18 - (cols - 1) * gap) / cols;
+            scroll = GUI.BeginScrollView(area, scroll, new Rect(0, 0, area.width - 18, Mathf.Ceil(L.Count / (float)cols) * (cw + gap)));
             for (int i = 0; i < L.Count; i++)
             {
                 var id = J.Str(J.L(L[i])[0]);
-                var r = new Rect((i % cols) * (cw2 + gap), (i / cols) * (cw2 + gap), cw2, cw2);
+                var r = new Rect((i % cols) * (cw + gap), (i / cols) * (cw + gap), cw, cw);
                 Ui.Box(r, new Color(0.1f, 0.08f, 0.22f), id == stSel ? new Color(1f, 0.85f, 0.4f) : new Color(Ui.Gold.r, Ui.Gold.g, Ui.Gold.b, 0.5f), id == stSel ? 2.5f : 1);
                 Portrait(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), id);
                 if (GUI.Button(r, GUIContent.none, GUIStyle.none)) stSel = id;
             }
             GUI.EndScrollView();
-            if (Ui.Button(new Rect(30, Ui.H - 56, Ui.W - 60, 46), "このキャラで参加する", 16, new Color(0.75f, 0.2f, 0.3f)))
-            { NewStory(stSel); PlayBgm("select"); Go("story"); }
         }
 
-        // ---- 大会の画面（トーナメントの流れ） ----
+        // ---- 大会の画面（左：自分のキャラ、右：5戦の流れ・セリフ・ボタン） ----
         void StoryGUI()
         {
             if (st == null) { Go("story_sel"); return; }
             { var o0 = GUI.color; GUI.color = new Color(0.4f, 0.36f, 0.5f); Ui.Cover(new Rect(0, 0, Ui.W, Ui.H), Img.Get("st/arena")); GUI.color = o0; }
             TopBar("セレネスカード大会", "title");
-            float y = 52;
+            var face = st.cleared ? "laugh" : st.lastLose ? "sad" : st.round == 0 ? "surprise" : "smile";
+            Portrait(new Rect(8, 52, 250, Ui.H - 60), st.cid, face);
+            float x0 = 270, rw = Ui.W - x0 - 8, y = 52;
             // 5戦の流れ
-            float fw = (Ui.W - 16 - 4 * 4) / 5f;
+            float fw = (rw - 4 * 8) / 5f, fh = Mathf.Min(fw * 1.3f, Ui.H * 0.4f);
             for (int i = 0; i < 5; i++)
             {
-                var r = new Rect(8 + i * (fw + 4), y, fw, fw * 1.55f);
+                var r = new Rect(x0 + i * (fw + 8), y, fw, fh);
                 bool done = i < st.round || st.cleared, now = i == st.round && !st.cleared;
                 Ui.Box(r, done ? new Color(0.15f, 0.35f, 0.22f) : now ? new Color(0.45f, 0.2f, 0.4f) : new Color(0.12f, 0.1f, 0.2f), now ? new Color(1f, 0.85f, 0.4f) : Ui.Gold, now ? 2.5f : 1);
                 Ui.Text(new Rect(r.x, r.y + 2, r.width, 16), i < 4 ? $"{i + 1}回戦" : "決勝", 11, Ui.Gold2, TextAnchor.MiddleCenter, false);
-                var pr = new Rect(r.x + 4, r.y + 20, r.width - 8, r.width - 8);
+                var pr = new Rect(r.x + 4, r.y + 20, r.width - 8, r.height - 42);
                 if (i <= st.round || i >= 3) Portrait(pr, st.opp[i]); else { Ui.Fill(pr, new Color(0.2f, 0.2f, 0.3f)); Ui.Text(pr, "？", 22, Color.white, TextAnchor.MiddleCenter, false); }
-                Ui.Text(new Rect(r.x, pr.yMax + 2, r.width, 16), i <= st.round || i >= 3 ? TnName(st.opp[i]) : "？？？", 10, Color.white, TextAnchor.MiddleCenter, false);
-                if (done) Ui.Text(new Rect(r.x, r.yMax - 18, r.width, 16), "勝ち", 11, new Color(0.6f, 1f, 0.7f), TextAnchor.MiddleCenter, false);
+                Ui.Text(new Rect(r.x, pr.yMax + 2, r.width, 18), done ? "勝ち" : i <= st.round || i >= 3 ? TnName(st.opp[i]) : "？？？", 10, done ? new Color(0.6f, 1f, 0.7f) : Color.white, TextAnchor.MiddleCenter, false);
             }
-            y += fw * 1.55f + 10;
-            // 自分のキャラとセリフ
-            var face = st.cleared ? "laugh" : st.lastLose ? "sad" : st.round == 0 ? "surprise" : "smile";
-            Portrait(new Rect(8, y, 150, 190), st.cid, face);
+            y += fh + 10;
+            // セリフ
             string line = st.cid == "eri" ? (st.lastLose ? "負けちゃった……。でも、もう一回、1回戦からがんばる！" : EriLines[Mathf.Min(5, st.cleared ? 5 : st.round)]) : (st.lastLose ? "くやしい……。もう一度、挑戦します。" : TnQuote(st.cid));
-            var bub = new Rect(166, y + 10, Ui.W - 174, 110);
+            var bub = new Rect(x0, y, rw, 78);
             Ui.Box(bub, new Color(0.97f, 0.93f, 0.85f), Ui.Gold, 1.5f);
-            Ui.Text(new Rect(bub.x + 8, bub.y + 4, bub.width - 16, 20), TnName(st.cid), 12, new Color(0.4f, 0.2f, 0.5f), TextAnchor.UpperLeft, false);
-            Ui.Text(new Rect(bub.x + 8, bub.y + 24, bub.width - 16, bub.height - 28), line, 12, new Color(0.15f, 0.1f, 0.1f));
-            Ui.Text(new Rect(166, y + 126, Ui.W - 174, 60), $"挑戦 {st.attempt}回目\nデッキ：{Decks.ThemeName(Decks.ThemeOf(TnAi(st.cid)))}（自動で組みます）", 11, new Color(1, 1, 1, 0.8f));
-            y += 200;
-            if (st.got.Count > 0) { Ui.Text(new Rect(12, y, Ui.W - 24, 22), "もらった報酬：" + string.Join("、", st.got.Skip(Mathf.Max(0, st.got.Count - 2))), 11, Ui.Gold2, TextAnchor.UpperLeft, false); }
-            float by = Ui.H - 120;
+            Ui.Text(new Rect(bub.x + 10, bub.y + 4, bub.width - 20, 20), TnName(st.cid), 12, new Color(0.4f, 0.2f, 0.5f), TextAnchor.UpperLeft, false);
+            Ui.Text(new Rect(bub.x + 10, bub.y + 24, bub.width - 20, bub.height - 28), line, 13, new Color(0.15f, 0.1f, 0.1f));
+            y += 84;
+            var act = DeckStore.Active >= 0 ? DeckStore.Decks[DeckStore.Active] : null;
+            string dk = act != null && act.Problems().Count == 0 ? $"「{act.name}」（デッキ編集の★）" : $"{Decks.ThemeName(Decks.ThemeOf(TnAi(st.cid)))}（自動で組みます）";
+            Ui.Text(new Rect(x0, y, rw, 20), $"挑戦 {st.attempt}回目　デッキ：{dk}", 11, new Color(1, 1, 1, 0.85f), TextAnchor.UpperLeft, false); y += 20;
+            if (st.got.Count > 0) Ui.Text(new Rect(x0, y, rw, 20), "もらった報酬：" + string.Join("、", st.got.Skip(Mathf.Max(0, st.got.Count - 3))), 11, Ui.Gold2, TextAnchor.UpperLeft, false);
+            float by = Ui.H - 58, bw = (rw - 10) / 2;
             if (!st.cleared)
             {
                 var o = st.opp[st.round];
-                Ui.Text(new Rect(12, by - 30, Ui.W - 24, 24), $"次の相手：{TnName(o)}（{Decks.ThemeName(Decks.ThemeOf(TnAi(o)))}）{(st.round == 3 ? "・ライバル" : st.round == 4 ? "・最終対戦相手" : "")}", 13, Color.white, TextAnchor.MiddleCenter, false);
-                if (Ui.Button(new Rect(30, by, Ui.W - 60, 50), $"{Rounds[st.round]}を戦う", 17, new Color(0.75f, 0.2f, 0.3f))) { stVsT = 2.2f; Go("story_vs"); }
+                Ui.Text(new Rect(x0, by - 28, rw, 24), $"次の相手：{TnName(o)}（{Decks.ThemeName(Decks.ThemeOf(TnAi(o)))}）{(st.round == 3 ? "・ライバル" : st.round == 4 ? "・最終対戦相手" : "")}", 13, Color.white, TextAnchor.MiddleLeft, false);
+                if (Ui.Button(new Rect(x0 + bw + 10, by, bw, 50), $"{Rounds[st.round]}を戦う", 17, new Color(0.75f, 0.2f, 0.3f))) { stVsT = 2.2f; Go("story_vs"); }
             }
-            else if (Ui.Button(new Rect(30, by, Ui.W - 60, 50), "優勝の記録を見る", 17, new Color(0.8f, 0.55f, 0.1f))) Go("story_champ");
-            if (Ui.Button(new Rect(30, by + 58, Ui.W - 60, 40), "新しい大会へ（キャラを選びなおす）", 13, new Color(0.3f, 0.3f, 0.45f))) { st = null; Go("story_sel"); }
+            else if (Ui.Button(new Rect(x0 + bw + 10, by, bw, 50), "優勝の記録を見る", 17, new Color(0.8f, 0.55f, 0.1f))) Go("story_champ");
+            if (Ui.Button(new Rect(x0, by, bw, 50), "新しい大会へ（キャラを選びなおす）", 12, new Color(0.3f, 0.3f, 0.45f))) { st = null; Go("story_sel"); }
         }
 
-        // ---- VS 画面 ----
+        // ---- VS 画面（左右から2人が入ってくる） ----
         void StoryVsGUI()
         {
             stVsT -= Time.deltaTime;
@@ -167,13 +166,14 @@ namespace Sereness
             Ui.Cover(new Rect(0, 0, Ui.W, Ui.H), Img.Get("st/vsbg"));
             var o = st.opp[st.round];
             float t = Mathf.Clamp01((2.2f - stVsT) / 0.5f);
-            Portrait(new Rect(-160 + 170 * t, Ui.H * 0.18f, 190, 300), st.cid, "serious");
-            Portrait(new Rect(Ui.W + 160 - 360 * t, Ui.H * 0.38f, 190, 300), o, "serious");
-            Ui.Text(new Rect(0, Ui.H * 0.08f, Ui.W, 30), "セレネスカード大会", 16, Ui.Gold2, TextAnchor.MiddleCenter);
-            Ui.Text(new Rect(0, Ui.H * 0.08f + 30, Ui.W, 36), Rounds[st.round], 24, Color.white, TextAnchor.MiddleCenter);
-            Ui.Text(new Rect(0, Ui.H * 0.45f, Ui.W, 80), "VS", 64 , new Color(1f, 0.85f, 0.35f, t), TextAnchor.MiddleCenter);
-            Ui.Text(new Rect(10, Ui.H * 0.18f + 304, 200, 26), TnName(st.cid), 18, Color.white, TextAnchor.MiddleLeft);
-            Ui.Text(new Rect(Ui.W - 210, Ui.H * 0.38f + 304, 200, 26), TnName(o), 18, Color.white, TextAnchor.MiddleRight);
+            float ph = Ui.H * 0.72f, pw = ph * 0.65f;
+            Portrait(new Rect(-pw + (Ui.W * 0.12f + pw) * t, Ui.H * 0.16f, pw, ph), st.cid, "serious");
+            Portrait(new Rect(Ui.W - (Ui.W * 0.12f + pw) * t, Ui.H * 0.16f, pw, ph), o, "serious");
+            Ui.Text(new Rect(0, 14, Ui.W, 26), "セレネスカード大会", 16, Ui.Gold2, TextAnchor.MiddleCenter);
+            Ui.Text(new Rect(0, 42, Ui.W, 36), Rounds[st.round], 24, Color.white, TextAnchor.MiddleCenter);
+            Ui.Text(new Rect(0, Ui.H * 0.4f, Ui.W, 90), "VS", 72, new Color(1f, 0.85f, 0.35f, t), TextAnchor.MiddleCenter);
+            Ui.Text(new Rect(Ui.W * 0.12f, Ui.H * 0.16f + ph + 4, pw, 28), TnName(st.cid), 18, Color.white, TextAnchor.MiddleCenter);
+            Ui.Text(new Rect(Ui.W - Ui.W * 0.12f - pw, Ui.H * 0.16f + ph + 4, pw, 28), TnName(o), 18, Color.white, TextAnchor.MiddleCenter);
             if (stVsT <= 0 || GUI.Button(new Rect(0, 0, Ui.W, Ui.H), GUIContent.none, GUIStyle.none)) StoryFight();
         }
 
@@ -202,19 +202,21 @@ namespace Sereness
         void StoryChampGUI()
         {
             Ui.Fill(new Rect(0, 0, Ui.W, Ui.H), new Color(0.12f, 0.08f, 0.22f));
-            for (int i = 0; i < 30; i++)   // 紙ふぶき
+            for (int i = 0; i < 40; i++)   // 紙ふぶき
             {
                 float x = (i * 37 % 100) / 100f * Ui.W, yv = (Time.time * (40 + i % 5 * 15) + i * 53) % Ui.H;
                 Ui.Fill(new Rect(x, yv, 6, 10), Color.HSVToRGB(i * 0.13f % 1, 0.5f, 1));
             }
-            Ui.Text(new Rect(0, 40, Ui.W, 60), "CHAMPION", 44, Ui.Gold2, TextAnchor.MiddleCenter);
-            Ui.Fit(new Rect(Ui.W - 90, 330, 80, 140), Img.Get("st/trophy"));
-            Portrait(new Rect((Ui.W - 220) / 2, 110, 220, 300), st.cid, "laugh");
-            Ui.Text(new Rect(0, 420, Ui.W, 30), $"優勝 {TnName(st.cid)}", 22, Color.white, TextAnchor.MiddleCenter);
-            Ui.Text(new Rect(20, 456, Ui.W - 40, 60), st.cid == "eri" ? EriLines[5] : TnQuote(st.cid), 13, Color.white, TextAnchor.MiddleCenter);
-            Ui.Text(new Rect(20, 516, Ui.W - 40, 80), "報酬：" + string.Join("、", st.got), 11, Ui.Gold2, TextAnchor.UpperCenter);
-            if (Ui.Button(new Rect(30, Ui.H - 120, Ui.W - 60, 46), "トーナメント表へ", 15)) Go("story");
-            if (Ui.Button(new Rect(30, Ui.H - 66, Ui.W - 60, 46), "新しい大会へ", 15, new Color(0.3f, 0.3f, 0.45f))) { st = null; Go("story_sel"); }
+            float pw = Ui.H * 0.62f;
+            Portrait(new Rect(Ui.W * 0.08f, 30, pw, Ui.H - 60), st.cid, "laugh");
+            Ui.Fit(new Rect(Ui.W * 0.08f + pw - 40, Ui.H - 190, 90, 160), Img.Get("st/trophy"));
+            float x0 = Ui.W * 0.08f + pw + 60, w = Ui.W - x0 - 30;
+            Ui.Text(new Rect(x0, 40, w, 60), "CHAMPION", 48, Ui.Gold2, TextAnchor.MiddleLeft);
+            Ui.Text(new Rect(x0, 110, w, 30), $"優勝 {TnName(st.cid)}", 24, Color.white, TextAnchor.MiddleLeft);
+            Ui.Text(new Rect(x0, 150, w, 70), st.cid == "eri" ? EriLines[5] : TnQuote(st.cid), 14, Color.white);
+            Ui.Text(new Rect(x0, 226, w, 90), "報酬：" + string.Join("、", st.got), 12, Ui.Gold2);
+            if (Ui.Button(new Rect(x0, Ui.H - 120, Mathf.Min(w, 360), 46), "トーナメント表へ", 15)) Go("story");
+            if (Ui.Button(new Rect(x0, Ui.H - 66, Mathf.Min(w, 360), 46), "新しい大会へ", 15, new Color(0.3f, 0.3f, 0.45f))) { st = null; Go("story_sel"); }
         }
     }
 }
