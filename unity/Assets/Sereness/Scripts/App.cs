@@ -76,6 +76,8 @@ namespace Sereness
                 case "setup": SetupGUI(); break;
                 case "tower": TowerGUI(); break;
                 case "options": OptionsGUI(); break;
+                case "theme": ThemeGUI(); break;
+                case "packedit": PackEditGUI(); break;
                 case "help": HelpGUI(); break;
                 case "stev": StoryEvGUI(); break;
                 case "gallery": GalleryGUI(); break;

@@ -15,7 +15,7 @@ namespace Sereness.Tcg
 
     public class CardDef
     {
-        public string id, name, type, attr, rarity, job, text, shortName, pack;
+        public string id, name, type, attr, rarity, job, text, shortName, pack, basePack;
         public int cost, atk, hp, eqAtk, eqHp;
         public List<string> from = new List<string>();   // 進化カード：進化元
         public bool IsChar => type == "character" || type == "evolution";
@@ -45,11 +45,23 @@ namespace Sereness.Tcg
                         eqAtk = J.I(J.G(o, "eq"), "atk"), eqHp = J.I(J.G(o, "eq"), "hp"),
                         from = (J.L(J.G(o, "from")) ?? new List<object>()).Select(J.Str).ToList(),
                     };
+                    all[kv.Key].basePack = all[kv.Key].pack;
                 }
+                // パック収録の編集（PlayerPrefs "id=pack,..."）
+                foreach (var t in PlayerPrefs.GetString(PackMapKey, "").Split(','))
+                { var a = t.Split('='); if (a.Length == 2 && all.TryGetValue(a[0], out var d)) d.pack = a[1]; }
                 return all;
             }
         }
         public static CardDef Of(string id) => All.TryGetValue(id, out var d) ? d : null;
+        const string PackMapKey = "sereness.packMap";
+        /// <summary>そのカードが出るパックを変える（"none"＝パックに入れない）</summary>
+        public static void SetPack(string id, string pk)
+        {
+            var d = Of(id); if (d == null) return; d.pack = pk;
+            PlayerPrefs.SetString(PackMapKey, string.Join(",", All.Values.Where(x => x.pack != x.basePack).Select(x => x.id + "=" + x.pack))); PlayerPrefs.Save();
+        }
+        public static void ResetPacks() { foreach (var d in All.Values) d.pack = d.basePack; PlayerPrefs.SetString(PackMapKey, ""); PlayerPrefs.Save(); }
 
         /// <summary>デッキに入れて使えるか（効果を Unity版で作ったカードと、キャラ・装備・コストカード）</summary>
         public bool Ready => type != "evolution" && (type == "character" || type == "equip" || type == "cost" || Effects.Has(id));

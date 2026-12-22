@@ -11,6 +11,8 @@ namespace Sereness
         public string id, name, sub, img; public int series, price = 500, count = 5;
         public static readonly Dictionary<string, int> Rates = new Dictionary<string, int> { { "N", 50 }, { "R", 30 }, { "SR", 13 }, { "SSR", 6 }, { "UR", 1 } };
         public List<CardDef> Pool => CardDef.All.Values.Where(d => d.pack == id).ToList();
+        /// <summary>収録カードが1枚もないパックは売らない（パック収録の編集で全部外した時）</summary>
+        public bool Enabled => CardDef.All.Values.Any(d => d.pack == id);
         /// <summary>収録のないレア度を除いて、残りで100%になるように配り直した確率</summary>
         public Dictionary<string, float> EffRates()
         {
@@ -105,7 +107,7 @@ namespace Sereness
         public static OwnedPack Buy(PackInfo pk)
         {
             Load();
-            if (Party.Coins < pk.price) return null;
+            if (Party.Coins < pk.price || !pk.Enabled) return null;
             var p = new OwnedPack { pack = pk.id, ids = pk.Draw() };
             Party.Coins -= pk.price; packs.Add(p); Save();
             return p;
@@ -115,7 +117,8 @@ namespace Sereness
         public static OwnedPack Ticket(string min = null)
         {
             Load();
-            var pk = Packs[Random.Range(0, Packs.Length)]; var ids = pk.Draw();
+            var en = Packs.Where(x => x.Enabled).ToArray(); if (en.Length == 0) return null;
+            var pk = en[Random.Range(0, en.Length)]; var ids = pk.Draw();
             int need = min == null ? -1 : System.Array.IndexOf(Rarities, min);
             if (need >= 0 && !ids.Any(id => System.Array.IndexOf(Rarities, CardDef.Of(id).rarity) >= need))
             {

@@ -135,12 +135,14 @@ namespace Sereness
             var g = tg; if (g == null) { Go("title"); return; }
             float W = Ui.W, H = Ui.H;
             Ui.Fill(new Rect(0, 0, W, H), new Color(0.13f, 0.07f, 0.19f));
+            var TH = Theme.Cur; Theme.DrawBg(new Rect(0, 0, W, H), TH);
             bool myTurn = g.cur == 0 && g.status == "playing";
             bool over = tZoom != null || tZoomU != null || tLog || g.status != "playing" || g.phase == "mulligan" || (g.pending != null && g.pending.pi == 0);
             Ui.Block = over;
             var me = g.P(0); var op = g.P(1);
             const float LW = 200, RW = 176;
             float fx = LW + 14, fw = W - LW - RW - 28;   // 真ん中（場と手札）
+            Theme.DrawTop(new Rect(fx + fw * 0.1f, 0, fw * 0.8f, 0), TH);
 
             // ---- 左の列：相手のマスター → 情報 → 自分のマスター ----
             var opBar = new Rect(8, 6, LW, 68);
@@ -150,7 +152,7 @@ namespace Sereness
             SysStrip(new Rect(8, myBar.y - 44, LW, 40), me, over);
             MasterBar(myBar, me, 0, g);
             var info = new Rect(8, opBar.yMax + 50, LW, myBar.y - 50 - (opBar.yMax + 50));
-            Ui.Box(info, new Color(0.06f, 0.03f, 0.1f, 0.9f), new Color(1, 1, 1, 0.15f), 1);
+            Ui.Box(info, new Color(TH.mat.r * 0.6f, TH.mat.g * 0.6f, TH.mat.b * 0.6f, 0.9f), new Color(TH.line.r, TH.line.g, TH.line.b, 0.35f), 1);
             string phaseNm = g.status != "playing" ? "対戦終了" : !myTurn ? "相手のターン" : g.phase == "battle" ? "バトルフェイズ" : "メインフェイズ";
             Ui.Text(new Rect(info.x + 6, info.y + 4, info.width - 12, 20), $"{phaseNm}　ターン{g.turn}", 12, Ui.Gold2, TextAnchor.MiddleLeft, false);
             bool masterOk = false;
@@ -175,11 +177,11 @@ namespace Sereness
             float cw = Mathf.Min((fw - 4 * gap) / 5f, rowH / 1.45f), chh = cw * 1.45f;
             float rx0 = fx + (fw - (cw * 5 + gap * 4)) / 2;
             float oy = 6, yy = oy + rowH + 16 + (rowH - chh);
-            Ui.Fill(new Rect(fx, oy + rowH + 7, fw, 2), new Color(1f, 0.85f, 0.4f, 0.25f));   // 真ん中の線
+            Ui.Fill(new Rect(fx, oy + rowH + 7, fw, 2), new Color(TH.line.r, TH.line.g, TH.line.b, 0.4f));   // 真ん中の線
             for (int i = 0; i < Rule.CharMax; i++)
             {
                 var r = new Rect(rx0 + i * (cw + gap), oy, cw, chh);
-                if (i >= op.chars.Count) { Ui.Box(r, new Color(0.2f, 0.12f, 0.28f, 0.5f), new Color(1, 1, 1, 0.12f), 1); continue; }
+                if (i >= op.chars.Count) { Theme.EmptySlot(r, TH); continue; }
                 var x = op.chars[i];
                 float sx = x.shake > 0 ? Mathf.Sin(Time.time * 70) * 5 * (x.shake / 0.35f) : 0;
                 var rr = new Rect(r.x + sx, r.y, r.width, r.height);
@@ -195,7 +197,7 @@ namespace Sereness
             for (int i = 0; i < Rule.CharMax; i++)
             {
                 var r = new Rect(rx0 + i * (cw + gap), yy, cw, chh);
-                if (i >= me.chars.Count) { Ui.Box(r, new Color(0.2f, 0.12f, 0.28f, 0.5f), new Color(1, 1, 1, 0.12f), 1); continue; }
+                if (i >= me.chars.Count) { Theme.EmptySlot(r, TH); continue; }
                 var x = me.chars[i];
                 float sx = x.shake > 0 ? Mathf.Sin(Time.time * 70) * 5 * (x.shake / 0.35f) : 0;
                 var rr = new Rect(r.x + sx, r.y - (tAtk == x ? 10 : 0), r.width, r.height);
@@ -227,7 +229,7 @@ namespace Sereness
 
             // ---- 右の列：操作ボタン ----
             var rp = new Rect(W - RW - 8, 6, RW, H - 12);
-            Ui.Box(rp, new Color(0.1f, 0.05f, 0.17f, 0.9f), new Color(Ui.Gold.r, Ui.Gold.g, Ui.Gold.b, 0.5f), 1);
+            Ui.Box(rp, new Color(TH.mat.r * 0.6f, TH.mat.g * 0.6f, TH.mat.b * 0.6f, 0.9f), new Color(TH.line.r, TH.line.g, TH.line.b, 0.5f), 1);
             if (!string.IsNullOrEmpty(tTitle)) Ui.Text(new Rect(rp.x + 6, rp.y + 6, rp.width - 12, 40), tTitle, 11, Ui.Gold2, TextAnchor.UpperCenter);
             float bx = rp.x + 8, bw = rp.width - 16, by = rp.yMax - 8;
             if (myTurn && tSel != null)
@@ -249,8 +251,8 @@ namespace Sereness
             else if (myTurn)
             {
                 var ew = g.EndWhy(0);
-                by -= 52; if (Ui.Button(new Rect(bx, by, bw, 48), "ターン終了", 16, new Color(0.3f, 0.3f, 0.5f), ew == "")) { g.EndTurn(0); tAtk = null; tSel = null; tCpuT = 0.9f; }
-                if (g.phase == "main") { by -= 58; if (Ui.Button(new Rect(bx, by, bw, 52), "バトルへ ▶", 17, new Color(0.75f, 0.2f, 0.3f))) { g.ToBattle(0); tAtk = null; } }
+                by -= 52; if (Ui.Button(new Rect(bx, by, bw, 48), "ターン終了", 16, TH.btn * 0.75f + new Color(0, 0, 0, 0.25f), ew == "")) { g.EndTurn(0); tAtk = null; tSel = null; tCpuT = 0.9f; }
+                if (g.phase == "main") { by -= 58; if (Ui.Button(new Rect(bx, by, bw, 52), "バトルへ ▶", 17, TH.btn)) { g.ToBattle(0); tAtk = null; } }
                 else { by -= 58; Ui.Text(new Rect(bx, by, bw, 52), "光っているキャラを押して攻撃", 12, Ui.Gold2, TextAnchor.MiddleCenter); }
                 if (ew != "") Ui.Text(new Rect(bx, by - 64, bw, 60), ew, 11, new Color(1f, 0.8f, 0.6f), TextAnchor.LowerCenter);
                 else Ui.Text(new Rect(bx, by - 80, bw, 76), "手札を押すと、使う・コストに置くを選べます。", 11, new Color(1, 1, 1, 0.7f), TextAnchor.LowerCenter);

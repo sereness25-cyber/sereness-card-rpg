@@ -47,6 +47,13 @@ class P {
       int nl = 0; foreach (var k in new[] { "hello", "start", "myturn", "summon", "attack", "pinch", "win", "lose", "bye", "card_S210" }) if (Sereness.TnStory.Line("eri", k, "serene", out _, out _) != null) nl++;
       Ok($"セリフ：エリの対戦中のセリフ {nl}/10", nl == 10);
     }
+    // パック収録の編集
+    { var p1 = Sereness.Collection.Pack("pack001"); int n0 = p1.Pool.Count; var id = p1.Pool[0].id;
+      CardDef.SetPack(id, "none"); bool gone = !p1.Pool.Any(d => d.id == id) && p1.Pool.Count == n0 - 1;
+      bool never = Enumerable.Range(0, 300).All(_ => p1.DrawOne() != id);
+      CardDef.ResetPacks(); bool back = p1.Pool.Count == n0;
+      Ok("パック収録の編集：「入れない」にしたカードは出ない・元に戻せる", gone && never && back);
+    }
     // ストーリーの会話・優勝・実績
     { int nl = 0; bool okS = true; var ids = J.L(Db.Get("tournament_chars")).Select(t => J.Str(J.L(t)[0])).ToList();
       foreach (var c in ids) foreach (var (k, r) in new[] { ("intro", 0), ("match", 0), ("match", 2), ("semi", 3), ("final", 4), ("end", 4) }) {

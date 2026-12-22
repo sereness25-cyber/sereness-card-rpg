@@ -45,11 +45,11 @@ namespace Sereness
             if (pk.sub != null) { Ui.Text(new Rect(x, y, w, 20), $"〜{pk.sub}〜", 13, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleLeft, false); y += 22; }
             Ui.Text(new Rect(x, y, w, 20), $"{pk.count}枚入り・収録{pk.Pool.Count}種", 13, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleLeft, false); y += 30;
             Ui.Text(new Rect(x, y, w, 30), $"{pk.price} コイン", 22, Ui.Gold2, TextAnchor.MiddleLeft, false); y += 40;
-            bool can = Party.Coins >= pk.price;
+            bool can = Party.Coins >= pk.price && pk.Enabled;
             float bw = Mathf.Min(w, 380);
             if (Ui.Button(new Rect(x, y, bw, 52), "購入する", 18, new Color(0.75f, 0.2f, 0.3f), can)) shopConfirm = pk;
             y += 58;
-            if (!can) { Ui.Text(new Rect(x, y, bw, 20), "コインが足りません。ストーリーで勝ってコインを集めましょう！", 11, new Color(1f, 0.75f, 0.6f), TextAnchor.MiddleLeft, false); y += 24; }
+            if (!can) { Ui.Text(new Rect(x, y, bw, 20), !pk.Enabled ? "このパックには収録カードがありません（オプションの「パック収録の編集」）" : "コインが足りません。ストーリーで勝ってコインを集めましょう！", 11, new Color(1f, 0.75f, 0.6f), TextAnchor.MiddleLeft, false); y += 24; }
             if (Ui.Button(new Rect(x, y, (bw - 8) / 2, 40), "排出率確認", 13, new Color(0.25f, 0.25f, 0.4f))) shopRates = pk;
             int un = Collection.Unopened.Count;
             if (Ui.Button(new Rect(x + (bw + 8) / 2, y, (bw - 8) / 2, 40), $"未開封パック（{un}）", 13, new Color(0.45f, 0.35f, 0.15f), un > 0)) OpenNext();

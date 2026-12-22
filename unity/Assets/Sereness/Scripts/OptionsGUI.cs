@@ -28,7 +28,7 @@ namespace Sereness
             TopBar("オプション", "title");
             var p = new Rect(Mathf.Max(12, W / 2 - 360), 56, Mathf.Min(720, W - 24), H - 64);
             Ui.Box(p, Ui.Panel, Ui.Gold, 1);
-            float x = p.x + 16, lw = 240, sx = x + lw, sw = p.xMax - 16 - sx, y = p.y + 10, rh = 37;
+            float x = p.x + 16, lw = 290, sx = x + lw, sw = p.xMax - 16 - sx, y = p.y + 10, rh = 35;
             void Row(string label) { Ui.Text(new Rect(x, y, lw - 8, 30), label, 13, Color.white, TextAnchor.MiddleLeft, false); }
             int k;
             Row("CPUの行動スピード（はじめの速さ）");
@@ -43,15 +43,17 @@ namespace Sereness
             if (OptSeg(new Rect(sx, y, sw, 30), new[] { "表示する", "表示しない" }, Options.Anim ? 0 : 1, out k)) Options.Anim = k == 0; y += rh;
             Row("対戦中のキャラのセリフ");
             if (OptSeg(new Rect(sx, y, sw, 30), new[] { "表示する", "表示しない" }, Options.Lines ? 0 : 1, out k)) Options.Lines = k == 0; y += rh;
-            Row("ストーリーの会話イベント");
+            Row("ストーリーの会話（エンディングは必ず）");
             if (OptSeg(new Rect(sx, y, sw, 30), new[] { "表示する", "表示しない" }, Options.StoryTalk ? 0 : 1, out k)) Options.StoryTalk = k == 0; y += rh;
-            Ui.Text(new Rect(x, y - 8, p.width - 32, 18), "※ 表示しない場合も、優勝したときのエンディングは表示されます。ギャラリーから見なおせます。", 10, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleLeft, false); y += 16;
+            Row("対戦画面のデザイン");
+            if (Ui.Button(new Rect(sx, y, sw, 30), $"デザイン変更（いま：{Theme.Cur.name}）", 13, new Color(0.45f, 0.25f, 0.6f))) { ThemeStart("options"); return; } y += rh;
             Row("あなたのアイコン・名前");
             if (Ui.Button(new Rect(sx, y, sw, 30), "プロフィール・レベル報酬ロードを開く", 13, new Color(0.3f, 0.3f, 0.5f))) { ProfileStart(); return; } y += rh;
+            Row("パック収録の編集");
+            if (Ui.Button(new Rect(sx, y, sw, 30), "どのカードをどのパックに入れるか", 13, new Color(0.3f, 0.3f, 0.5f))) { Go("packedit"); return; } y += rh;
             Row("ストーリーの記録");
             if (Ui.Button(new Rect(sx, y, sw, 30), "ギャラリー（キャラクター・実績）を開く", 13, new Color(0.45f, 0.25f, 0.6f))) { GalleryStart("options"); return; } y += rh;
-            Ui.Text(new Rect(x, p.yMax - 56, p.width - 32, 20), "データはこのパソコン（端末）に保存されます。", 11, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleLeft, false);
-            Ui.Text(new Rect(x, p.yMax - 34, p.width - 32, 20), "BGM（タイトル・バトル）：MusMus　https://musmus.main.jp", 11, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleLeft, false);
+            Ui.Text(new Rect(x, p.yMax - 26, p.width - 32, 20), "データはこの端末に保存されます。　BGM（タイトル・バトル）：MusMus　https://musmus.main.jp", 10, new Color(1, 1, 1, 0.65f), TextAnchor.MiddleLeft, false);
         }
 
         static readonly (string h, string[] items)[] HelpText =
