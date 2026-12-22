@@ -8,3 +8,7 @@ public class TextAsset:Object{public string name,text;}
 public static class Resources{public static T[] LoadAll<T>(string p) where T:class{var d="/home/user/sereness-card-rpg/data";return Directory.GetFiles(d,"*.json").Select(f=>new TextAsset{name=Path.GetFileNameWithoutExtension(f),text=File.ReadAllText(f)} as T).ToArray();}}
 public static class Debug{public static void Log(object o){}public static void LogWarning(object o){}}
 }
+namespace UnityEngine { public static class PlayerPrefs { static System.Collections.Generic.Dictionary<string, object> d = new System.Collections.Generic.Dictionary<string, object>();
+  public static string GetString(string k, string v = "") => d.TryGetValue(k, out var o) ? (string)o : v; public static void SetString(string k, string v) => d[k] = v;
+  public static int GetInt(string k, int v = 0) => d.TryGetValue(k, out var o) ? (int)o : v; public static void SetInt(string k, int v) => d[k] = v; public static void Save() { } } }
+namespace Sereness { public static class Party { public static int Coins = 1000; } }

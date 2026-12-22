@@ -15,7 +15,7 @@ namespace Sereness.Tcg
 
     public class CardDef
     {
-        public string id, name, type, attr, rarity, job, text, shortName;
+        public string id, name, type, attr, rarity, job, text, shortName, pack;
         public int cost, atk, hp, eqAtk, eqHp;
         public List<string> from = new List<string>();   // 進化カード：進化元
         public bool IsChar => type == "character" || type == "evolution";
@@ -39,7 +39,7 @@ namespace Sereness.Tcg
                     var o = kv.Value;
                     all[kv.Key] = new CardDef
                     {
-                        id = kv.Key, name = J.S(o, "name"), type = J.S(o, "type"), attr = J.S(o, "attr", "normal"), rarity = J.S(o, "rarity", "N"),
+                        id = kv.Key, name = J.S(o, "name"), type = J.S(o, "type"), attr = J.S(o, "attr", "normal"), rarity = J.S(o, "rarity", "N"), pack = J.S(o, "pack", "pack001"),
                         job = J.S(o, "job"), text = J.S(o, "text"), shortName = J.S(o, "short"),
                         cost = J.I(o, "cost"), atk = J.I(o, "atk"), hp = J.I(o, "hp"),
                         eqAtk = J.I(J.G(o, "eq"), "atk"), eqHp = J.I(J.G(o, "eq"), "hp"),

@@ -21,7 +21,12 @@ namespace Sereness
         public static readonly Dictionary<string, CharState> Ch = new Dictionary<string, CharState>();
         public static List<string> Members = new List<string> { "eri", "ana", "p01" };
         public static List<string> Joined = new List<string> { "eri", "ana", "p01" };
-        public static int Coins = 1000;
+        /// <summary>コイン（カードバトル・RPG 共通。PlayerPrefs に保存）</summary>
+        public static int Coins
+        {
+            get => PlayerPrefs.GetInt("sereness.coins", 1000);
+            set { PlayerPrefs.SetInt("sereness.coins", Mathf.Max(0, value)); PlayerPrefs.Save(); }
+        }
         public static int Herb = 3;
         public const int KiMax = 100, KiTurn = 10, KiCharge = 35, HerbHeal = 40;
 

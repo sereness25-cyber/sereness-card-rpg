@@ -50,6 +50,14 @@ class P {
   static void Ok(string name, bool cond) => Console.WriteLine((cond ? "  OK   " : "  失敗 ") + name);
   static void Tests() {
     Console.WriteLine("場面テスト:");
+    { int okN = 0; for (int t = 0; t < 30; t++) {
+        UnityEngine.PlayerPrefs.SetInt("sereness.collInit", 0); UnityEngine.PlayerPrefs.SetString("sereness.owned", ""); UnityEngine.PlayerPrefs.SetString("sereness.packs", "");
+        typeof(Sereness.Collection).GetField("owned", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, null);
+        Sereness.Collection.Init(); while (Sereness.Collection.Unopened.Count > 0) Sereness.Collection.Open(Sereness.Collection.Unopened[0]);
+        int can = CardDef.All.Values.Where(d => d.Ready && d.type != "evolution").GroupBy(d => d.name).Sum(g => Math.Min(3, g.Sum(d => Sereness.Collection.Owned(d.id))));
+        if (can >= 40) okN++; }
+      Ok($"はじめの10パックで40枚組める（30回中{okN}回）", okN == 30);
+      var pk = Sereness.Collection.Packs[0]; Ok("パックを買うとコインが減る", Sereness.Collection.Buy(pk) != null && Sereness.Party.Coins == 500); }
     { var g = Setup("S100", "S094"); g.Summon(0, new Card { id = "S100", uid = 8001 }, false, false); foreach (var s in g.p[0].cost.Take(3)) s.used = true;
       var c = Give(g, "S094"); g.Play(0, c); while (g.pending != null) g.Answer(Game.AutoChoose(g.pending));
       Ok("星刻懐中時計でイグナートが零刻騎士に進化", g.p[0].chars.Any(x => x.id == "S169")); }
