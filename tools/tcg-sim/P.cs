@@ -37,6 +37,16 @@ class P {
     }
     Console.WriteLine($"A {w[0]} B {w[1]} 終わらず {w[2]} エラー {errs} 平均ターン {turns / (double)N:F1}");
     foreach (var kv in reasons) Console.WriteLine("  " + kv.Key + " " + kv.Value);
+    // フリーマッチの EASY（手かげん）でも試合が終わるか
+    Cpu.SkipPlay = 0.25f; Cpu.SkipAtk = 0.35f; int ez = 0, eend = 0, ezT = 0;
+    for (int r = 0; r < 100; r++) {
+      var g = Game.New("A", Decks.Build(th[r % 7]), "B", Decks.Build(th[(r + 3) % 7])); int steps = 0;
+      try { while (g.status == "playing" && steps < 8000) { if (g.pending != null) { g.Answer(Game.AutoChoose(g.pending)); steps++; continue; } if (!Cpu.Step(g, g.cur)) break; steps++; } }
+      catch (Exception e) { ez++; Console.WriteLine("EASY: " + e.Message); }
+      if (g.status != "playing") eend++; ezT += g.turn;
+    }
+    Cpu.SkipPlay = Cpu.SkipAtk = 0;
+    Console.WriteLine($"EASY 100試合：終わった {eend} エラー {ez} 平均ターン {ezT / 100.0:F1}");
   }
 
   // 決まった場面をつくって、進化などの効果を直接ためす

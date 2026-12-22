@@ -84,6 +84,9 @@ namespace Sereness.Tcg
     /// <summary>CPU：1回呼ぶごとに1つ行動する（画面で1手ずつ見せるため）。もうやることがなければ false</summary>
     public static class Cpu
     {
+        /// <summary>手かげん（フリーマッチの EASY など）：出せるカードを出さない・攻撃しない確率</summary>
+        public static float SkipPlay, SkipAtk;
+
         public static bool Step(Game g, int pi)
         {
             if (g.status != "playing" || g.cur != pi) return false;
@@ -104,6 +107,7 @@ namespace Sereness.Tcg
                 if (ac != null) { Effects.Activate(g, pi, ac); return true; }
                 var ua = me.chars.FirstOrDefault(x => Effects.UActWhy(g, pi, x) == "");   // ユニットの効果（進化・プリンセス）
                 if (ua != null) { Effects.UActivate(g, pi, ua); return true; }
+                if (SkipPlay > 0 && Random.value < SkipPlay) { g.ToBattle(pi); return true; }   // 手かげん
                 // 2. 魔法・アイテム・システム（使う価値があるものだけ）
                 var sp = me.hand.Where(h => !h.D.IsChar && h.D.type != "equip" && h.D.type != "cost" && g.WhyNot(pi, h) == "" && Effects.CpuWants(g, pi, h))
                               .OrderByDescending(h => h.D.cost).FirstOrDefault();
@@ -126,6 +130,7 @@ namespace Sereness.Tcg
                 foreach (var x in me.chars.OrderByDescending(y => y.Has("lure")).ToList())
                 {
                     if (g.AtkWhy(pi, x) != "") continue;
+                    if (SkipAtk > 0 && Random.value < SkipAtk) { x.attacks = 0; continue; }   // 手かげん
                     var ts = g.AttackTargets(pi, x, out bool master);
                     int A = g.Atk(pi, x), H = g.CurHp(pi, x);
                     // 倒せて、こちらは倒れない相手を優先。なければマスター。守護がいれば守護

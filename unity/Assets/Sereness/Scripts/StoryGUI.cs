@@ -185,6 +185,7 @@ namespace Sereness
             var my = act != null && act.Problems().Count == 0 ? act.List() : Decks.Build(Decks.ThemeOf(TnAi(st.cid)));
             Game.MyEvo = act != null && act.Problems().Count == 0 ? act.EvoList() : null;
             var op = Decks.Build(Decks.ThemeOf(TnAi(o)), st.round >= 3 ? 1.0 : st.round * 0.3);
+            Cpu.SkipPlay = Cpu.SkipAtk = 0;
             StartTcg($"セレネスカード大会 {Rounds[st.round]}", TnName(st.cid), my, TnName(o), op, won =>
             {
                 if (won)

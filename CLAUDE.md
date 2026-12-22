@@ -35,6 +35,7 @@
   カードの効果は `EffectsCards.cs` に1枚ずつ書く（`On("S012", summon: ...)` など）。共通の道具・攻撃や軽減のフックは `Effects.cs`。
   登録したカードだけ「効果つき」（いまは234枚すべて）。進化デッキは `Decks.EvoFor` がデッキから自動で作る。
   デッキ編集の画面は `DeckEditGUI.cs`（ブラウザ版と同じ作り）。持っているカード・未開封パックは `Collection.cs`、ショップは `ShopGUI.cs`。コインは `Party.Coins`（PlayerPrefs）。
+  フリーマッチは `FreeGUI.cs`（自分と相手のキャラ・むずかしさ・デッキを選ぶ。EASY/NORMAL の手かげんは `Cpu.SkipPlay`/`SkipAtk`。戦績は PlayerPrefs）。
   デッキは `DeckGUI.cs`（`DeckStore` が PlayerPrefs に保存）。自分の進化デッキは `Game.MyEvo` で渡す。
   `tools/tcg-sim` は最初に「場面テスト」（進化・リュシエル・ルッカなど）をして、そのあと400試合まわす。
 - 戦闘のロジックを変えたら `dotnet run --project tools/battle-sim`（Unity なしで戦闘を300回回す）でエラーが出ないか確かめる。
