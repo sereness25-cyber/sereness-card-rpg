@@ -39,7 +39,7 @@ namespace Sereness
             Db.Load();
         }
 
-        void Start() => PlayBgm("title");
+        void Start() { ApplyVolume(); PlayBgm("title"); }
 
         public void PlayBgm(string name)
         {
@@ -74,6 +74,8 @@ namespace Sereness
                 case "fcsel": FreeSelGUI(); break;
                 case "setup": SetupGUI(); break;
                 case "tower": TowerGUI(); break;
+                case "options": OptionsGUI(); break;
+                case "help": HelpGUI(); break;
                 case "stev": StoryEvGUI(); break;
                 case "gallery": GalleryGUI(); break;
                 case "twvs": TowerVsGUI(); break;
@@ -129,6 +131,8 @@ namespace Sereness
             else if (go == "setup") { PlayBgm("select"); SetupStart(); }
             else if (go == "tower") { PlayBgm("select"); TowerStart(); }
             else if (go == "zukan") { PlayBgm("select"); ZukanStart(); }
+            else if (go == "options") Go("options");
+            else if (go == "help") Go("help");
             else if (go == "quit") Application.Quit();
             else soonMsg = label;
         }
@@ -177,7 +181,7 @@ namespace Sereness
             if (soonMsg != null)
             {
                 Dialog(out var inner, soonMsg);
-                Ui.Text(new Rect(inner.x, inner.y, inner.width, 80), "このモードは、Unity版ではまだ準備中です。\nいまは「対戦を始める（ストーリー）」「パックショップ」「デッキ編集」「カードバトルRPG」で遊べます。", 14);
+                Ui.Text(new Rect(inner.x, inner.y, inner.width, 80), "このモードは、Unity版ではまだ準備中です。\n（カードでポン！は、あとで入れる予定です）", 14);
                 if (Ui.Button(new Rect(inner.x, inner.yMax - 46, inner.width, 42), "タイトルに戻る", 14)) soonMsg = null;
             }
         }

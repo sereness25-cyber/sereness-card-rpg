@@ -33,6 +33,7 @@ namespace Sereness
         public void StartTcg(string title, string myName, System.Collections.Generic.List<string> myDeck, string cpuName, System.Collections.Generic.List<string> cpuDeck, Action<int> done, int first = -1, bool cpuMull = true)
         {
             tg = Game.New(myName, myDeck, cpuName, cpuDeck, first, true);
+            speed = Options.Speed;
             tMull.Clear(); tBoard = false; tCpuMull = cpuMull; tAnnT = 0;
             tTitle = title; tDone = done; tSel = null; tAtk = null; tEquipPick = false; tZoom = null; tZoomU = null; tLog = false;
             tCpuT = 1f;
