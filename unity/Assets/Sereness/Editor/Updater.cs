@@ -22,8 +22,24 @@ namespace Sereness.Tools
 
         static Updater()
         {
+            // ▶ を止めたとき・Unity の画面にもどったときにも しらべる（開いたままでも新しい版が入るように）
+            EditorApplication.playModeStateChanged += st => { if (st == PlayModeStateChange.EnteredEditMode) EditorApplication.delayCall += () => Check(false); };
+            bool wasActive = true;
+            EditorApplication.update += () =>
+            {
+                bool act = UnityEditorInternal.InternalEditorUtility.isApplicationActive;
+                if (act && !wasActive && !EditorApplication.isPlayingOrWillChangePlaymode) Soon();
+                wasActive = act;
+            };
             if (SessionState.GetBool("Sereness.checked", false)) return;
             SessionState.SetBool("Sereness.checked", true);
+            EditorApplication.delayCall += () => Check(false);
+        }
+        static double lastCheck;
+        static void Soon()
+        {
+            if (EditorApplication.timeSinceStartup - lastCheck < 60) return;   // 1分に1回まで
+            lastCheck = EditorApplication.timeSinceStartup;
             EditorApplication.delayCall += () => Check(false);
         }
 
@@ -67,13 +83,14 @@ namespace Sereness.Tools
                 if (manual) EditorUtility.DisplayDialog("Sereness", $"いちばん新しい版です（{local}）", "OK");
                 return;
             }
-            if (!manual && SessionState.GetString("Sereness.skip", "") == remote) return;
+            if (!manual && SessionState.GetString("Sereness.skip", "") == remote && EditorApplication.timeSinceStartup - SessionState.GetFloat("Sereness.skipT", 0) < 600) return;
             var note = J.S(m, "note");
             if (!EditorUtility.DisplayDialog("Sereness",
                     $"新しい版があります！\nいま: {local}\n新しい: {remote}\n{(note != "" ? "\n" + note + "\n" : "")}\n変わったファイル {changed.Count}個を更新しますか？",
                     "更新する", "あとで"))
             {
                 SessionState.SetString("Sereness.skip", remote);
+                SessionState.SetFloat("Sereness.skipT", (float)EditorApplication.timeSinceStartup);
                 return;
             }
             Install(changed, remove);

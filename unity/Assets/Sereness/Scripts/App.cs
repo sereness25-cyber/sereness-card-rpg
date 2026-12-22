@@ -83,6 +83,7 @@ namespace Sereness
             ("pbhome", 4.5f, 85.3f, 48.8f, 89.7f, "カードでポン！"), ("rpg", 50.3f, 85.3f, 95.8f, 89.7f, "カードバトルRPG"),
         };
         string soonMsg;
+        static string verText;
 
         // ---- タイトル（ブラウザ版と同じ絵。絵に描いてあるボタンを押せる） ----
         void TitleGUI()
@@ -92,6 +93,10 @@ namespace Sereness
             Ui.Cover(new Rect(0, 0, Ui.W, Ui.H), t);   // 横のすきまは、ぼんやり暗く
             GUI.color = o;
             var r = Ui.Fit(new Rect(0, 0, Ui.W, Ui.H), t, false);
+#if UNITY_EDITOR
+            if (verText == null) { try { verText = "版 " + System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath, "Sereness", "version.txt")).Trim(); } catch { verText = ""; } }
+            Ui.Text(new Rect(Ui.W - 110, Ui.H - 20, 104, 18), verText, 10, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleRight, false);
+#endif
             if (soonMsg == null)
             {
                 foreach (var h in TitleHot)

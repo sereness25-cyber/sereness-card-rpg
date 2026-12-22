@@ -1,6 +1,6 @@
 {
-"version": "0.8.2",
-"note": "カードの数字のずれを直した",
+"version": "0.8.3",
+"note": "カードの数字のずれを直した。Unityを開いたままでも更新を確認する",
 "files": {
 "Assets/Resources/Sereness/art/S001.jpg": "12443da052c90d2b349913c7d972f755c54174b2",
 "Assets/Resources/Sereness/art/S002.jpg": "da60ac2d12bd7882122385de2f3db5db51f8d19c",
@@ -582,8 +582,8 @@
 "Assets/Resources/Sereness/st/trophy.png": "497a8c82ef40056f40eec222ba96f406620028a9",
 "Assets/Resources/Sereness/st/vsbg.jpg": "39f4f1d4a7cbfb81a3ba8ee52de43910bf5ec992",
 "Assets/Sereness/Editor/PlayBig.cs": "dbb9888747eb04428705dc0c88fb5c52cd0764d9",
-"Assets/Sereness/Editor/Updater.cs": "c2159ae218a28ecbeb92072269fc83adf7757fa2",
-"Assets/Sereness/Scripts/App.cs": "d2a9ec7d18a635b77e831c4e0e1179743eb3c378",
+"Assets/Sereness/Editor/Updater.cs": "041a85f142e6cc40d3055477eef3a43504f68ab6",
+"Assets/Sereness/Scripts/App.cs": "b55166b84a96410faa17fbd4f8bc5dd98634d469",
 "Assets/Sereness/Scripts/Battle.cs": "dfea2d6ca31e3898cd12ce91b78cb9b5be0307b5",
 "Assets/Sereness/Scripts/BattleGUI.cs": "e9345c4a79f406653fb36cac989fa1e767ea63f2",
 "Assets/Sereness/Scripts/CardLook.cs": "53e2fc481f7f999988bac7fb6608f8c060f8cdd5",
@@ -599,6 +599,6 @@
 "Assets/Sereness/Scripts/TcgCpu.cs": "bcd011fd24936030fd63f4c12f64f7b065d2061e",
 "Assets/Sereness/Scripts/TcgGUI.cs": "3892f397adbb38b40e925263091f62fd14ab2fab",
 "Assets/Sereness/Scripts/Ui.cs": "f503fcfc845362fc54f78d71a21f33507fd1dad7",
-"Assets/Sereness/version.txt": "6ff2611df1ec1cf232d848051b23e2abf28a36fb"
+"Assets/Sereness/version.txt": "1768254e17b66d47083c8506d68dca72e79f96b0"
 }
 }
