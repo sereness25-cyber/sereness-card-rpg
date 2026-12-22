@@ -30,6 +30,8 @@
   画面は横幅 390 の座標で描き、縦長スマホに合わせる。
 - 画像・音・データは `python3 tools/sync-unity-assets.py` で `web/` と `data/` から `unity/Assets/Resources/Sereness/` へ写す
   （Unity は webp を読めないので PNG/JPG に変換）。読むときは `Img.Get("ex/rb/....webp")` のようにブラウザ版の場所のままでよい。
+- カードバトル（`Tcg.cs` `TcgCpu.cs` `Effects.cs`）を変えたら `dotnet run --project tools/tcg-sim`（CPU同士で200回対戦）で確かめる。
+  カードの効果は `Effects.cs` に1枚ずつ足す（`Done` に入れたカードだけデッキに入る／効果つきで動く）。
 - 戦闘のロジックを変えたら `dotnet run --project tools/battle-sim`（Unity なしで戦闘を300回回す）でエラーが出ないか確かめる。
 - **ユーザーの Unity は自動更新する**（`unity/Assets/Sereness/Editor/Updater.cs`）。Unity を開くと GitHub の
   `unity/update-manifest.json` を見て、変わったファイルだけ raw.githubusercontent.com からダウンロードして入れかえる。

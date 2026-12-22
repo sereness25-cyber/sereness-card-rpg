@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- カードバトルを Unity なしで200回まわして、止まらないか・エラーが出ないかを確かめる -->
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems><Nullable>disable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Stub.cs;P.cs" />
+    <Compile Include="../../unity/Assets/Sereness/Scripts/Json.cs;../../unity/Assets/Sereness/Scripts/Db.cs;../../unity/Assets/Sereness/Scripts/Tcg.cs;../../unity/Assets/Sereness/Scripts/TcgCpu.cs;../../unity/Assets/Sereness/Scripts/Effects.cs" />
+  </ItemGroup>
+</Project>

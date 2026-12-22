@@ -61,6 +61,11 @@ namespace Sereness
                 case "char": CharGUI(); break;
                 case "areas": AreasGUI(); break;
                 case "battle": BattleGUI(); break;
+                case "tcg": TcgGUI(); break;
+                case "story_sel": StorySelGUI(); break;
+                case "story": StoryGUI(); break;
+                case "story_vs": StoryVsGUI(); break;
+                case "story_champ": StoryChampGUI(); break;
                 default: TitleGUI(); break;
             }
         }
@@ -92,6 +97,7 @@ namespace Sereness
                     var hr = new Rect(r.x + r.width * h.x1 / 100, r.y + r.height * h.y1 / 100, r.width * (h.x2 - h.x1) / 100, r.height * (h.y2 - h.y1) / 100);
                     if (!GUI.Button(hr, GUIContent.none, GUIStyle.none)) continue;
                     if (h.go == "rpg") { PlayBgm("select"); Go("areas"); }
+                    else if (h.go == "story") { PlayBgm("select"); StoryStart(); }
                     else if (h.go == "quit") Application.Quit();
                     else soonMsg = h.label;
                 }
@@ -99,7 +105,7 @@ namespace Sereness
             else
             {
                 Dialog(out var inner, soonMsg);
-                Ui.Text(new Rect(inner.x, inner.y, inner.width, 80), "このモードは、Unity版ではまだ準備中です。\nいまは「カードバトルRPG」で遊べます。", 14);
+                Ui.Text(new Rect(inner.x, inner.y, inner.width, 80), "このモードは、Unity版ではまだ準備中です。\nいまは「ストーリーモード」と「カードバトルRPG」で遊べます。", 14);
                 if (Ui.Button(new Rect(inner.x, inner.yMax - 46, inner.width, 42), "タイトルに戻る", 14)) soonMsg = null;
             }
         }

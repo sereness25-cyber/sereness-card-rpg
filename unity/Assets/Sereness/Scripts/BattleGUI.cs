@@ -27,6 +27,7 @@ namespace Sereness
 
         void Update()
         {
+            if (screen == "tcg") { TcgUpdate(Time.deltaTime); return; }
             if (screen != "battle" || bt == null) return;
             float dt = Time.deltaTime;
             foreach (var u in bt.allies.Concat(bt.foes))
