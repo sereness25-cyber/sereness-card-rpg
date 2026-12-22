@@ -1,6 +1,6 @@
 {
-"version": "0.8.0",
-"note": "デッキ編集を追加。▶でゲーム画面をいっぱいに広げる",
+"version": "0.8.1",
+"note": "カードの数字（COST/HP/ATK）をブラウザ版と同じ見た目に",
 "files": {
 "Assets/Resources/Sereness/art/S001.jpg": "12443da052c90d2b349913c7d972f755c54174b2",
 "Assets/Resources/Sereness/art/S002.jpg": "da60ac2d12bd7882122385de2f3db5db51f8d19c",
@@ -438,6 +438,7 @@
 "Assets/Resources/Sereness/ex/stella_full_surprise.png": "c3b531be82eb084c355df30c26375c895a60594b",
 "Assets/Resources/Sereness/ex/stella_icon.jpg": "613153a7fd40a2ccae1b492eb4681a9dc82ed3e6",
 "Assets/Resources/Sereness/ex/title_p3.jpg": "88a5427e6f1e18264146ddf2f864f38d700b054f",
+"Assets/Resources/Sereness/font/Cinzel-Black.ttf": "bff71f0c722b47224dad68dd849a7bfee7b59052",
 "Assets/Resources/Sereness/font/ZenKakuGothicNew-Bold.ttf": "9ea99099a63e1e7972c350ea86cc8fe66faaed64",
 "Assets/Resources/Sereness/pon/cp_001.jpg": "c0ca47a045642a3ff9003fb467442ec5644b63ca",
 "Assets/Resources/Sereness/pon/cp_002.jpg": "a2a9ef21ff2bdd2cf447beadefe9a12b40eb3a87",
@@ -585,6 +586,7 @@
 "Assets/Sereness/Scripts/App.cs": "d2a9ec7d18a635b77e831c4e0e1179743eb3c378",
 "Assets/Sereness/Scripts/Battle.cs": "dfea2d6ca31e3898cd12ce91b78cb9b5be0307b5",
 "Assets/Sereness/Scripts/BattleGUI.cs": "e9345c4a79f406653fb36cac989fa1e767ea63f2",
+"Assets/Sereness/Scripts/CardLook.cs": "1148134e8b3ea294f0d0010d3e4131e4c5ab9ddd",
 "Assets/Sereness/Scripts/Db.cs": "88270f34df2626cb24898d073f71c13c91fc3be3",
 "Assets/Sereness/Scripts/DeckGUI.cs": "7dc438cd9ccdf2dc22b1e20131cc4657c53cf1fc",
 "Assets/Sereness/Scripts/Effects.cs": "03f77964b58bc41cede0762af02cdab430a0cb87",
@@ -595,8 +597,8 @@
 "Assets/Sereness/Scripts/StoryGUI.cs": "f2a5acba891f7a98f9574b1e5835cd2b16002def",
 "Assets/Sereness/Scripts/Tcg.cs": "97a12e6f38e12319f3998a36616f6930e1db55e3",
 "Assets/Sereness/Scripts/TcgCpu.cs": "bcd011fd24936030fd63f4c12f64f7b065d2061e",
-"Assets/Sereness/Scripts/TcgGUI.cs": "b9f8f38ab5fc6c9a4273e16e7f5b8ab0f788deed",
+"Assets/Sereness/Scripts/TcgGUI.cs": "3892f397adbb38b40e925263091f62fd14ab2fab",
 "Assets/Sereness/Scripts/Ui.cs": "f503fcfc845362fc54f78d71a21f33507fd1dad7",
-"Assets/Sereness/version.txt": "b9e5d04d9700d898f71182ed7e282ae9f049afed"
+"Assets/Sereness/version.txt": "1168d5c064ffe9375dae5ec0ba45dfeee617de71"
 }
 }

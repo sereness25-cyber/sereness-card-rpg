@@ -52,47 +52,65 @@ namespace Sereness
         }
 
         // ---- カード1枚を描く ----
+        static string TypeName(CardDef d) => d.type == "equip" ? "装備" : d.type == "magic" ? "魔法" : d.type == "item" ? "アイテム" : d.type == "system" ? "システム" : d.type == "cost" ? "コスト" : d.type;
+
+        /// <summary>カード1枚（ブラウザ版と同じ作り：枠・絵・名前の札・COST/HP/ATK の六角形）</summary>
         void DrawCard(Rect r, CardDef d, TUnit u = null, int owner = 0, bool dim = false, bool glow = false)
         {
             var o = GUI.color;
-            if (glow) Ui.Fill(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), new Color(1f, 0.85f, 0.35f, 0.9f));
-            Ui.Fill(r, RarityColor(d.rarity));
-            var inner = new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4);
-            Ui.Fill(inner, new Color(0.08f, 0.05f, 0.12f));
-            if (dim) GUI.color = new Color(0.55f, 0.55f, 0.6f);
-            float nameH = Mathf.Max(11, r.height * 0.13f);
-            var art = new Rect(inner.x, inner.y, inner.width, inner.height - nameH - (d.IsChar ? r.height * 0.17f : 0));
-            Ui.Cover(art, Img.Card(d.id), 0.6f);
+            float q = r.width / 100f;   // ブラウザ版の cqi（カード幅の1%）
+            if (glow) CardLook.Draw(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), Ui.White, 8 * q + 3, new Color(1f, 0.85f, 0.35f, 0.95f));
+            CardLook.Draw(r, CardLook.Frame(d.rarity), 7 * q);
+            CardLook.Draw(new Rect(r.x + 1.8f * q, r.y + 1.8f * q, r.width - 3.6f * q, r.height - 3.6f * q), Ui.White, 6 * q, new Color(0.082f, 0.047f, 0.118f));
+            float pad = 3.5f * q, gap = 2.2f * q;
+            var c = new Rect(r.x + pad, r.y + pad, r.width - pad * 2, r.height - pad * 2);
+            float statH = Mathf.Max(18, 27 * q), nameH = Mathf.Max(10, 11 * q);
+            var art = new Rect(c.x, c.y, c.width, c.height - statH - nameH - gap * 2);
+            if (dim) GUI.color = new Color(0.5f, 0.5f, 0.55f);
+            Ui.Cover(art, Img.Card(d.id), 0.82f);
             GUI.color = o;
-            int fs = Mathf.Max(8, Mathf.RoundToInt(r.width * 0.13f));
-            // 名前
-            Ui.Fill(new Rect(inner.x, art.yMax, inner.width, nameH), new Color(0, 0, 0, 0.85f));
-            var nm = d.name.Replace("童話お供 ", "").Replace("童話 ", "").Replace("時計塔の", "");
-            Ui.Text(new Rect(inner.x + 1, art.yMax, inner.width - 2, nameH), nm, Mathf.Max(7, fs - 2), Color.white, TextAnchor.MiddleCenter, false);
-            // コスト
-            float cs = Mathf.Max(14, r.width * 0.28f);
-            Ui.Fill(new Rect(r.x, r.y, cs, cs), new Color(0.45f, 0.15f, 0.75f, 0.95f));
-            Ui.Text(new Rect(r.x, r.y, cs, cs), d.cost.ToString(), fs + 1, new Color(1f, 0.95f, 0.4f), TextAnchor.MiddleCenter, false);
-            if (!d.EffectReady)
+            var ln = new Color(0.91f, 0.91f, 0.95f, 0.75f);
+            Ui.Fill(new Rect(art.x, art.y, art.width, 1), ln); Ui.Fill(new Rect(art.x, art.yMax - 1, art.width, 1), ln);
+            Ui.Fill(new Rect(art.x, art.y, 1, art.height), ln); Ui.Fill(new Rect(art.xMax - 1, art.y, 1, art.height), ln);
+            // 絵の上の札（守護・装備・進化）
+            float tx = art.x + 2, th = Mathf.Max(10, 9 * q);
+            void Tag(string s, bool kw)
             {
-                Ui.Fill(new Rect(r.xMax - cs * 0.62f, r.y, cs * 0.62f, cs * 0.62f), new Color(0.2f, 0.2f, 0.25f, 0.9f));
-                Ui.Text(new Rect(r.xMax - cs * 0.62f, r.y, cs * 0.62f, cs * 0.62f), "効", Mathf.Max(7, fs - 3), new Color(1, 1, 1, 0.55f), TextAnchor.MiddleCenter, false);
+                float w = s.Length * th * 0.8f + 6;
+                Ui.Fill(new Rect(tx, art.yMax - th - 2, w, th), kw ? Ui.Gold : new Color(0.06f, 0.03f, 0.09f, 0.85f));
+                Ui.Text(new Rect(tx, art.yMax - th - 2, w, th), s, Mathf.Max(7, Mathf.RoundToInt(th * 0.72f)), kw ? new Color(0.16f, 0.1f, 0.06f) : Ui.Gold2, TextAnchor.MiddleCenter, false);
+                tx += w + 2;
             }
+            if (d.IsChar && (u != null && tg != null ? tg.Guard(u) : d.job == "defender")) Tag("守護", true);
+            if (d.type == "evolution") Tag("進化", false);
+            if (u != null && u.eq.Count > 0) Tag("装備" + u.eq.Count, false);
+            // 名前の札
+            var nr = new Rect(c.x, art.yMax + gap, c.width, nameH);
+            CardLook.Draw(nr, CardLook.Shape("#2a2530", "#07050a", 0.05f));
+            var nm = d.name;
+            int nfs = Mathf.Clamp(Mathf.FloorToInt(nr.width * 0.9f / Mathf.Max(1, nm.Length)), 6, Mathf.Max(7, Mathf.RoundToInt(nameH * 0.8f)));
+            if (nfs < 7) { nm = nm.Replace("童話お供 ", "").Replace("童話 ", "").Replace("時計塔の", ""); nfs = Mathf.Clamp(Mathf.FloorToInt(nr.width * 0.9f / Mathf.Max(1, nm.Length)), 6, Mathf.Max(7, Mathf.RoundToInt(nameH * 0.8f))); }
+            Ui.Text(nr, nm, nfs, Color.white, TextAnchor.MiddleCenter, false);
+            // COST / HP / ATK
+            var sr = new Rect(c.x, nr.yMax + gap, c.width, statH);
+            float g2 = 1.5f * q, cw = (sr.width - g2 * 2) / 3f;
+            var r0 = new Rect(sr.x, sr.y, cw, sr.height);
+            if (d.type == "evolution") CardLook.Stat(r0, "EVO", "★", "#9a52e8", "#4a1a86", CardLook.Yellow, q);
+            else CardLook.Stat(r0, "COST", d.type == "cost" ? "−" : d.cost.ToString(), "#9a52e8", "#4a1a86", CardLook.Yellow, q);
             if (d.IsChar)
             {
                 int A = u != null && tg != null ? tg.Atk(owner, u) : d.atk, H = u != null && tg != null ? tg.CurHp(owner, u) : d.hp;
-                float sy = r.yMax - r.height * 0.17f - 2, sh = r.height * 0.17f, half = (inner.width) / 2;
-                Ui.Fill(new Rect(inner.x, sy, half, sh), new Color(0.65f, 0.1f, 0.12f));
-                Ui.Fill(new Rect(inner.x + half, sy, half, sh), new Color(0.12f, 0.38f, 0.7f));
-                Ui.Text(new Rect(inner.x, sy, half, sh), A.ToString(), fs + 1, A > d.atk ? new Color(0.6f, 1f, 0.75f) : Color.white, TextAnchor.MiddleCenter, false);
-                Ui.Text(new Rect(inner.x + half, sy, half, sh), H.ToString(), fs + 1, u != null && u.dmg > 0 ? new Color(1f, 0.7f, 0.7f) : Color.white, TextAnchor.MiddleCenter, false);
-                if (u != null && tg != null ? tg.Guard(u) : d.job == "defender") { Ui.Fill(new Rect(inner.x, art.y + art.height - 14, 30, 13), new Color(0.15f, 0.35f, 0.75f, 0.95f)); Ui.Text(new Rect(inner.x, art.y + art.height - 14, 30, 13), "守護", 8, Color.white, TextAnchor.MiddleCenter, false); }
-                if (u != null && u.eq.Count > 0) { Ui.Fill(new Rect(inner.xMax - 22, art.y + art.height - 14, 22, 13), new Color(0.7f, 0.5f, 0.1f, 0.95f)); Ui.Text(new Rect(inner.xMax - 22, art.y + art.height - 14, 22, 13), "装" + u.eq.Count, 8, Color.white, TextAnchor.MiddleCenter, false); }
+                int MH = u != null && tg != null ? tg.MaxHp(owner, u) : d.hp;
+                var hc = u != null && u.dmg > 0 ? CardLook.Down : MH > d.hp ? CardLook.Up : CardLook.Yellow;
+                var ac = A > d.atk ? CardLook.Up : A < d.atk ? CardLook.Down : Color.white;
+                CardLook.Stat(new Rect(sr.x + cw + g2, sr.y, cw, sr.height), "HP", H.ToString(), "#2c2833", "#0a080c", hc, q);
+                CardLook.Stat(new Rect(sr.x + (cw + g2) * 2, sr.y, cw, sr.height), "ATK", A.ToString(), "#ff5040", "#a3121b", ac, q);
             }
             else
             {
-                Ui.Fill(new Rect(inner.x, inner.y + cs, 40, 12), new Color(0, 0, 0, 0.7f));
-                Ui.Text(new Rect(inner.x, inner.y + cs, 40, 12), d.type == "equip" ? "装備" : d.type == "magic" ? "魔法" : d.type == "item" ? "アイテム" : d.type == "system" ? "システム" : d.type, 8, Ui.Gold2, TextAnchor.MiddleCenter, false);
+                var tr = new Rect(sr.x + cw + g2, sr.y, cw * 2 + g2, sr.height);
+                CardLook.Draw(tr, CardLook.Shape("#2c2833", "#0a080c", 0.1f));
+                Ui.Text(tr, TypeName(d), Mathf.Max(8, Mathf.RoundToInt(9 * q)), Color.white, TextAnchor.MiddleCenter, false);
             }
         }
 
