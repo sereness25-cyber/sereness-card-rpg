@@ -33,7 +33,7 @@ namespace Sereness
         public void StartTcg(string title, string myName, System.Collections.Generic.List<string> myDeck, string cpuName, System.Collections.Generic.List<string> cpuDeck, Action<int> done, int first = -1, bool cpuMull = true)
         {
             tg = Game.New(myName, myDeck, cpuName, cpuDeck, first, true);
-            tMull.Clear(); tBoard = false; tCpuMull = cpuMull;
+            tMull.Clear(); tBoard = false; tCpuMull = cpuMull; tAnnT = 0;
             tTitle = title; tDone = done; tSel = null; tAtk = null; tEquipPick = false; tZoom = null; tZoomU = null; tLog = false;
             tCpuT = 1f;
             PlayBgm(UnityEngine.Random.value < 0.5f ? "battle1" : "battle4");
@@ -257,6 +257,12 @@ namespace Sereness
             else if (g.status == "playing") Ui.Text(new Rect(bx, rp.y + rp.height / 2 - 20, bw, 40), "相手が考えています…", 14, Color.white, TextAnchor.MiddleCenter);
 
             Ui.Block = false;
+            if (tAnnT > 0 && tAnn != null)   // ボス能力などのお知らせ
+            {
+                tAnnT -= Time.deltaTime; var ar = new Rect(fx + fw / 2 - 200, H * 0.42f, 400, 44);
+                Ui.Box(ar, new Color(0.45f, 0.08f, 0.15f, 0.92f * Mathf.Clamp01(tAnnT * 2)), new Color(1f, 0.85f, 0.4f), 2);
+                Ui.Text(ar, tAnn, 17, Color.white, TextAnchor.MiddleCenter);
+            }
             if (g.phase == "mulligan") { MullGUI(g); return; }
             if (tZoom != null || tZoomU != null) ZoomGUI();
             else if (g.pending != null && g.pending.pi == 0 && g.status == "playing") PickGUI(g);
@@ -391,6 +397,7 @@ namespace Sereness
         }
 
         bool tCpuMull;
+        Game tgLast;   // 終わったばかりの対戦（カードタワーのチャレンジ判定など）
         void TcgOverGUI()
         {
             int w = tg.winner; bool won = w == 0;
@@ -404,7 +411,7 @@ namespace Sereness
             Ui.Text(new Rect(20, Ui.H * 0.3f + 64, Ui.W - 40, 40), tg.reason, 13, Color.white, TextAnchor.MiddleCenter);
             if (Ui.Button(new Rect(Ui.W / 2 - 160, Ui.H - 90, 320, 54), "つぎへ", 17))
             {
-                var done = tDone; tg = null; done?.Invoke(w);
+                var done = tDone; tgLast = tg; tg = null; done?.Invoke(w);
                 return;
             }
             if (Ui.Button(new Rect(Ui.W / 2 - 100, Ui.H - 140, 200, 38), "盤面を見る", 13, new Color(0.3f, 0.3f, 0.45f))) tBoard = true;

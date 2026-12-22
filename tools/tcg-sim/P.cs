@@ -37,6 +37,29 @@ class P {
     }
     Console.WriteLine($"A {w[0]} B {w[1]} 終わらず {w[2]} エラー {errs} 平均ターン {turns / (double)N:F1}");
     foreach (var kv in reasons) Console.WriteLine("  " + kv.Key + " " + kv.Value);
+    // カードタワー：全部のボス階（能力つき）と、いくつかの通常階を CPU 同士で
+    { int ends = 0, errT = 0, n = 0, bossWin = 0; var abUsed = new HashSet<string>();
+      foreach (var f in Sereness.Tower.Bosses.Keys.Concat(new[] { 1, 13, 47, 88, 99 }))
+        for (int k = 0; k < 6; k++) {
+          n++; var td = Sereness.Tower.DeckOf(f, k % 5); var F = Sereness.Tower.Floors[f - 1];
+          var g = Game.New("A", Decks.Build(th[k % 7], 1.0), "B", td.list);
+          g.P(1).hp = g.P(1).maxHp = F.hp;
+          Sereness.Tower.Apply(g, F.ab, nm => abUsed.Add(nm)); int steps = 0;
+          try { while (g.status == "playing" && steps < 8000) { if (g.pending != null) { g.Answer(Game.AutoChoose(g.pending)); steps++; continue; } if (!Cpu.Step(g, g.cur)) break; steps++; } }
+          catch (Exception e) { errT++; if (errT <= 3) Console.WriteLine($"タワー{f}階: {e.Message}\n{e.StackTrace.Split('\n')[0]}"); }
+          if (g.status != "playing") ends++; if (g.winner == 1 && F.ab.Length > 0) bossWin++;
+        }
+      Console.WriteLine($"カードタワー {n}試合：終わった {ends} エラー {errT}　ボスの勝ち {bossWin}　発動した能力 {abUsed.Count}種類");
+      Ok("カードタワー：ボス戦が全部終わる", ends == n && errT == 0);
+      var bd1 = Sereness.Tower.DeckOf(50, 0).list; var bd2 = Sereness.Tower.DeckOf(50, 3).list;
+      Ok("カードタワー：ボスのデッキは毎回同じ", bd1.SequenceEqual(bd2) && bd1.Count == 40);
+      int gem0 = Sereness.Profile.Gems, c0 = Sereness.Party.Coins;
+      var g2 = Game.New("A", Decks.Build("aggro"), "B", Decks.Build("magic"));
+      var r = Sereness.Tower.Settle(1, g2, 0);
+      Ok($"カードタワー：1階初回クリアで {string.Join("・", r.first)}、2階が解放", r.first.Count > 0 && Sereness.Tower.Open(2) && !Sereness.Tower.Open(3) && Sereness.Party.Coins > c0);
+      var r2 = Sereness.Tower.Settle(1, g2, 0);
+      Ok("カードタワー：2回目は初回報酬なし", r2.first.Count == 0 && r2.coin == Sereness.Tower.RepeatCoin(1));
+    }
     // フリーマッチの EASY（手かげん）でも試合が終わるか
     Cpu.SkipPlay = 0.25f; Cpu.SkipAtk = 0.35f; int ez = 0, eend = 0, ezT = 0;
     for (int r = 0; r < 100; r++) {

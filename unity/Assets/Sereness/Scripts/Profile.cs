@@ -79,7 +79,7 @@ namespace Sereness
             return r;
         }
         public static string RewardText((string k, int v, string s) x) =>
-            x.k == "coin" ? $"コイン {x.v:N0}" : x.k == "gem" ? $"ジェム {x.v:N0}" : x.k == "ticket" ? $"カードパック {x.v}個" : x.k == "premium" ? $"UR確定パック {x.v}個"
+            x.k == "coin" ? $"コイン {x.v:N0}" : x.k == "gem" ? $"ジェム {x.v:N0}" : x.k == "ticket" ? $"カードパック {x.v}個" : x.k == "premium" ? $"UR確定パック {x.v}個" : x.k == "srTicket" ? $"SR以上確定パック {x.v}個"
             : x.k == "icon" ? $"キャラクターアイコン No.{x.v + 1}" : x.k == "title" ? $"称号「{x.s}」" : "";
         public static void Grant(List<(string k, int v, string s)> list, string why)
         {
@@ -89,6 +89,7 @@ namespace Sereness
                 else if (x.k == "gem") AddGems(x.v, why);
                 else if (x.k == "ticket") for (int i = 0; i < x.v; i++) Collection.Ticket();
                 else if (x.k == "premium") for (int i = 0; i < x.v; i++) Collection.Ticket("UR");
+                else if (x.k == "srTicket") for (int i = 0; i < x.v; i++) Collection.Ticket("SR");
                 else if (x.k == "icon") GrantIcon(x.v);
                 else if (x.k == "title") AddTitle(x.s);
             }

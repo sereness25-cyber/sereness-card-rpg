@@ -238,7 +238,7 @@ namespace Sereness.Tcg
                 BuffOne(g, pi, l, 1, g.turn, "ブレーメンの音楽隊：ATK+1する「童話」ユニットを選んでください");
             });
             On("S234", summon: (g, pi, x, h, gr) => PickU(g, pi, Mine(g, pi).Where(y => y.D.Fairy), "犬：HP1回復・ATK+2する「童話」ユニットを選んでください", y => g.Atk(pi, y) + (y.attacks > 0 && y.ready ? 5 : 0), y => { if (y != null) { g.Heal(y, 1); g.TempAtk(y, 2, g.turn); } }));
-            On("S108", sysEnd: (g, pi, s) => { if (g.P(pi).handUnitTurn != g.turn && g.P(pi).hp < Rule.HP && g.TakeOnce(pi, "焚き火")) { g.Log("街道の焚き火：マスターHPを2回復"); g.HealMaster(pi, 2); } });
+            On("S108", sysEnd: (g, pi, s) => { if (g.P(pi).handUnitTurn != g.turn && g.P(pi).hp < g.P(pi).maxHp && g.TakeOnce(pi, "焚き火")) { g.Log("街道の焚き火：マスターHPを2回復"); g.HealMaster(pi, 2); } });
 
             // ---------- 鬼 ----------
             On("S178", summon: (g, pi, x, h, gr) => Fetch(g, pi, d => d.IsChar && d.Oni, "名前に「鬼」を含むユニット"));
@@ -260,8 +260,8 @@ namespace Sereness.Tcg
                     s => { if (s != null && s.StartsWith("相手のユニット")) Hit(g, pi, Targetable(g, pi), 4, "magic", "4ダメージを与える相手ユニットを選んでください"); else PickC(g, pi, g.P(1 - pi).sys, 1, "破壊する相手のシステムを選んでください", v => 1, r => { foreach (var v in r) { BreakSys(g, 1 - pi, v); g.Draw(pi, 1); } }, false); }));
             On("S115", use: (g, pi, c, k) =>
                 g.Choose(new Pick { pi = pi, label = "HPを1回復する相手（ユニットかマスター）を選んでください", opts = Mine(g, pi).Cast<object>().Append("自分のマスター").ToList(),
-                    score = o => o is Unit u ? u.dmg * 2 : (Rule.HP - g.P(pi).hp), then = r => { if (r.Count == 0) return; if (r[0] is Unit u) g.Heal(u, 1); else g.HealMaster(pi, 1); } }),
-               cpu: (g, pi, c) => g.P(pi).hp < Rule.HP || Hurt(g, pi));
+                    score = o => o is Unit u ? u.dmg * 2 : (g.P(pi).maxHp - g.P(pi).hp), then = r => { if (r.Count == 0) return; if (r[0] is Unit u) g.Heal(u, 1); else g.HealMaster(pi, 1); } }),
+               cpu: (g, pi, c) => g.P(pi).hp < g.P(pi).maxHp || Hurt(g, pi));
             On("S116", why: (g, pi, c) => NeedFoe(g, pi, x => x.eq.Count > 0), use: (g, pi, c, k) =>
                 PickU(g, pi, Targetable(g, pi, x => x.eq.Count > 0), "装備を破壊する相手ユニットを選んでください", x => x.eq.Sum(e => e.D.cost), x =>
                 {
@@ -592,7 +592,7 @@ namespace Sereness.Tcg
             if (!done.Contains("4") && pl.deck.Any(c => c.D.Fairy)) opts.Add("④ デッキから「童話」カード1枚を手札に");
             if (opts.Count == 0) return;
             PickS(g, pi, $"プリンセス シンデレラ：効果を選んでください（あと{left}つ）", opts.ToArray(), o =>
-                o[0] == '①' ? (Targetable(g, pi).Count > 0 ? 3 + Targetable(g, pi).Max(x => Strong(g, 1 - pi, x)) / 10 : 0) : o[0] == '②' ? 2.5 : o[0] == '③' ? (Rule.HP - pl.hp) / 3.0 : 1.5, o =>
+                o[0] == '①' ? (Targetable(g, pi).Count > 0 ? 3 + Targetable(g, pi).Max(x => Strong(g, 1 - pi, x)) / 10 : 0) : o[0] == '②' ? 2.5 : o[0] == '③' ? (pl.maxHp - pl.hp) / 3.0 : 1.5, o =>
             {
                 if (o == null) return;
                 void Next() => Princess(g, pi, left - 1, done.Append(o[0] == '①' ? "1" : o[0] == '②' ? "2" : o[0] == '③' ? "3" : "4").ToList());

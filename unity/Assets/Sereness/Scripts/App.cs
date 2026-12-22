@@ -73,6 +73,9 @@ namespace Sereness
                 case "shop": ShopGUI(); break;
                 case "fcsel": FreeSelGUI(); break;
                 case "setup": SetupGUI(); break;
+                case "tower": TowerGUI(); break;
+                case "twvs": TowerVsGUI(); break;
+                case "twover": TowerOverGUI(); break;
                 case "profile": ProfileGUI(); break;
                 case "lvroad": LvRoadGUI(); break;
                 case "setupover": SetupOverGUI(); break;
@@ -122,6 +125,7 @@ namespace Sereness
             else if (go == "shop") { PlayBgm("select"); ShopStart(); }
             else if (go == "fcsel") { PlayBgm("select"); FreeStart(); }
             else if (go == "setup") { PlayBgm("select"); SetupStart(); }
+            else if (go == "tower") { PlayBgm("select"); TowerStart(); }
             else if (go == "zukan") { PlayBgm("select"); ZukanStart(); }
             else if (go == "quit") Application.Quit();
             else soonMsg = label;

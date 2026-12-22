@@ -87,7 +87,9 @@ namespace Sereness.Tcg
     public class Player
     {
         public string name; public bool cpu;
-        public int hp = Rule.HP, costCount, turns, bonus;
+        public int hp = Rule.HP, maxHp = Rule.HP, costCount, turns, bonus;
+        // 記録（カードタワーのチャレンジ）：召喚した数・使った魔法／アイテム／装備・進化・マスターが受けたダメージ
+        public int nSummon, nMagic, nItem, nEquip, nEvo, dmgTaken;
         public List<Card> deck = new List<Card>(), hand = new List<Card>(), grave = new List<Card>(), sys = new List<Card>();
         public List<Card> evo = new List<Card>();   // 進化デッキ（最大5枚）
         public List<Unit> chars = new List<Unit>();
@@ -202,13 +204,18 @@ namespace Sereness.Tcg
             Effects.TurnStart(this, pi);
             Check();
             if (status != "playing") return;
+            if (OnTurnStart != null) { OnTurnStart(this, pi); Check(); if (status != "playing") return; }   // カードタワーのボス能力
             if (!Draw(pi, DrawCount(pi))) return;
             phase = "main";
         }
 
         // ---- ステータス ----
         public int MaxAttacks(int pi, Unit x) => Effects.Twice(this, pi, x) ? 2 : 1;
-        public int Atk(int pi, Unit x) => Mathf.Max(0, x.D.atk + x.atkMod + x.tmp.Sum(t => t.atk) + x.eq.Sum(e => e.D.eqAtk) + (pi >= 0 ? Effects.AtkAura(this, pi, x) : 0));
+        public int Atk(int pi, Unit x) => Mathf.Max(0, x.D.atk + x.atkMod + x.tmp.Sum(t => t.atk) + x.eq.Sum(e => e.D.eqAtk) + (pi >= 0 ? Effects.AtkAura(this, pi, x) + (AtkBonus != null ? AtkBonus(this, pi, x) : 0) : 0));
+        /// <summary>ターンの始め（カードの効果のあと・ドローの前）に呼ぶ。カードタワーのボス能力</summary>
+        public Action<Game, int> OnTurnStart;
+        /// <summary>ATK の追加（カードタワーのボス能力「王の威厳」など）</summary>
+        public Func<Game, int, Unit, int> AtkBonus;
         public int MaxHp(int pi, Unit x) => x.D.hp + x.hpMod + x.tmp.Sum(t => t.hp) + x.eq.Sum(e => e.D.eqHp) + (pi >= 0 ? Effects.HpAura(this, pi, x) : 0);
         public int CurHp(int pi, Unit x) => MaxHp(pi, x) - x.dmg;
         public int Owner(Unit x) => p[0].chars.Contains(x) ? 0 : p[1].chars.Contains(x) ? 1 : -1;
@@ -296,6 +303,7 @@ namespace Sereness.Tcg
             Effects.Paying(this, pi, c, cst);
             Pay(pi, cst);
             pl.hand.Remove(c);
+            if (d.type == "magic") pl.nMagic++; else if (d.type == "item") pl.nItem++; else if (d.type == "equip") pl.nEquip++;
             if (d.IsChar)
             {
                 pl.handUnitTurn = turn;
@@ -335,7 +343,7 @@ namespace Sereness.Tcg
             if (pl.chars.Count >= Rule.CharMax || !d.IsChar) return null;
             var x = new Unit { uid = c.uid, id = c.id, ready = d.job == "attacker", fromHand = fromHand };
             x.attacks = MaxAttacks(pi, x);
-            pl.chars.Add(x);
+            pl.chars.Add(x); pl.nSummon++;
             x.pop = "登場"; x.popCol = new Color(1f, 0.9f, 0.5f); x.popT = 0.9f;
             Log(fromHand ? $"{pl.name}は「{d.name}」を召喚した" : fromGrave ? $"墓地から「{d.name}」が場に出た" : $"「{d.name}」が場に出た");
             if (!noEffect) Effects.Summoned(this, pi, x, fromHand, fromGrave);
@@ -418,12 +426,12 @@ namespace Sereness.Tcg
             if (n <= 0) return;
             if (!battle) n = Effects.MasterReduce(this, pi, n);
             if (n <= 0) return;
-            pl.hp = Mathf.Max(0, pl.hp - n); pl.shake = 0.4f; pl.pop = "-" + n; pl.popT = 1.1f;
+            pl.hp = Mathf.Max(0, pl.hp - n); pl.dmgTaken += n; pl.shake = 0.4f; pl.pop = "-" + n; pl.popT = 1.1f;
             // 負けの判定は Check() でまとめて行う（両方が同時に0なら引き分け）
         }
         public void HealMaster(int pi, int n)
         {
-            var pl = p[pi]; int v = Mathf.Min(n, Rule.HP - pl.hp); if (v <= 0) return;
+            var pl = p[pi]; int v = Mathf.Min(n, pl.maxHp - pl.hp); if (v <= 0) return;
             pl.hp += v; pl.pop = "+" + v; pl.popT = 1.1f; pl.healTurn = turn;
         }
 
@@ -458,6 +466,7 @@ namespace Sereness.Tcg
             var x = new Unit { uid = e.uid, id = e.id, ready = e.D.job == "attacker" };
             x.attacks = MaxAttacks(pi, x);
             if (at >= 0 && at <= pl.chars.Count) pl.chars.Insert(at, x); else pl.chars.Add(x);
+            pl.nEvo++;
             x.pop = "進化！"; x.popCol = new Color(1f, 0.85f, 0.4f); x.popT = 1.2f;
             Log($"進化デッキから「{e.D.name}」を場に出した（進化デッキ残り{pl.evo.Count}枚）");
             Effects.Summoned(this, pi, x, false, false);

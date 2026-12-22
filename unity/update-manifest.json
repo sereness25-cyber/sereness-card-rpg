@@ -1,6 +1,6 @@
 {
-"version": "0.15.0",
-"note": "プレイヤーのレベル・経験値・ジェム・プロフィールを追加",
+"version": "0.16.0",
+"note": "カードタワーを追加",
 "files": {
 "Assets/Resources/Sereness/art/S001.jpg": "12443da052c90d2b349913c7d972f755c54174b2",
 "Assets/Resources/Sereness/art/S002.jpg": "da60ac2d12bd7882122385de2f3db5db51f8d19c",
@@ -587,7 +587,7 @@
 "Assets/Resources/Sereness/st/vsbg.jpg": "39f4f1d4a7cbfb81a3ba8ee52de43910bf5ec992",
 "Assets/Sereness/Editor/PlayBig.cs": "d7687b2fefba7d657e27f83ca65c27aa5eea97a9",
 "Assets/Sereness/Editor/Updater.cs": "041a85f142e6cc40d3055477eef3a43504f68ab6",
-"Assets/Sereness/Scripts/App.cs": "1109fcef94fd19ec2ecdb909f29ef7242628af67",
+"Assets/Sereness/Scripts/App.cs": "2bdd460002c13471f9a3edb21064d013d0e8510a",
 "Assets/Sereness/Scripts/Battle.cs": "dfea2d6ca31e3898cd12ce91b78cb9b5be0307b5",
 "Assets/Sereness/Scripts/BattleGUI.cs": "dc7b45429e67988ed1698ef44f37c7d9617cb6d0",
 "Assets/Sereness/Scripts/CardLook.cs": "53e2fc481f7f999988bac7fb6608f8c060f8cdd5",
@@ -596,22 +596,24 @@
 "Assets/Sereness/Scripts/DeckEditGUI.cs": "ca61235d99f56ae000fc7333f88f1e24acb4fd00",
 "Assets/Sereness/Scripts/DeckGUI.cs": "1fe73b22024c9572b8d47d0a88b070ad21ab4edf",
 "Assets/Sereness/Scripts/Effects.cs": "03f77964b58bc41cede0762af02cdab430a0cb87",
-"Assets/Sereness/Scripts/EffectsCards.cs": "4c11b8b46ec14a82ef70586f14de00d0575e0603",
+"Assets/Sereness/Scripts/EffectsCards.cs": "2a969bccc7abe6b59e73d2bd035d4b515d03e39d",
 "Assets/Sereness/Scripts/FreeGUI.cs": "eb6bbee92225452ef983a278b0e30b9b670689fa",
 "Assets/Sereness/Scripts/Img.cs": "85ac114b96fca44998c37909f7ccb30cc3ff6cf1",
 "Assets/Sereness/Scripts/Json.cs": "4df680dda14bef99e9551633a8b2d4d802e856c3",
 "Assets/Sereness/Scripts/Party.cs": "a7f2807ab2e30edba3a7b1ed9c592326ec8427da",
-"Assets/Sereness/Scripts/Profile.cs": "f149cffa054116672fc7f9f064263dbac47d2620",
+"Assets/Sereness/Scripts/Profile.cs": "995b014ab4ed695e58f90bde661abed33d24c8d8",
 "Assets/Sereness/Scripts/ProfileGUI.cs": "433ea2858d6a2bbbda4d21c7b5a4871fd45724d8",
 "Assets/Sereness/Scripts/SetupGUI.cs": "fc86411bb18ef6fbbdf39fc4b0a44e838895792b",
 "Assets/Sereness/Scripts/ShopGUI.cs": "99911eaf7b3e9c306bc98bf1094a67d980b538f5",
 "Assets/Sereness/Scripts/StoryGUI.cs": "3d9f26068bd6717dbb0a8a0bf455eee21538dc2b",
-"Assets/Sereness/Scripts/Tcg.cs": "aa8f7a6e1ca1dc90e113574eb3e157cf74e838c4",
-"Assets/Sereness/Scripts/TcgCpu.cs": "f8bb369e38be6c4f6b4a3f92197c9a560b21d77d",
-"Assets/Sereness/Scripts/TcgGUI.cs": "baf84dfb42faebdf3641977db73b4e54bc3e5bec",
+"Assets/Sereness/Scripts/Tcg.cs": "796cb7e96eb0e5c29b321abe0aabcf3aecb1a761",
+"Assets/Sereness/Scripts/TcgCpu.cs": "5c8584f3a2be27739c668198ccfad1527db6193c",
+"Assets/Sereness/Scripts/TcgGUI.cs": "dbdd9c33f2981511bfdf1102f9faa366315cbad2",
 "Assets/Sereness/Scripts/TnUnlock.cs": "76054bc02757f2b29f5bbfd9ef2309a303a70872",
+"Assets/Sereness/Scripts/Tower.cs": "38da7eeeb61ca8c5f4529dd3ccfc74ffb79623ea",
+"Assets/Sereness/Scripts/TowerGUI.cs": "a3ae6794fa289ccd1b42907887bca9d423c0c70f",
 "Assets/Sereness/Scripts/Ui.cs": "161005b2c80f65d9eac8deb0eeafe7222607d9d5",
 "Assets/Sereness/Scripts/ZukanGUI.cs": "798d2f6a6981b290a3ad4b6740648240004e54e4",
-"Assets/Sereness/version.txt": "9f8580afeb225c0ac1276d33451a6b14907074b0"
+"Assets/Sereness/version.txt": "d7a8550a6e164f906038e104b86fe15b5f0e231d"
 }
 }

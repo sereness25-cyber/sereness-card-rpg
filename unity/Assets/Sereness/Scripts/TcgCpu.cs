@@ -1,4 +1,6 @@
 // CPU の考え方と、デッキを自動で組むしくみ
+using System;
+using Random = UnityEngine.Random;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -54,7 +56,8 @@ namespace Sereness.Tcg
         }
 
         /// <summary>テーマに合わせて40枚を組む（いまは Unity版で使えるカードだけ）</summary>
-        public static List<string> Build(string theme, double rare = 0)
+        /// <summary>bias＝カードごとの加点（カードタワーのエリアの色など）、noise＝ばらつき（小さいほど強いカードがそろう）、rng＝決まった並び（ボスの固定デッキ）</summary>
+        public static List<string> Build(string theme, double rare = 0, Func<CardDef, double> bias = null, double noise = 2.5, System.Random rng = null)
         {
             var pool = CardDef.All.Values.Where(d => d.Ready && d.type != "evolution" && d.type != "cost").ToList();
             var cur = new Dictionary<int, int> { { 1, 5 }, { 2, 7 }, { 3, 8 }, { 4, 7 }, { 5, 5 }, { 6, 4 }, { 7, 4 } };
@@ -68,7 +71,7 @@ namespace Sereness.Tcg
                     if ((nc.TryGetValue(d.name, out var n) ? n : 0) >= Rule.CopyMax) continue;
                     if (d.type == "equip" && eqN >= (theme == "equip" ? 10 : 5)) continue;
                     int k = Mathf.Clamp(d.cost, 1, 7);
-                    double v = Score(theme, d) + rare * Rar(d.rarity) + ((cur.TryGetValue(k, out var c0) ? c0 : 4) - (cnt.TryGetValue(k, out var c1) ? c1 : 0)) * 2 + (d.IsChar ? 3 : 0) + Random.value * 2.5;
+                    double v = Score(theme, d) + rare * Rar(d.rarity) + ((cur.TryGetValue(k, out var c0) ? c0 : 4) - (cnt.TryGetValue(k, out var c1) ? c1 : 0)) * 2 + (d.IsChar ? 3 : 0) + (bias != null ? bias(d) : 0) + (rng != null ? rng.NextDouble() : Random.value) * noise;
                     if (v > bs) { bs = v; best = d; }
                 }
                 if (best == null) break;
