@@ -66,17 +66,42 @@ namespace Sereness
         }
 
         // ---- タイトル ----
+        // タイトルの絵に描いてあるボタンの場所（絵の大きさに対する %）。ブラウザ版の TITLE_HOT_P と同じ
+        static readonly (string go, float x1, float y1, float x2, float y2, string label)[] TitleHot = {
+            ("story", 13.5f, 43.0f, 86.4f, 47.1f, "ストーリーモード"),
+            ("fcsel", 20, 48.2f, 80, 51.2f, "フリーマッチ"), ("soon", 20, 51.4f, 80, 54.4f, "イベントバトル"), ("tower", 20, 54.7f, 80, 57.7f, "チャレンジ"),
+            ("shop", 20, 57.9f, 80, 61.2f, "ショップ"), ("decks", 20, 62.0f, 80, 65.0f, "デッキ編集"), ("zukan", 20, 65.2f, 80, 68.2f, "カード図鑑"),
+            ("soon", 20, 68.5f, 80, 71.4f, "ミッション"), ("soon", 20, 71.5f, 80, 74.3f, "実績・称号"), ("options", 20, 74.4f, 80, 77.3f, "オプション"),
+            ("help", 20, 77.4f, 80, 80.2f, "ヘルプ"), ("quit", 20, 80.5f, 80, 83.4f, "ゲーム終了"),
+            ("pbhome", 4.5f, 85.3f, 48.8f, 89.7f, "カードでポン！"), ("rpg", 50.3f, 85.3f, 95.8f, 89.7f, "カードバトルRPG"),
+        };
+        string soonMsg;
+
+        // ---- タイトル（ブラウザ版と同じ絵。絵に描いてあるボタンを押せる） ----
         void TitleGUI()
         {
-            Ui.Cover(new Rect(0, 0, Ui.W, Ui.H), Img.Get("ex/title_p3.webp"), 0.6f);
-            Ui.Fill(new Rect(0, Ui.H * 0.55f, Ui.W, Ui.H * 0.45f), new Color(0.07f, 0.04f, 0.12f, 0.6f));
-            Ui.Text(new Rect(0, Ui.H * 0.12f, Ui.W, 60), "Sereness", 46, Ui.Gold2, TextAnchor.MiddleCenter);
-            Ui.Text(new Rect(0, Ui.H * 0.12f + 54, Ui.W, 24), "Card Game RPG", 16, Color.white, TextAnchor.MiddleCenter);
-            float y = Ui.H * 0.62f;
-            if (Ui.Button(new Rect(40, y, Ui.W - 80, 52), "カードバトルRPG", 17)) { PlayBgm("select"); Go("areas"); }
-            if (Ui.Button(new Rect(40, y + 64, Ui.W - 80, 52), "キャラクターとデータ", 17)) Go("chars");
-            var info = $"キャラ {Db.Chars.Count}人・ダンジョン {Db.Areas.Count}か所・カード {(Db.Cards?.Count ?? 0)}枚 を読みこみました";
-            Ui.Text(new Rect(16, Ui.H - 40, Ui.W - 32, 30), info, 11, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter);
+            var t = Img.Get("ex/title_p3.webp");
+            var o = GUI.color; GUI.color = new Color(0.45f, 0.45f, 0.6f);
+            Ui.Cover(new Rect(0, 0, Ui.W, Ui.H), t);   // 横のすきまは、ぼんやり暗く
+            GUI.color = o;
+            var r = Ui.Fit(new Rect(0, 0, Ui.W, Ui.H), t, false);
+            if (soonMsg == null)
+            {
+                foreach (var h in TitleHot)
+                {
+                    var hr = new Rect(r.x + r.width * h.x1 / 100, r.y + r.height * h.y1 / 100, r.width * (h.x2 - h.x1) / 100, r.height * (h.y2 - h.y1) / 100);
+                    if (!GUI.Button(hr, GUIContent.none, GUIStyle.none)) continue;
+                    if (h.go == "rpg") { PlayBgm("select"); Go("areas"); }
+                    else if (h.go == "quit") Application.Quit();
+                    else soonMsg = h.label;
+                }
+            }
+            else
+            {
+                Dialog(out var inner, soonMsg);
+                Ui.Text(new Rect(inner.x, inner.y, inner.width, 80), "このモードは、Unity版ではまだ準備中です。\nいまは「カードバトルRPG」で遊べます。", 14);
+                if (Ui.Button(new Rect(inner.x, inner.yMax - 46, inner.width, 42), "タイトルに戻る", 14)) soonMsg = null;
+            }
         }
 
         // ---- キャラクター一覧 ----

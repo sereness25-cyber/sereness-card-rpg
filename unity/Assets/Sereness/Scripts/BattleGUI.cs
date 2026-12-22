@@ -260,8 +260,7 @@ namespace Sereness
             Ui.Box(r, new Color(0.13f, 0.08f, 0.22f, 0.98f), Ui.Gold, 2);
             Ui.Text(new Rect(r.x + 12, r.y + 8, r.width - 24, 28), title, 16, Ui.Gold2, TextAnchor.MiddleLeft);
             inner = new Rect(r.x + 10, r.y + 42, r.width - 20, r.height - 52);
-            // うしろを押せないように
-            GUI.Button(new Rect(0, 0, Ui.W, Ui.H), GUIContent.none, GUIStyle.none);
+            // うしろのボタンは Ui.Block で止める（ここで全面ボタンを置くと、ダイアログの中のボタンまで押せなくなる）
             return r;
         }
 
