@@ -74,6 +74,8 @@ namespace Sereness
                 case "fcsel": FreeSelGUI(); break;
                 case "setup": SetupGUI(); break;
                 case "tower": TowerGUI(); break;
+                case "stev": StoryEvGUI(); break;
+                case "gallery": GalleryGUI(); break;
                 case "twvs": TowerVsGUI(); break;
                 case "twover": TowerOverGUI(); break;
                 case "profile": ProfileGUI(); break;

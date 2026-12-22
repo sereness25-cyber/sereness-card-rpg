@@ -3,6 +3,6 @@
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems><Nullable>disable</Nullable></PropertyGroup>
   <ItemGroup>
     <Compile Include="Stub.cs;P.cs" />
-    <Compile Include="../../unity/Assets/Sereness/Scripts/Json.cs;../../unity/Assets/Sereness/Scripts/Db.cs;../../unity/Assets/Sereness/Scripts/Tcg.cs;../../unity/Assets/Sereness/Scripts/TcgCpu.cs;../../unity/Assets/Sereness/Scripts/Effects.cs;../../unity/Assets/Sereness/Scripts/EffectsCards.cs;../../unity/Assets/Sereness/Scripts/Collection.cs;../../unity/Assets/Sereness/Scripts/TnUnlock.cs;../../unity/Assets/Sereness/Scripts/Profile.cs;../../unity/Assets/Sereness/Scripts/Tower.cs" />
+    <Compile Include="../../unity/Assets/Sereness/Scripts/Json.cs;../../unity/Assets/Sereness/Scripts/Db.cs;../../unity/Assets/Sereness/Scripts/Tcg.cs;../../unity/Assets/Sereness/Scripts/TcgCpu.cs;../../unity/Assets/Sereness/Scripts/Effects.cs;../../unity/Assets/Sereness/Scripts/EffectsCards.cs;../../unity/Assets/Sereness/Scripts/Collection.cs;../../unity/Assets/Sereness/Scripts/TnUnlock.cs;../../unity/Assets/Sereness/Scripts/Profile.cs;../../unity/Assets/Sereness/Scripts/Tower.cs;../../unity/Assets/Sereness/Scripts/TnStory.cs" />
   </ItemGroup>
 </Project>

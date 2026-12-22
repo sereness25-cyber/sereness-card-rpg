@@ -37,6 +37,18 @@ class P {
     }
     Console.WriteLine($"A {w[0]} B {w[1]} 終わらず {w[2]} エラー {errs} 平均ターン {turns / (double)N:F1}");
     foreach (var kv in reasons) Console.WriteLine("  " + kv.Key + " " + kv.Value);
+    // ストーリーの会話・優勝・実績
+    { int nl = 0; bool okS = true; var ids = J.L(Db.Get("tournament_chars")).Select(t => J.Str(J.L(t)[0])).ToList();
+      foreach (var c in ids) foreach (var (k, r) in new[] { ("intro", 0), ("match", 0), ("match", 2), ("semi", 3), ("final", 4), ("end", 4) }) {
+        var opp = k == "semi" ? Sereness.TnStory.Rival(c) : k == "final" ? Sereness.TnStory.Final(c) : k == "match" ? "p01" : null;
+        var L = Sereness.TnStory.Script(k, c, opp, r, "hard"); nl += L.Count; if (L.Any(x => string.IsNullOrEmpty(x.text))) { okS = false; Console.WriteLine($"空のセリフ {c} {k}"); } }
+      var eri = Sereness.TnStory.Script("semi", "eri", "ana", 3, "normal");
+      Ok($"ストーリー：全キャラの会話を作れる（{nl}行）・エリの準決勝は合間トーク{eri.Count}行", okS && eri.Count >= 5);
+      int g0 = Sereness.Profile.Gems;
+      var got = Sereness.TnStory.Champion("eri", "normal", 1, "cafe");
+      Console.WriteLine("  優勝の報酬：" + string.Join("、", got));
+      Ok("ストーリー：優勝で称号・初回ジェム・実績（初優勝・NORMAL・無敗・カフェ）", Sereness.Profile.Titles.Contains("セレネスカードカップ優勝者") && Sereness.TnStory.AchvGot("first") && Sereness.TnStory.AchvGot("flaw") && Sereness.TnStory.AchvGot("cafe") && Sereness.Profile.Gems > g0);
+    }
     // カードタワー：全部のボス階（能力つき）と、いくつかの通常階を CPU 同士で
     { int ends = 0, errT = 0, n = 0, bossWin = 0; var abUsed = new HashSet<string>();
       foreach (var f in Sereness.Tower.Bosses.Keys.Concat(new[] { 1, 13, 47, 88, 99 }))
