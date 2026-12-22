@@ -10,13 +10,14 @@ namespace Sereness.Tcg
 {
     public static class Rule
     {
-        public const int HP = 20, Hand0 = 5, HandMax = 7, CharMax = 5, SysMax = 4, CostMax = 10, EqMax = 2, Deck = 40, CopyMax = 3;
+        public const int HP = 20, Hand0 = 5, HandMax = 7, CharMax = 5, SysMax = 4, CostMax = 10, EqMax = 2, EvoMax = 5, Deck = 40, CopyMax = 3;
     }
 
     public class CardDef
     {
         public string id, name, type, attr, rarity, job, text, shortName;
         public int cost, atk, hp, eqAtk, eqHp;
+        public List<string> from = new List<string>();   // 進化カード：進化元
         public bool IsChar => type == "character" || type == "evolution";
         public bool IsSpell => type == "magic" || type == "item";
         public bool IsSys => type == "system";
@@ -42,6 +43,7 @@ namespace Sereness.Tcg
                         job = J.S(o, "job"), text = J.S(o, "text"), shortName = J.S(o, "short"),
                         cost = J.I(o, "cost"), atk = J.I(o, "atk"), hp = J.I(o, "hp"),
                         eqAtk = J.I(J.G(o, "eq"), "atk"), eqHp = J.I(J.G(o, "eq"), "hp"),
+                        from = (J.L(J.G(o, "from")) ?? new List<object>()).Select(J.Str).ToList(),
                     };
                 }
                 return all;
@@ -87,6 +89,7 @@ namespace Sereness.Tcg
         public string name; public bool cpu;
         public int hp = Rule.HP, costCount, turns, bonus;
         public List<Card> deck = new List<Card>(), hand = new List<Card>(), grave = new List<Card>(), sys = new List<Card>();
+        public List<Card> evo = new List<Card>();   // 進化デッキ（最大5枚）
         public List<Unit> chars = new List<Unit>();
         public List<CostSlot> cost = new List<CostSlot>();
         public Dictionary<string, int> once = new Dictionary<string, int>();   // 「1ターンに1回」の記録（名前 → ターン）
@@ -139,6 +142,7 @@ namespace Sereness.Tcg
         {
             var pl = new Player { name = name, cpu = cpu };
             foreach (var id in deck) pl.deck.Add(new Card { uid = uid++, id = id });
+            foreach (var id in Decks.EvoFor(deck)) pl.evo.Add(new Card { uid = uid++, id = id });
             Shuffle(pl.deck);
             return pl;
         }
@@ -396,6 +400,8 @@ namespace Sereness.Tcg
             var pl = p[pi];
             if (pl.shieldN > 0 && pl.shieldUntil >= turn) { int r = Mathf.Min(pl.shieldN, n); n -= r; pl.shieldN = 0; Log($"反転結界：マスターへのダメージを{r}減らした"); }
             if (n <= 0) return;
+            if (!battle) n = Effects.MasterReduce(this, pi, n);
+            if (n <= 0) return;
             pl.hp = Mathf.Max(0, pl.hp - n); pl.shake = 0.4f; pl.pop = "-" + n; pl.popT = 1.1f;
             if (pl.hp <= 0) Lose(pi, "マスターHPが0になった");
         }
@@ -422,6 +428,26 @@ namespace Sereness.Tcg
             x.eq.Clear();
             if (to != null) { var c = new Card { uid = x.uid, id = x.id }; if (bottom) to.Insert(0, c); else to.Add(c); }
         }
+        /// <summary>破壊ではなく墓地に送る（破壊された時の効果は動かない）</summary>
+        public void ToGrave(Unit x)
+        {
+            int q = Owner(x); if (q < 0) return;
+            Remove(x, q, p[q].grave);
+            Log($"「{x.D.name}」を墓地に送った");
+        }
+        /// <summary>進化デッキのカードを場に出す（at があればその枠に）</summary>
+        public Unit EvoSummon(int pi, Card e, int at = -1)
+        {
+            var pl = p[pi]; if (!pl.evo.Remove(e) || pl.chars.Count >= Rule.CharMax) return null;
+            var x = new Unit { uid = e.uid, id = e.id, ready = e.D.job == "attacker" };
+            x.attacks = MaxAttacks(pi, x);
+            if (at >= 0 && at <= pl.chars.Count) pl.chars.Insert(at, x); else pl.chars.Add(x);
+            x.pop = "進化！"; x.popCol = new Color(1f, 0.85f, 0.4f); x.popT = 1.2f;
+            Log($"進化デッキから「{e.D.name}」を場に出した（進化デッキ残り{pl.evo.Count}枚）");
+            Effects.Summoned(this, pi, x, false, false);
+            return x;
+        }
+
         public void Bounce(Unit x)
         {
             int q = Owner(x); if (q < 0) return;

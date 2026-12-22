@@ -25,6 +25,17 @@ namespace Sereness.Tcg
                 case "equip": return "装備強化"; case "heal": return "守り重視"; case "support": return "サポート連鎖"; default: return "総合コントロール";
             }
         }
+        /// <summary>デッキに合わせて進化デッキを作る（進化元がデッキにある進化カード。最大5枚）</summary>
+        public static List<string> EvoFor(List<string> deck)
+        {
+            var l = new List<string>();
+            bool Has(string id) => deck.Contains(id);
+            if (Has("S019") || Has("S147")) { l.Add("S013"); l.Add("S013"); l.Add("S014"); }
+            if (Has("S023") && Has("S232")) l.Add("S035");
+            if (Has("S100") && Has("S094")) l.Add("S169");
+            if (deck.Any(id => id == "S001" || id == "S002") && !l.Contains("S013") && deck.Any(id => id == "S019")) l.Add("S013");
+            return l.Take(Rule.EvoMax).ToList();
+        }
         static int Rar(string r) => r == "UR" ? 5 : r == "SSR" ? 4 : r == "SR" ? 3 : r == "R" ? 2 : 1;
 
         static double Score(string theme, CardDef d)
@@ -91,6 +102,8 @@ namespace Sereness.Tcg
                 // システムの「発動」
                 var ac = me.sys.FirstOrDefault(s => Effects.CpuAct(g, pi, s));
                 if (ac != null) { Effects.Activate(g, pi, ac); return true; }
+                var ua = me.chars.FirstOrDefault(x => Effects.UActWhy(g, pi, x) == "");   // ユニットの効果（進化・プリンセス）
+                if (ua != null) { Effects.UActivate(g, pi, ua); return true; }
                 // 2. 魔法・アイテム・システム（使う価値があるものだけ）
                 var sp = me.hand.Where(h => !h.D.IsChar && h.D.type != "equip" && h.D.type != "cost" && g.WhyNot(pi, h) == "" && Effects.CpuWants(g, pi, h))
                               .OrderByDescending(h => h.D.cost).FirstOrDefault();

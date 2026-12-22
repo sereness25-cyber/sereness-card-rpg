@@ -5,12 +5,21 @@ class P {
   static void Main() {
     Db.Load();
     var ready = CardDef.All.Values.Where(d => d.Ready).ToList();
+    Tests();
     Console.WriteLine($"使えるカード {ready.Count}種類（効果つき {CardDef.All.Values.Count(d => d.EffectReady)}／全{CardDef.All.Count}）");
     int[] w = new int[3]; int turns = 0, errs = 0, N = 400; var reasons = new Dictionary<string, int>(); var used = new HashSet<string>();
     var th = new[] { "control", "aggro", "rush", "equip", "heal", "support", "magic" };
     var rnd = new System.Random(1);
     for (int r = 0; r < N; r++) {
       List<string> Deck(int i) {
+        if (r % 4 == 1 && i == 0) {   // 進化を試すデッキ
+          var combo = new[] { new[] { "S019", "S147", "S001", "S222", "S217", "S218", "S042", "S041", "S226" },
+                              new[] { "S232", "S023", "S092", "S022", "S086", "S047", "S070", "S084", "S046" },
+                              new[] { "S100", "S094", "S181", "S182", "S176", "S146", "S145", "S183", "S175" },
+                              new[] { "S193", "S098", "S195", "S190", "S186", "S181", "S182", "S176", "S175" } }[(r / 4) % 4];
+          var cl = new List<string>(); foreach (var id in combo) for (int k = 0; k < 3; k++) cl.Add(id);
+          while (cl.Count < 40) { var d = ready[rnd.Next(ready.Count)]; if (d.cost <= 4 && cl.Count(x => x == d.id) < 3) cl.Add(d.id); } return cl;
+        }
         if (r % 2 == 0) return Decks.Build(th[(r / 2 + i * 3) % 7]);
         var l = new List<string>(); while (l.Count < 40) { var d = ready[rnd.Next(ready.Count)]; if (l.Count(x => x == d.id) < 3) l.Add(d.id); } return l;   // でたらめなデッキ
       }
@@ -28,5 +37,39 @@ class P {
     }
     Console.WriteLine($"A {w[0]} B {w[1]} 終わらず {w[2]} エラー {errs} 平均ターン {turns / (double)N:F1}");
     foreach (var kv in reasons) Console.WriteLine("  " + kv.Key + " " + kv.Value);
+  }
+
+  // 決まった場面をつくって、進化などの効果を直接ためす
+  static Game Setup(params string[] deck0) {
+    var d = Enumerable.Repeat("S016", 40).ToList(); var d0 = deck0.Concat(d).Take(40).ToList();
+    var g = Game.New("A", d0, "B", d, 0);
+    for (int i = 0; i < 8; i++) g.p[0].cost.Add(new CostSlot { card = new Card { id = "S016", uid = 9000 + i }, used = false });
+    return g;
+  }
+  static Card Give(Game g, string id) { var c = new Card { id = id, uid = g.NewUid() + 5000 }; g.p[0].hand.Add(c); return c; }
+  static void Ok(string name, bool cond) => Console.WriteLine((cond ? "  OK   " : "  失敗 ") + name);
+  static void Tests() {
+    Console.WriteLine("場面テスト:");
+    { var g = Setup("S100", "S094"); g.Summon(0, new Card { id = "S100", uid = 8001 }, false, false); foreach (var s in g.p[0].cost.Take(3)) s.used = true;
+      var c = Give(g, "S094"); g.Play(0, c); while (g.pending != null) g.Answer(Game.AutoChoose(g.pending));
+      Ok("星刻懐中時計でイグナートが零刻騎士に進化", g.p[0].chars.Any(x => x.id == "S169")); }
+    { var g = Setup("S019", "S147"); g.Summon(0, new Card { id = "S019", uid = 8002 }, false, false); while (g.pending != null) g.Answer(Game.AutoChoose(g.pending)); var c = g.p[0].hand.FirstOrDefault(h => h.id == "S147") ?? Give(g, "S147"); g.Play(0, c); while (g.pending != null) g.Answer(Game.AutoChoose(g.pending));
+      Ok("タイムカードで先輩カフェスタッフ アナに進化", g.p[0].chars.Any(x => x.id == "S013"));
+      var m = Give(g, "S222"); g.Play(0, m); var anna = g.p[0].chars.FirstOrDefault(x => x.id == "S013"); if (anna == null) return;
+      while (g.pending != null) g.Answer(Game.AutoChoose(g.pending)); Ok("先輩アナ→リーダー アナ（カフェ魔法のあと）", Effects.UActivate(g, 0, anna) && g.p[0].chars.Any(x => x.id == "S014")); }
+    { var g = Setup("S232", "S023"); var cin = g.Summon(0, new Card { id = "S232", uid = 8003 }, false, false); while (g.pending != null) g.Answer(Game.AutoChoose(g.pending));
+      var e = Give(g, "S023"); g.Play(0, e, cin); while (g.pending != null) g.Answer(Game.AutoChoose(g.pending));
+      Ok("ガラスの靴でプリンセス シンデレラに進化", g.p[0].chars.Any(x => x.id == "S035"));
+      var pr = g.p[0].chars.First(x => x.id == "S035"); int hp = g.p[0].hp; g.p[0].hp = 10;
+      Effects.UActivate(g, 0, pr); while (g.pending != null) g.Answer(Game.AutoChoose(g.pending));
+      Ok("プリンセスの力（2つ使う）", g.log.Count(l => l.Contains("プリンセス")) >= 1 && !Effects.UActivate(g, 0, pr)); }
+    { var g = Setup("S001", "S019"); g.Summon(0, new Card { id = "S019", uid = 8004 }, false, false); while (g.pending != null) g.Answer(Game.AutoChoose(g.pending));
+      g.Summon(0, new Card { id = "S001", uid = 8005 }, false, false); while (g.pending != null) g.Answer(Game.AutoChoose(g.pending));
+      Ok("ライラで新人→先輩アナ", g.p[0].chars.Any(x => x.id == "S013")); }
+    { var g = Setup("S098"); var x = g.Summon(0, new Card { id = "S098", uid = 8006 }, false, false); g.cur = 1; g.DamageMaster(0, 5);
+      Ok("リュシエルがマスターへの効果ダメージを肩代わり", g.p[0].hp == 19 && x.dmg == 4); }
+    { var g = Setup("S193"); var x = g.Summon(0, new Card { id = "S193", uid = 8007 }, false, false); g.cur = 1; g.phase = "main";
+      var fb = new Card { id = "S224", uid = 8008 }; g.p[1].hand.Add(fb); for (int i = 0; i < 3; i++) g.p[1].cost.Add(new CostSlot { card = new Card { id = "S016", uid = 8100 + i } });
+      g.Play(1, fb); Ok("ルッカが相手の魔法で選ばれて手札に戻る", g.p[0].hand.Any(c => c.uid == 8007) && x.dmg == 0); }
   }
 }

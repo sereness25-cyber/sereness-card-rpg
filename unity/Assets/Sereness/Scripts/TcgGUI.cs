@@ -239,7 +239,7 @@ namespace Sereness
             Ui.Fill(orb, new Color(0.75f, 0.15f, 0.25f));
             Ui.Text(orb, pl.hp.ToString(), 16, Color.white, TextAnchor.MiddleCenter, false);
             Ui.Text(new Rect(r.x + 44, r.y + 2, 120, 18), pl.name, 12, Color.white, TextAnchor.MiddleLeft, false);
-            Ui.Text(new Rect(r.x + 44, r.y + 20, 150, 16), $"手札 {pl.hand.Count}・山札 {pl.deck.Count}・墓地 {pl.grave.Count}", 9, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleLeft, false);
+            Ui.Text(new Rect(r.x + 44, r.y + 20, 150, 16), $"手札 {pl.hand.Count}・山札 {pl.deck.Count}・墓地 {pl.grave.Count}" + (pl.evo.Count > 0 ? $"・進化 {pl.evo.Count}" : ""), 9, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleLeft, false);
             // コスト（使える数／全部）
             float cx = r.xMax - 150;
             Ui.Text(new Rect(cx, r.y + 2, 146, 16), $"コスト {pl.Available}/{pl.cost.Count}", 11, Ui.Gold2, TextAnchor.MiddleRight, false);
@@ -328,6 +328,12 @@ namespace Sereness
             if (tZoomU != null && tZoomU.eq.Count > 0) body += "\n\n装備：" + string.Join("、", tZoomU.eq.Select(e => e.D.name));
             Ui.Text(new Rect(tr.x + 10, tr.y + 8, tr.width - 20, tr.height - 16), body, 12);
             var aw = tZoom != null && tg.P(0).sys.Contains(tZoom) ? Effects.ActWhy(tg, 0, tZoom) : null;
+            var uw = tZoomU != null && tg.Owner(tZoomU) == 0 ? Effects.UActWhy(tg, 0, tZoomU) : null;
+            if (uw != null)
+            {
+                if (uw != "") Ui.Text(new Rect(20, Ui.H - 128, Ui.W - 40, 20), uw, 10, new Color(1f, 0.8f, 0.6f), TextAnchor.MiddleCenter, false);
+                if (Ui.Button(new Rect(40, Ui.H - 106, Ui.W - 80, 44), Effects.UActName(tZoomU), 14, new Color(0.75f, 0.2f, 0.3f), uw == "")) { var u = tZoomU; tZoomU = null; Effects.UActivate(tg, 0, u); }
+            }
             if (aw != null)
             {
                 if (aw != "") Ui.Text(new Rect(20, Ui.H - 128, Ui.W - 40, 20), aw, 10, new Color(1f, 0.8f, 0.6f), TextAnchor.MiddleCenter, false);

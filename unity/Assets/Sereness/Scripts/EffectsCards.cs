@@ -496,6 +496,111 @@ namespace Sereness.Tcg
                 { foreach (var v in r) { pl.hand.Remove(v); pl.hand.Add(slot.card); slot.card = v; slot.used = true; g.Log("タルト：コストゾーンのカードと手札を入れ替えた"); } });
             });
             On("S196", summon: (g, pi, x, h, gr) => { if (gr && g.TakeOnce(pi, "エルネ")) GraveToHand(g, pi, d => d.type == "magic" && d.Clock && Has(d.id), "「時計塔」魔法"); });
+
+            // ---------- 進化 ----------
+            On("S001", summon: (g, pi, x, h, gr) => Raila(g, pi, x));
+            On("S002", summon: (g, pi, x, h, gr) => Raila(g, pi, x));
+            On("S019", summon: (g, pi, x, h, gr) =>
+            {
+                if (!g.TakeOnce(pi, "新人カフェスタッフ")) return;
+                void Free() { var t = g.P(pi).hand.FirstOrDefault(c => c.id == "S147"); if (t != null) { t.disc = 99; t.discTurn = g.turn; g.Log("「タイムカード」のコストがこのターン0になった"); } }
+                Fetch(g, pi, d => d.id == "S147", "「タイムカード」", true, true, c => Free());
+            });
+            On("S147", why: (g, pi, c) => !Mine(g, pi).Any(x => x.id == "S019") ? "自分の場に「新人カフェスタッフ」がいません" : !g.P(pi).evo.Any(e => e.id == "S013") ? "進化デッキに「先輩カフェスタッフ アナ」がありません" : null,
+               use: (g, pi, c, k) => PickU(g, pi, Mine(g, pi).Where(x => x.id == "S019"), "進化させる「新人カフェスタッフ」を選んでください", x => 1, x =>
+               {
+                   if (x == null) return; var e = g.P(pi).evo.FirstOrDefault(v => v.id == "S013"); if (e == null) return;
+                   int at = Mine(g, pi).IndexOf(x); g.ToGrave(x); g.EvoSummon(pi, e, at);
+               }));
+            On("S013", summon: (g, pi, x, h, gr) =>
+            {
+                if (!g.TakeOnce(pi, "先輩アナ")) return;
+                g.Draw(pi, 1);
+                Fetch(g, pi, d => d.CafeMagic && d.cost == 1 && Has(d.id), "コスト1の「カフェ」魔法", true, true);
+            }, uactName: "リーダー アナに進化（コスト3）",
+               uactWhy: (g, pi, x) => !g.P(pi).evo.Any(e => e.id == "S014") ? "進化デッキに「リーダー アナ」がありません" : !g.CanOnce(pi, "先輩アナ進化") ? "このターンはもう使いました"
+                   : g.P(pi).cafeTurn != g.turn ? "このターンに「カフェ」魔法を使う必要があります" : g.P(pi).Available < 3 ? $"コストが足りません（必要 3／使用可能 {g.P(pi).Available}）" : null,
+               uact: (g, pi, x) =>
+               {
+                   g.TakeOnce(pi, "先輩アナ進化"); g.Pay(pi, 3);
+                   int at = Mine(g, pi).IndexOf(x); g.ToGrave(x);
+                   var e = g.P(pi).evo.First(v => v.id == "S014"); var y = g.EvoSummon(pi, e, at); if (y != null) y.ready = false;
+               }, cpu: (g, pi, c) => true);
+            On("S014", summon: (g, pi, x, h, gr) =>
+                Call(g, pi, d => d.type == "character" && d.Cafe && (d.cost == 1 || d.cost == 2), "墓地のコスト1か2の「カフェ」ユニット", 1, false, true, l => { if (g.cur == pi && g.P(pi).cafeTurn == g.turn) AnnaRally(g, pi); }));
+            On("S035", uactName: "プリンセスの力を使う",
+               uactWhy: (g, pi, x) => !g.CanOnce(pi, "プリンセス") ? "このターンはもう使いました" : null,
+               uact: (g, pi, x) => { g.TakeOnce(pi, "プリンセス"); g.Log("「プリンセス シンデレラ」の効果を使う"); Princess(g, pi, 2, new List<string>()); }, cpu: (g, pi, c) => true);
+            On("S026", summon: (g, pi, x, h, gr) => { foreach (var y in Mine(g, pi).Where(y => y.D.Fairy)) { g.AddMaxHp(y, 3); g.AddAtk(y, 2); } });
+            On("S094", why: (g, pi, c) => !g.CanOnce(pi, "星刻懐中時計") ? "「星刻懐中時計」は1ターンに1回までです" : !g.P(pi).cost.Any(v => v.used) ? "コストゾーンに使用済みのカードがありません" : null,
+               use: (g, pi, c, k) =>
+               {
+                   g.TakeOnce(pi, "星刻懐中時計"); var pl = g.P(pi);
+                   int mx = Math.Min(2, pl.cost.Count(v => v.used));
+                   bool canEvo = Mine(g, pi).Any(x => x.id == "S100") && pl.evo.Any(e => e.id == "S169");
+                   var opts = Enumerable.Range(1, mx).Select(i => $"使用済みを{i}枚送る" + (i == 2 && canEvo ? "（イグナートが進化）" : "")).ToArray();
+                   PickS(g, pi, "星刻懐中時計：使用済みのコストを何枚墓地に送りますか？", opts, o => o.StartsWith("使用済みを2") ? (canEvo ? 3 : 2) : 1, o =>
+                   {
+                       int want = o != null && o.StartsWith("使用済みを2") ? 2 : 1, n = 0;
+                       for (int i = 0; i < want; i++) { var s = pl.cost.FirstOrDefault(v => v.used); if (s == null) break; pl.cost.Remove(s); pl.grave.Add(s.card); if (pl.costGoneTurn != g.turn) { pl.costGoneTurn = g.turn; pl.costGone.Clear(); } pl.costGone.Add(s.card); n++; }
+                       if (n > 0) { g.Log($"使用済みのコスト{n}枚を墓地に送った"); CostSent(g, pi, n); }
+                       for (int i = 0; i < n && pl.deck.Count > 0 && pl.cost.Count < Rule.CostMax; i++) { var top = pl.deck[pl.deck.Count - 1]; pl.deck.RemoveAt(pl.deck.Count - 1); PutCost(g, pi, top, true); }
+                       if (n > 0) g.Log($"デッキの上から{n}枚をコストゾーンに使用済みで置いた");
+                       g.Draw(pi, 1);
+                       if (n >= 2)
+                       {
+                           var kn = Mine(g, pi).FirstOrDefault(x => x.id == "S100"); var e = pl.evo.FirstOrDefault(v => v.id == "S169");
+                           if (kn != null && e != null) { int at = Mine(g, pi).IndexOf(kn); g.ToGrave(kn); g.EvoSummon(pi, e, at); }
+                       }
+                   });
+               }, cpu: (g, pi, c) => g.P(pi).cost.Count(v => v.used) >= 2 && (Mine(g, pi).Any(x => x.id == "S100") || g.P(pi).hand.Count <= 3));
+            Passive("S169", "S098", "S193");
+        }
+
+        /// <summary>リーダー アナ：「カフェ」魔法を使った自分のターンに1回、「カフェ」ユニット2体までをATK+4のアタッカーに</summary>
+        static void AnnaRally(Game g, int pi)
+        {
+            if (!OnField(g, pi, "S014") || g.CafeKindsNow(pi) == 0 && g.P(pi).cafeTurn != g.turn || !Mine(g, pi).Any(x => x.D.Cafe) || !g.TakeOnce(pi, "リーダーアナ")) return;
+            PickUs(g, pi, Mine(g, pi).Where(x => x.D.Cafe), 2, "リーダー アナ：ATK+4のアタッカーにする「カフェ」ユニットを2体まで選んでください", x => g.Atk(pi, x) + (x.ready ? 0 : 4) + 1, l =>
+            {
+                foreach (var x in l) { g.TempAtk(x, 4, g.turn); x.f["atkJob"] = g.turn; if (!x.ready) { x.ready = true; x.attacks = Math.Max(1, x.attacks); } g.Log($"リーダー アナ：「{x.D.name}」がATK+4のアタッカーになった"); }
+            });
+        }
+        /// <summary>カフェシスター ライラ：自分の「カフェ」ユニット1体を墓地に送り、その進化カードを進化デッキから出す（なければ2枚引く）</summary>
+        static void Raila(Game g, int pi, Unit self)
+        {
+            var l = Mine(g, pi).Where(x => x != self && x.D.Cafe).ToList();
+            if (l.Count == 0) { g.Log("ライラ：墓地に送れる「カフェ」ユニットがいないため、効果は不発"); return; }
+            PickU(g, pi, l, "ライラ：墓地に送る「カフェ」ユニットを選んでください", x => (g.P(pi).evo.Any(e => e.D.from.Contains(x.id)) ? 20 : 0) - Strong(g, pi, x), x =>
+            {
+                if (x == null) return;
+                var id = x.id; g.ToGrave(x);
+                var e = g.P(pi).evo.Where(v => v.D.from.Contains(id)).OrderByDescending(v => v.D.atk + v.D.hp).FirstOrDefault();
+                if (e != null) g.EvoSummon(pi, e);
+                else { g.Log("進化デッキに対応する進化カードがないため、カードを2枚引く"); g.Draw(pi, 2); }
+            });
+        }
+        /// <summary>プリンセス シンデレラ：4つから2つ選んで使う</summary>
+        static void Princess(Game g, int pi, int left, List<string> done)
+        {
+            if (left <= 0) return;
+            var pl = g.P(pi);
+            var opts = new List<string>();
+            if (!done.Contains("1") && Targetable(g, pi).Count > 0) opts.Add("① 相手の場のユニット1体を破壊");
+            if (!done.Contains("2") && pl.chars.Count < Rule.CharMax && pl.grave.Any(c => c.D.type == "character" && c.D.Fairy)) opts.Add("② 墓地の「童話」ユニット1枚を場に出す");
+            if (!done.Contains("3")) opts.Add("③ マスターのHPを5回復");
+            if (!done.Contains("4") && pl.deck.Any(c => c.D.Fairy)) opts.Add("④ デッキから「童話」カード1枚を手札に");
+            if (opts.Count == 0) return;
+            PickS(g, pi, $"プリンセス シンデレラ：効果を選んでください（あと{left}つ）", opts.ToArray(), o =>
+                o[0] == '①' ? (Targetable(g, pi).Count > 0 ? 3 + Targetable(g, pi).Max(x => Strong(g, 1 - pi, x)) / 10 : 0) : o[0] == '②' ? 2.5 : o[0] == '③' ? (Rule.HP - pl.hp) / 3.0 : 1.5, o =>
+            {
+                if (o == null) return;
+                void Next() => Princess(g, pi, left - 1, done.Append(o[0] == '①' ? "1" : o[0] == '②' ? "2" : o[0] == '③' ? "3" : "4").ToList());
+                if (o[0] == '①') { DestroyOne(g, pi, Targetable(g, pi), "破壊する相手ユニットを選んでください", "effect"); Next(); }
+                else if (o[0] == '②') Call(g, pi, d => d.type == "character" && d.Fairy, "墓地の「童話」ユニット", 1, false, true, l => Next(), false, false);
+                else if (o[0] == '③') { g.HealMaster(pi, 5); Next(); }
+                else Fetch(g, pi, d => d.Fairy, "「童話」カード", then: c => Next());
+            });
         }
 
         /// <summary>このターンにコストゾーンから墓地に送られて、まだ墓地にあるカード</summary>

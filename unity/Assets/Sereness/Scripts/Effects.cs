@@ -19,6 +19,9 @@ namespace Sereness.Tcg
         public Func<Game, int, Card, bool> cpu;                   // CPU：いま使う価値があるか
         public Func<Game, int, Card, string> actWhy;              // システムの「発動」：できない理由
         public Action<Game, int, Card> act;                       // システムの「発動」
+        public Func<Game, int, Unit, string> uactWhy;             // ユニットの「効果を使う」：できない理由
+        public Action<Game, int, Unit> uact;                      // ユニットの「効果を使う」
+        public string uactName;
     }
 
     public static partial class Effects
@@ -32,8 +35,24 @@ namespace Sereness.Tcg
         static void On(string id, Func<Game, int, Card, string> why = null, Action<Game, int, Card, int> use = null, Action<Game, int, Unit, bool, bool> summon = null,
             Action<Game, int, Unit, string> destroyed = null, Action<Game, int, Card> sysStart = null, Action<Game, int, Card> sysEnd = null,
             Action<Game, int, Unit> unitStart = null, Action<Game, int, Unit> unitEnd = null, Func<Game, int, Card, bool> cpu = null,
-            Func<Game, int, Card, string> actWhy = null, Action<Game, int, Card> act = null)
-            => defs[id] = new Def { why = why, use = use, summon = summon, destroyed = destroyed, sysStart = sysStart, sysEnd = sysEnd, unitStart = unitStart, unitEnd = unitEnd, cpu = cpu, actWhy = actWhy, act = act };
+            Func<Game, int, Card, string> actWhy = null, Action<Game, int, Card> act = null,
+            Func<Game, int, Unit, string> uactWhy = null, Action<Game, int, Unit> uact = null, string uactName = null)
+            => defs[id] = new Def { why = why, use = use, summon = summon, destroyed = destroyed, sysStart = sysStart, sysEnd = sysEnd, unitStart = unitStart, unitEnd = unitEnd, cpu = cpu, actWhy = actWhy, act = act, uactWhy = uactWhy, uact = uact, uactName = uactName };
+
+        /// <summary>ユニットの「効果を使う」ボタンの名前（null なら使える効果なし）</summary>
+        public static string UActName(Unit x) => Get(x.id)?.uact != null ? (Get(x.id).uactName ?? "効果を使う") : null;
+        public static string UActWhy(Game g, int pi, Unit x)
+        {
+            var d = Get(x.id); if (d?.uact == null) return null;
+            if (g.status != "playing" || g.cur != pi || g.phase != "main") return "自分のメインフェイズにだけ使えます";
+            if (g.pending != null) return "選択中の処理を先に終えてください";
+            return d.uactWhy?.Invoke(g, pi, x) ?? "";
+        }
+        public static bool UActivate(Game g, int pi, Unit x)
+        {
+            if (g.Owner(x) != pi || UActWhy(g, pi, x) != "") return false;
+            Get(x.id).uact(g, pi, x); g.Check(); return true;
+        }
 
         /// <summary>システムの「発動」ができるか（空ならできる。null なら発動できるカードではない）</summary>
         public static string ActWhy(Game g, int pi, Card s)
@@ -67,7 +86,26 @@ namespace Sereness.Tcg
 
         /// <summary>ユニットを1体選ぶ</summary>
         static void PickU(Game g, int pi, IEnumerable<Unit> list, string label, Func<Unit, double> score, Action<Unit> then, bool optional = false)
-            => g.Choose(new Pick { pi = pi, label = label, opts = list.Cast<object>().ToList(), optional = optional, score = o => score((Unit)o), then = r => { if (r.Count > 0) then((Unit)r[0]); else if (!optional) then(null); } });
+            => g.Choose(new Pick { pi = pi, label = label, opts = list.Cast<object>().ToList(), optional = optional, score = o => score((Unit)o), then = r =>
+            {
+                if (r.Count > 0 && Dodge(g, pi, (Unit)r[0])) { if (!optional) then(null); return; }
+                if (r.Count > 0) then((Unit)r[0]); else if (!optional) then(null);
+            } });
+        /// <summary>歯車兎 ルッカ：相手の効果で選ばれたら、コスト1枚を墓地に送って手札に戻る</summary>
+        static bool Dodge(Game g, int pi, Unit x)
+        {
+            int q = g.Owner(x); if (q < 0 || q == pi || x.id != "S193" || g.P(q).cost.Count == 0) return false;
+            SendCost(g, q, 1); g.Log("歯車兎 ルッカ：コスト1枚を墓地に送り、手札に戻った"); g.Bounce(x); return true;
+        }
+        /// <summary>振子守 リュシエル：マスターが相手の効果でダメージを受ける時、最大4を肩代わり</summary>
+        public static int MasterReduce(Game g, int pi, int n)
+        {
+            if (g.cur == pi || n < 2) return n;
+            var x = g.P(pi).chars.FirstOrDefault(y => y.id == "S098");
+            if (x == null || g.P(pi).cost.Count == 0 || !g.TakeOnce(pi, "リュシエル")) return n;
+            int r = Math.Min(4, n); SendCost(g, pi, 1); g.Log($"振子守 リュシエル：マスターへのダメージを{r}減らし、自分が受けた"); g.Damage(x, r, "effect");
+            return n - r;
+        }
         /// <summary>ユニットを何体か選ぶ</summary>
         static void PickUs(Game g, int pi, IEnumerable<Unit> list, int max, string label, Func<Unit, double> score, Action<List<Unit>> then)
             => g.Choose(new Pick { pi = pi, label = label, opts = list.Cast<object>().ToList(), optional = true, max = max, score = o => score((Unit)o), then = r => then(r.Cast<Unit>().ToList()) });
@@ -225,7 +263,7 @@ namespace Sereness.Tcg
             if (d.type == "equip" && g.cur == pi && HasSys(g, pi, "S107") && g.CanOnce(pi, "作業台")) v += 1;
             if (c.id == "S032" && g.cur == pi && OnField(g, pi, "S033") && g.CanOnce(pi, "黒き魔女")) v += 2;
             if (c.id == "S023" && HasSys(g, pi, "S059") && (OnField(g, pi, "S232") || OnFieldName(g, pi, "王子様")) && g.CanOnce(pi, "かぼちゃの馬車")) v += 1;
-            if (d.Fairy) v += pl.chars.Count(x => x.eq.Any(e => e.id == "S023")) > 0 ? 1 : 0;
+            if (d.Fairy) v += (pl.chars.Count(x => x.eq.Any(e => e.id == "S023")) > 0 ? 1 : 0) + (OnField(g, pi, "S035") ? 1 : 0);
             if (d.Clock && pl.once.TryGetValue("零時割引", out var zt) && zt == g.turn) v += 4;
             return v;
         }
@@ -252,6 +290,12 @@ namespace Sereness.Tcg
         public static void Equipped(Game g, int pi, Card e, Unit x)
         {
             if (e.id == "S030" && g.P(1 - pi).sys.Count > 0 && g.cur == pi && g.TakeOnce(pi, "鬼に金棒")) KanaboBreak(g, pi);
+            if (e.id == "S023" && x.id == "S232")   // ガラスの靴をシンデレラに：プリンセス シンデレラへ
+            {
+                var ev = g.P(pi).evo.FirstOrDefault(v => v.id == "S035");
+                if (ev == null) { g.Log("進化デッキに「プリンセス シンデレラ」がない"); return; }
+                int at = g.P(pi).chars.IndexOf(x); g.ToGrave(x); g.EvoSummon(pi, ev, at);
+            }
         }
         static void KanaboBreak(Game g, int pi)
             => PickC(g, pi, g.P(1 - pi).sys, 1, "鬼に金棒：破壊する相手のシステムカードを選んでください", s => s.D.cost, r => { foreach (var s in r) BreakSys(g, 1 - pi, s); });
@@ -264,6 +308,7 @@ namespace Sereness.Tcg
                 PickU(g, pi, pl.chars.Where(x => x.dmg > 0), "コーヒーマシン：HPを1回復するユニットを選んでください", x => x.dmg, x => { if (x != null) g.Heal(x, 1); });
             if (d.type == "magic" && g.cur == pi && HasSys(g, pi, "S091") && g.TakeOnce(pi, "灯火の書庫")) { g.Log("灯火の書庫：カードを1枚引く"); g.Draw(pi, 1); }
             if (c.id == "S070" && OnField(g, pi, "S068") && g.TakeOnce(pi, "花咲かじいさん")) { g.Log("花咲かじいさん：マスターHPを1回復"); g.HealMaster(pi, 1); }
+            if (d.CafeMagic && g.cur == pi) AnnaRally(g, pi);
             if (d.CafeMagic && g.CafeKindsNow(pi) == 2)
             {
                 if (OnField(g, pi, "S214") && pl.chars.Count > 0 && g.TakeOnce(pi, "接客主任リゼット"))
@@ -402,7 +447,7 @@ namespace Sereness.Tcg
             if (x.id == "S172" && gone > 0) { g.Log("双輪兵 ディノ：マスターHPを1回復"); g.HealMaster(pi, 1); }
             if (x.id == "S220") { x.f["shroudUntil"] = g.turn + 2; g.Log("夜番 ノエル：次の自分のターン開始時まで、相手の魔法で選ばれない"); }
             if (x.D.Cafe && g.cur == pi && HasSys(g, pi, "S227") && g.TakeOnce(pi, "晩餐会")) { g.Log("カフェの晩餐会：相手マスターに2ダメージ"); g.DamageMaster(o, 2); }
-            string ex = x.id == "S105" ? "カイ" : (x.id == "S195" && gone > 0) ? "ロゼッタ" : null;
+            string ex = x.id == "S105" ? "カイ" : x.id == "S169" ? "零刻騎士" : (x.id == "S195" && gone > 0) ? "ロゼッタ" : null;
             if (ex != null && !extra && Foes(g, pi).Count > 0 && g.TakeOnce(pi, ex))
             { x.attacks += 1; x.f["extraAtk"] = g.turn; x.pop = "追加攻撃"; x.popCol = new Color(1f, 0.85f, 0.4f); x.popT = 1f; g.Log($"{ex}：相手ユニットにもう1回攻撃できる"); }
         }
@@ -483,6 +528,7 @@ namespace Sereness.Tcg
                 { var e = x.eq.First(v => v.id == "S097"); x.eq.Remove(e); pl.grave.Add(e); SendCost(g, q, 1); g.Log("刻返しの外套：ダメージを0にした"); return 0; }
                 if (!myTurn && n > 0 && x.id != "S194" && OnField(g, q, "S194") && pl.cost.Count > 0 && n >= 2 && g.TakeOnce(q, "ガルド")) { SendCost(g, q, 1); n -= 2; g.Log("装甲兵 ガルド：ダメージを2減らした"); }
             }
+            if (battle && x.D.Fairy && n > 1 && OnField(g, q, "S026") && g.TakeOnce(q, "覚醒白雪姫")) { n = 1; g.Log("覚醒 白雪姫：戦闘ダメージを1にした"); }
             if (x.D.Oni && OnField(g, q, "S177")) n -= 1;
             if (x.id == "S234" && OnField(g, q, "S020")) n -= 1;
             if (x.id == "S124" && pl.chars.Count == 1 && g.TakeOnce(q, "大門の重装兵")) n -= 1;

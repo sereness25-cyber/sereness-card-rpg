@@ -32,7 +32,8 @@
   （Unity は webp を読めないので PNG/JPG に変換）。読むときは `Img.Get("ex/rb/....webp")` のようにブラウザ版の場所のままでよい。
 - カードバトル（`Tcg.cs` `TcgCpu.cs` `Effects.cs`）を変えたら `dotnet run --project tools/tcg-sim`（CPU同士で200回対戦）で確かめる。
   カードの効果は `EffectsCards.cs` に1枚ずつ書く（`On("S012", summon: ...)` など）。共通の道具・攻撃や軽減のフックは `Effects.cs`。
-  登録したカードだけ「効果つき」。魔法・アイテム・システムは登録したものだけデッキに入る。まだ：進化（S001/2/13/14/19/26/35/94/147/169）とS098・S193。
+  登録したカードだけ「効果つき」（いまは234枚すべて）。進化デッキは `Decks.EvoFor` がデッキから自動で作る。
+  `tools/tcg-sim` は最初に「場面テスト」（進化・リュシエル・ルッカなど）をして、そのあと400試合まわす。
 - 戦闘のロジックを変えたら `dotnet run --project tools/battle-sim`（Unity なしで戦闘を300回回す）でエラーが出ないか確かめる。
 - **ユーザーの Unity は自動更新する**（`unity/Assets/Sereness/Editor/Updater.cs`）。Unity を開くと GitHub の
   `unity/update-manifest.json` を見て、変わったファイルだけ raw.githubusercontent.com からダウンロードして入れかえる。
