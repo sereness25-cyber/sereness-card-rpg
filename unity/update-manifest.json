@@ -1,6 +1,6 @@
 {
-"version": "0.3.0",
-"note": "自動更新ができるようになりました。戦闘とエリア選択が入っています。",
+"version": "0.3.1",
+"note": "注意メッセージ（黄色）が出ないようにしました。",
 "files": {
 "Assets/Resources/Sereness/art/S001.jpg": "12443da052c90d2b349913c7d972f755c54174b2",
 "Assets/Resources/Sereness/art/S002.jpg": "da60ac2d12bd7882122385de2f3db5db51f8d19c",
@@ -470,7 +470,7 @@
 "Assets/Resources/Sereness/rpg/world2.jpg": "317e68ef56a3de5af8f4460b6b8e1ff150fa8dab",
 "Assets/Resources/Sereness/rpg/world3.jpg": "6064b9bd124ca08f7c40cc0b14208966b1da43b4",
 "Assets/Sereness/Editor/Updater.cs": "c2159ae218a28ecbeb92072269fc83adf7757fa2",
-"Assets/Sereness/Scripts/App.cs": "3d4073651749cb17d1507f84c6d8e34f1bf802c4",
+"Assets/Sereness/Scripts/App.cs": "9f0a391a8994f418fc4360e408aa659fd3c42cf7",
 "Assets/Sereness/Scripts/Battle.cs": "dfea2d6ca31e3898cd12ce91b78cb9b5be0307b5",
 "Assets/Sereness/Scripts/BattleGUI.cs": "fce52e388a082f80083c2aed72e716c92635d7b3",
 "Assets/Sereness/Scripts/Db.cs": "88270f34df2626cb24898d073f71c13c91fc3be3",
@@ -478,6 +478,6 @@
 "Assets/Sereness/Scripts/Json.cs": "4df680dda14bef99e9551633a8b2d4d802e856c3",
 "Assets/Sereness/Scripts/Party.cs": "e02c650161a0bb94cbebdb0a942dc4bae72e47a5",
 "Assets/Sereness/Scripts/Ui.cs": "f503fcfc845362fc54f78d71a21f33507fd1dad7",
-"Assets/Sereness/version.txt": "af28ac26cbc27fe4306ec9f6442171dea84194ab"
+"Assets/Sereness/version.txt": "4dcca7dac73b4d3cddb1d06422fe41896c7a17f4"
 }
 }

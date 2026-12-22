@@ -15,7 +15,7 @@ namespace Sereness
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
-            if (FindObjectOfType<App>() != null) return;
+            if (I != null) return;   // もう起動している
             var go = new GameObject("Sereness");
             DontDestroyOnLoad(go);
             go.AddComponent<App>();
