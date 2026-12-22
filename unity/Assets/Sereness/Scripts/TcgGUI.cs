@@ -33,7 +33,7 @@ namespace Sereness
         public void StartTcg(string title, string myName, System.Collections.Generic.List<string> myDeck, string cpuName, System.Collections.Generic.List<string> cpuDeck, Action<int> done, int first = -1, bool cpuMull = true)
         {
             tg = Game.New(myName, myDeck, cpuName, cpuDeck, first, true);
-            speed = Options.Speed;
+            speed = Options.Speed; TcgFxReset(tg);
             tMull.Clear(); tBoard = false; tCpuMull = cpuMull; tAnnT = 0;
             tTitle = title; tDone = done; tSel = null; tAtk = null; tEquipPick = false; tZoom = null; tZoomU = null; tLog = false;
             tCpuT = 1f;
@@ -51,7 +51,7 @@ namespace Sereness
             }
             if (tg.status == "playing" && tg.phase != "mulligan" && tg.P(tg.cur).cpu)
             {
-                tCpuT -= dt * speed;
+                if (fxCur == null && fxQ.Count == 0) tCpuT -= dt * speed;   // 演出の間は待つ
                 if (tCpuT <= 0) { Cpu.Step(tg, tg.cur); tCpuT = 0.7f; }
             }
         }
@@ -265,6 +265,7 @@ namespace Sereness
                 Ui.Text(ar, tAnn, 17, Color.white, TextAnchor.MiddleCenter);
             }
             if (g.phase == "mulligan") { MullGUI(g); return; }
+            if (g.status == "playing") { LinesGUI(fx, fw); FxGUI(fx, fw); }
             if (tZoom != null || tZoomU != null) ZoomGUI();
             else if (g.pending != null && g.pending.pi == 0 && g.status == "playing") PickGUI(g);
             else if (tLog) TcgLogGUI();
@@ -410,6 +411,7 @@ namespace Sereness
             Ui.Fill(new Rect(0, 0, Ui.W, Ui.H), new Color(0.03f, 0.01f, 0.08f, 0.8f));
             Ui.Text(new Rect(0, Ui.H * 0.3f, Ui.W, 60), won ? "勝利！" : w == 1 ? "敗北…" : "引き分け", 44, won ? Ui.Gold2 : Color.white, TextAnchor.MiddleCenter);
             Ui.Text(new Rect(20, Ui.H * 0.3f + 64, Ui.W - 40, 40), tg.reason, 13, Color.white, TextAnchor.MiddleCenter);
+            AfterLineGUI(new Rect(Ui.W / 2 - 260, Ui.H * 0.3f + 108, 520, 96));
             if (Ui.Button(new Rect(Ui.W / 2 - 160, Ui.H - 90, 320, 54), "つぎへ", 17))
             {
                 var done = tDone; tgLast = tg; tg = null; done?.Invoke(w);

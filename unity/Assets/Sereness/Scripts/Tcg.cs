@@ -173,7 +173,16 @@ namespace Sereness.Tcg
             var c = pl.deck[pl.deck.Count - 1]; pl.deck.RemoveAt(pl.deck.Count - 1); pl.hand.Add(c);
             return true;
         }
-        public bool Draw(int pi, int n) { for (int i = 0; i < n; i++) if (!Draw1(pi)) return false; return true; }
+        public bool Draw(int pi, int n)
+        {
+            var ids = OnEvent != null ? new List<string>() : null;
+            for (int i = 0; i < n; i++) { if (!Draw1(pi)) return false; ids?.Add(p[pi].hand[p[pi].hand.Count - 1].id); }
+            if (ids != null && ids.Count > 0 && phase != "mulligan") Ev("draw", pi, string.Join(",", ids), "ドロー");
+            return true;
+        }
+        /// <summary>画面に知らせるできごと（セリフ・効果音・演出用。ゲームの結果は変えない）。type, pi, カードid, 見出し</summary>
+        public Action<string, int, string, string> OnEvent;
+        public void Ev(string type, int pi, string id = null, string title = null) => OnEvent?.Invoke(type, pi, id, title);
 
         void Lose(int pi, string why)
         {
@@ -207,6 +216,7 @@ namespace Sereness.Tcg
             if (OnTurnStart != null) { OnTurnStart(this, pi); Check(); if (status != "playing") return; }   // カードタワーのボス能力
             if (!Draw(pi, DrawCount(pi))) return;
             phase = "main";
+            Ev("turn", pi);
         }
 
         // ---- ステータス ----
@@ -304,6 +314,7 @@ namespace Sereness.Tcg
             Pay(pi, cst);
             pl.hand.Remove(c);
             if (d.type == "magic") pl.nMagic++; else if (d.type == "item") pl.nItem++; else if (d.type == "equip") pl.nEquip++;
+            if (!d.IsChar) Ev("play", pi, c.id);
             if (d.IsChar)
             {
                 pl.handUnitTurn = turn;
@@ -346,6 +357,7 @@ namespace Sereness.Tcg
             pl.chars.Add(x); pl.nSummon++;
             x.pop = "登場"; x.popCol = new Color(1f, 0.9f, 0.5f); x.popT = 0.9f;
             Log(fromHand ? $"{pl.name}は「{d.name}」を召喚した" : fromGrave ? $"墓地から「{d.name}」が場に出た" : $"「{d.name}」が場に出た");
+            Ev(fromGrave ? "revive" : "summon", pi, c.id);
             if (!noEffect) Effects.Summoned(this, pi, x, fromHand, fromGrave);
             return x;
         }
@@ -359,6 +371,7 @@ namespace Sereness.Tcg
             var ok = AttackTargets(pi, x, out bool master);
             if (t == null ? !master : !ok.Contains(t)) return false;
             x.attacks--;
+            Ev("attack", pi, x.id);
             bool extra = x.Has("extraAtk") && x.F("extraAtk") == turn && x.attacks == 0;
             if (t != null) x.f["hitUnitTurn"] = turn;
             if (x.Has("lure"))   // 赤ずきんの罠：攻撃は無効、3ダメージ
@@ -426,6 +439,7 @@ namespace Sereness.Tcg
             if (n <= 0) return;
             if (!battle) n = Effects.MasterReduce(this, pi, n);
             if (n <= 0) return;
+            Ev("hit", pi, null, n.ToString());
             pl.hp = Mathf.Max(0, pl.hp - n); pl.dmgTaken += n; pl.shake = 0.4f; pl.pop = "-" + n; pl.popT = 1.1f;
             // 負けの判定は Check() でまとめて行う（両方が同時に0なら引き分け）
         }
@@ -442,6 +456,7 @@ namespace Sereness.Tcg
             if (Effects.PreventDestroy(this, q, x, cause)) return;
             Remove(x, q, p[q].grave);
             Log($"「{x.D.name}」は破壊された");
+            Ev("lost", q, x.id);
             Effects.Destroyed(this, q, x, cause);
         }
         /// <summary>場から取り除く（装備は墓地へ。本体は to へ。to が null なら消える）</summary>
@@ -469,6 +484,7 @@ namespace Sereness.Tcg
             pl.nEvo++;
             x.pop = "進化！"; x.popCol = new Color(1f, 0.85f, 0.4f); x.popT = 1.2f;
             Log($"進化デッキから「{e.D.name}」を場に出した（進化デッキ残り{pl.evo.Count}枚）");
+            Ev("summon", pi, e.id); Ev("fx", pi, e.id, "進化！");
             Effects.Summoned(this, pi, x, false, false);
             return x;
         }
@@ -537,6 +553,7 @@ namespace Sereness.Tcg
             if (EndWhy(pi) != "") return false;
             phase = "end";
             var pl = p[pi];
+            Ev("end", pi);
             Effects.TurnEnd(this, pi);
             Check();
             if (status != "playing") return true;

@@ -81,7 +81,9 @@ namespace Sereness
             if (!enabled) b = new Color(0.3f, 0.3f, 0.35f, 0.8f);
             Box(r, on ? Color.Lerp(b, Color.white, 0.15f) : b, Gold, 1.5f);
             Text(r, s, size, enabled ? Color.white : new Color(1, 1, 1, 0.5f), TextAnchor.MiddleCenter);
-            return enabled && GUI.Button(r, GUIContent.none, GUIStyle.none);
+            bool hit = enabled && GUI.Button(r, GUIContent.none, GUIStyle.none);
+            if (hit) Sfx.Play("click");
+            return hit;
         }
 
         /// <summary>枠いっぱいに、はみ出す部分を切って描く</summary>

@@ -276,11 +276,11 @@ namespace Sereness.Tcg
             if (c.id == "S023" && HasSys(g, pi, "S059") && (OnField(g, pi, "S232") || OnFieldName(g, pi, "王子様"))) g.TakeOnce(pi, "かぼちゃの馬車");
         }
 
-        public static void Use(Game g, int pi, Card c, int cst) { var d = Get(c.id); d?.use?.Invoke(g, pi, c, cst); }
+        public static void Use(Game g, int pi, Card c, int cst) { var d = Get(c.id); if (d?.use != null) g.Ev("fx", pi, c.id, c.D.type == "item" ? "アイテム 発動" : "魔法 発動"); d?.use?.Invoke(g, pi, c, cst); }
 
         public static void Summoned(Game g, int pi, Unit x, bool fromHand, bool fromGrave)
         {
-            Get(x.id)?.summon?.Invoke(g, pi, x, fromHand, fromGrave);
+            var sh = Get(x.id)?.summon; if (sh != null) { g.Ev("fx", pi, x.id, "登場時効果 発動"); sh(g, pi, x, fromHand, fromGrave); }
             // 場に出たことに反応する他のカード
             var pl = g.P(pi);
             if (x.D.Fairy && x.D.cost == 1 && HasSys(g, pi, "S077") && pl.hand.Count > 0 && g.TakeOnce(pi, "帽子屋のお茶会")) Cycle(g, pi, "帽子屋のお茶会");
@@ -362,7 +362,7 @@ namespace Sereness.Tcg
         public static void Destroyed(Game g, int q, Unit x, string cause)
         {
             var pl = g.P(q);
-            Get(x.id)?.destroyed?.Invoke(g, q, x, cause);
+            var dh = Get(x.id)?.destroyed; if (dh != null) { g.Ev("fx", q, x.id, "破壊時効果 発動"); dh(g, q, x, cause); }
             var card = pl.grave.LastOrDefault(c => c.uid == x.uid);
             // 白雪姫：「童話」ユニットが破壊されたら墓地からHP1で戻す
             if (x.D.Fairy && card != null && OnField(g, q, "S025") && g.TakeOnce(q, "白雪姫"))

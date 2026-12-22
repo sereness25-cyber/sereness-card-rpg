@@ -175,11 +175,11 @@ namespace Sereness
                         Ui.Text(new Rect(r.x, r.yMax + 4, r.width, 18), $"{d.rarity}・所持{Collection.Owned(d.id)}枚", 11, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter, false);
                     }
                 }
-                if (opZoom == null && GUI.Button(r, GUIContent.none, GUIStyle.none)) { if (!opFlip[i]) opFlip[i] = true; else if (t >= 1) opZoom = d; }
+                if (opZoom == null && GUI.Button(r, GUIContent.none, GUIStyle.none)) { if (!opFlip[i]) { opFlip[i] = true; if (d.rarity == "UR") Sfx.Play("ur"); } else if (t >= 1) opZoom = d; }
             }
             bool all = opFlip.All(f => f);
             float by = Ui.H - 62;
-            if (!all) { if (Ui.Button(new Rect(Ui.W / 2 - 160, by, 320, 50), "全部めくる", 16, new Color(0.75f, 0.2f, 0.3f), opZoom == null)) for (int i = 0; i < n; i++) opFlip[i] = true; }
+            if (!all) { if (Ui.Button(new Rect(Ui.W / 2 - 160, by, 320, 50), "全部めくる", 16, new Color(0.75f, 0.2f, 0.3f), opZoom == null)) { bool ur = false; for (int i = 0; i < n; i++) { if (!opFlip[i] && CardDef.Of(opPack.ids[i]).rarity == "UR") ur = true; opFlip[i] = true; } if (ur) Sfx.Play("ur"); } }
             else
             {
                 int un = Collection.Unopened.Count; float bw = 240;

@@ -36,6 +36,7 @@ namespace Sereness
             }
             bgm = gameObject.AddComponent<AudioSource>();
             bgm.loop = true; bgm.volume = 0.5f;
+            Sfx.Src = gameObject.AddComponent<AudioSource>();
             Db.Load();
         }
 

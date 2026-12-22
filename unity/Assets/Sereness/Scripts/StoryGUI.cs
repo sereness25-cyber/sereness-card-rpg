@@ -228,6 +228,7 @@ namespace Sereness
                 else { var a = st.attempt + 1; NewStory(st.cid, a); st.lastLose = true; }
                 PlayBgm("select"); Go("story");
             }, -1, st.diff > 0);
+            TcgStory(st.cid, o, st.round, st.attempt);
         }
 
         // ---- 優勝 ----

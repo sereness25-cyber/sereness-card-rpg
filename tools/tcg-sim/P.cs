@@ -37,6 +37,16 @@ class P {
     }
     Console.WriteLine($"A {w[0]} B {w[1]} 終わらず {w[2]} エラー {errs} 平均ターン {turns / (double)N:F1}");
     foreach (var kv in reasons) Console.WriteLine("  " + kv.Key + " " + kv.Value);
+    // 画面に知らせるできごと（セリフ・効果音・演出用）
+    { var cnt = new Dictionary<string, int>();
+      var g = Game.New("A", Decks.Build("aggro", 1.0), "B", Decks.Build("magic", 1.0));
+      g.OnEvent = (t, pi, id, ti) => cnt[t] = (cnt.TryGetValue(t, out var n) ? n : 0) + 1; int steps = 0;
+      while (g.status == "playing" && steps < 8000) { if (g.pending != null) { g.Answer(Game.AutoChoose(g.pending)); steps++; continue; } if (!Cpu.Step(g, g.cur)) break; steps++; }
+      Console.WriteLine("  できごと：" + string.Join(" ", cnt.Select(kv => kv.Key + kv.Value)));
+      Ok("できごと：ターン・ドロー・召喚・攻撃が届く", new[] { "turn", "draw", "summon", "attack", "end" }.All(cnt.ContainsKey));
+      int nl = 0; foreach (var k in new[] { "hello", "start", "myturn", "summon", "attack", "pinch", "win", "lose", "bye", "card_S210" }) if (Sereness.TnStory.Line("eri", k, "serene", out _, out _) != null) nl++;
+      Ok($"セリフ：エリの対戦中のセリフ {nl}/10", nl == 10);
+    }
     // ストーリーの会話・優勝・実績
     { int nl = 0; bool okS = true; var ids = J.L(Db.Get("tournament_chars")).Select(t => J.Str(J.L(t)[0])).ToList();
       foreach (var c in ids) foreach (var (k, r) in new[] { ("intro", 0), ("match", 0), ("match", 2), ("semi", 3), ("final", 4), ("end", 4) }) {

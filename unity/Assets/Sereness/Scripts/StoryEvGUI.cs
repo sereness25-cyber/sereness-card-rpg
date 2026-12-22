@@ -163,6 +163,12 @@ namespace Sereness
         /// <summary>ストーリーの会話イベントを見る</summary>
         public static bool StoryTalk { get => B("talk"); set => SB("talk", value); }
         public static bool Bgm { get => B("bgm"); set => SB("bgm", value); }
+        /// <summary>効果音</summary>
+        public static bool Sound { get => B("sound"); set => SB("sound", value); }
+        /// <summary>効果発動・ドローの演出</summary>
+        public static bool Anim { get => B("anim"); set => SB("anim", value); }
+        /// <summary>対戦中のキャラのセリフ</summary>
+        public static bool Lines { get => B("lines"); set => SB("lines", value); }
         /// <summary>音量 0 小 / 1 ふつう / 2 大</summary>
         public static int VolK { get => PlayerPrefs.GetInt("sereness.opt.vol", 1); set { PlayerPrefs.SetInt("sereness.opt.vol", value); PlayerPrefs.Save(); } }
         public static float Vol => new[] { 0.25f, 0.5f, 0.75f }[Mathf.Clamp(VolK, 0, 2)];

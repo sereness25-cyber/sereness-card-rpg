@@ -43,6 +43,7 @@
   カードタワーは `Tower.cs`（100階のデータ・ボス能力 `Tower.Apply`（`Game.OnTurnStart`/`AtkBonus`）・チャレンジ・報酬・記録）と `TowerGUI.cs`。
   ストーリーの会話・優勝の報酬と称号・実績は `TnStory.cs`（セリフは `data/story_text.json`＝ブラウザ版の CX_LINES など）、会話の画面とギャラリーは `StoryEvGUI.cs`。オプションは `Options`。
   オプション（CPUの速さ・BGM・音量・ストーリーの会話）とヘルプは `OptionsGUI.cs`（設定の値は `Options`、`StoryEvGUI.cs` の下）。
+  対戦のできごとは `Game.OnEvent`（`Ev("summon"/"draw"/"fx"...)`）で画面に届く。セリフ・効果発動／ドローの演出は `TcgFxGUI.cs`、効果音は `Sfx.cs`（プログラムで音を作る）。
   デッキは `DeckGUI.cs`（`DeckStore` が PlayerPrefs に保存）。自分の進化デッキは `Game.MyEvo` で渡す。
   `tools/tcg-sim` は最初に「場面テスト」（進化・リュシエル・ルッカなど）をして、そのあと400試合まわす。
 - 戦闘のロジックを変えたら `dotnet run --project tools/battle-sim`（Unity なしで戦闘を300回回す）でエラーが出ないか確かめる。

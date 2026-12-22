@@ -22,6 +22,16 @@ namespace Sereness
         public static string Final(string id) => RF(id, 1, "serene");
         static int Int(object v) => v is double d ? (int)Math.Round(d) : 0;
         public static string AiName(string id) => J.S(J.G(J.G(Data, "ai"), Ai(id)), "name", "");
+        /// <summary>そのキャラの汎用セリフ（対戦中など）を持っているか</summary>
+        public static bool HasLines(string cid) => cid != null && J.G(J.G(Data, "lines"), cid) != null;
+        /// <summary>汎用セリフ（key_相手 があればそれを優先）。ない時は null</summary>
+        public static string Line(string cid, string key, string other, out string ex, out string usedKey)
+        {
+            usedKey = key;
+            if (other != null && Cx(cid, key + "_" + other, out ex) is string s1 && s1 != "") { usedKey = key + "_" + other; return s1; }
+            var s = Cx(cid, key, out ex); return s == "" ? null : s;
+        }
+        public static string ToneLine(string id, string k) => Tone(id, k);
         static string Tone(string id, string k) => J.S(J.G(J.G(Data, "tone"), Ai(id)) ?? J.G(J.G(Data, "tone"), "balance"), k, "");
         static string Cx(string cid, string key, out string ex)
         {
