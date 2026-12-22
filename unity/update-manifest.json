@@ -1,6 +1,6 @@
 {
-"version": "0.5.0",
-"note": "ストーリーモード（大会）とカードバトルの基本を追加",
+"version": "0.6.0",
+"note": "カードの効果を222枚ぶん追加（選ぶ窓・システムの発動つき）",
 "files": {
 "Assets/Resources/Sereness/art/S001.jpg": "12443da052c90d2b349913c7d972f755c54174b2",
 "Assets/Resources/Sereness/art/S002.jpg": "da60ac2d12bd7882122385de2f3db5db51f8d19c",
@@ -585,15 +585,16 @@
 "Assets/Sereness/Scripts/Battle.cs": "dfea2d6ca31e3898cd12ce91b78cb9b5be0307b5",
 "Assets/Sereness/Scripts/BattleGUI.cs": "e9345c4a79f406653fb36cac989fa1e767ea63f2",
 "Assets/Sereness/Scripts/Db.cs": "88270f34df2626cb24898d073f71c13c91fc3be3",
-"Assets/Sereness/Scripts/Effects.cs": "cc07944ab529106e191ccc0d1960746e2ad0d9f1",
+"Assets/Sereness/Scripts/Effects.cs": "93541da019ad15b8edb82c817f9c3afaee612599",
+"Assets/Sereness/Scripts/EffectsCards.cs": "3f7f61b30ecbea0e1aad3f8f4b32aa93eeb72a9c",
 "Assets/Sereness/Scripts/Img.cs": "85ac114b96fca44998c37909f7ccb30cc3ff6cf1",
 "Assets/Sereness/Scripts/Json.cs": "4df680dda14bef99e9551633a8b2d4d802e856c3",
 "Assets/Sereness/Scripts/Party.cs": "e02c650161a0bb94cbebdb0a942dc4bae72e47a5",
 "Assets/Sereness/Scripts/StoryGUI.cs": "7a1a5efed61f38412f71b931f97d249e8e8fdc2a",
-"Assets/Sereness/Scripts/Tcg.cs": "3b0d18018f075b94d1a8fcae13d51c302ac96da1",
-"Assets/Sereness/Scripts/TcgCpu.cs": "5883a551019f99931826e939d6335a469114990c",
-"Assets/Sereness/Scripts/TcgGUI.cs": "a43ffb492ec42fe3e833a990baccb9851b67902a",
+"Assets/Sereness/Scripts/Tcg.cs": "574d290e5dff6059900976e3d2c7adb568fb11a5",
+"Assets/Sereness/Scripts/TcgCpu.cs": "678e8096c5921b85392e06c2e6a23009180b1ded",
+"Assets/Sereness/Scripts/TcgGUI.cs": "855e166ab4dac98266f23d3bc90e6e7fa3173236",
 "Assets/Sereness/Scripts/Ui.cs": "f503fcfc845362fc54f78d71a21f33507fd1dad7",
-"Assets/Sereness/version.txt": "5066b1a3735bedaeaeff1016c90608d3b4c8b908"
+"Assets/Sereness/version.txt": "ea9a645c2d60d87ff41893445ae98fd544363a8f"
 }
 }

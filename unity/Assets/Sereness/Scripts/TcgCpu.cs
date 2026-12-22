@@ -33,7 +33,7 @@ namespace Sereness.Tcg
             switch (theme)
             {
                 case "magic": return (d.job == "sorcerer" ? 9 : 0) + (ch ? d.atk : 0);
-                case "rush": return (d.job == "attacker" ? 8 : 0) + (d.twice ? 9 : 0) - d.cost * 1.2;
+                case "rush": return (d.job == "attacker" ? 8 : 0) + (d.id == "S020" ? 9 : 0) - d.cost * 1.2;
                 case "aggro": return (ch ? d.atk * 2.2 - d.cost : 0) + (d.job == "attacker" ? 4 : 0);
                 case "equip": return (d.type == "equip" ? 12 : 0) + (ch ? d.hp * 0.8 : 0);
                 case "heal": return (d.job == "defender" ? 7 : 0) + (ch ? d.hp * 0.8 : 0);
@@ -88,14 +88,21 @@ namespace Sereness.Tcg
                                                : me.hand.OrderBy(h => Value(h.D)).First());
                     if (me.hand.Count > 1 || me.cost.Count < 3) { g.PlaceCost(pi, c); return true; }
                 }
-                // 2. キャラを出す（高いものから）
+                // システムの「発動」
+                var ac = me.sys.FirstOrDefault(s => Effects.CpuAct(g, pi, s));
+                if (ac != null) { Effects.Activate(g, pi, ac); return true; }
+                // 2. 魔法・アイテム・システム（使う価値があるものだけ）
+                var sp = me.hand.Where(h => !h.D.IsChar && h.D.type != "equip" && h.D.type != "cost" && g.WhyNot(pi, h) == "" && Effects.CpuWants(g, pi, h))
+                              .OrderByDescending(h => h.D.cost).FirstOrDefault();
+                if (sp != null) { g.Play(pi, sp); return true; }
+                // 3. キャラを出す（高いものから）
                 var ch = me.hand.Where(h => h.D.IsChar && g.WhyNot(pi, h) == "").OrderByDescending(h => h.D.cost * 10 + h.D.atk + h.D.hp).FirstOrDefault();
                 if (ch != null) { g.Play(pi, ch); return true; }
                 // 3. 装備（いちばん強いキャラへ）
                 var eq = me.hand.Where(h => h.D.type == "equip" && g.WhyNot(pi, h) == "").OrderByDescending(h => h.D.cost).FirstOrDefault();
                 if (eq != null)
                 {
-                    var t = me.chars.Where(x => x.eq.Count < Rule.EqMax).OrderByDescending(x => g.Atk(pi, x) + g.CurHp(pi, x)).FirstOrDefault();
+                    var t = me.chars.Where(x => g.EquipOk(pi, eq, x)).OrderByDescending(x => g.Atk(pi, x) + g.CurHp(pi, x)).FirstOrDefault();
                     if (t != null) { g.Play(pi, eq, t); return true; }
                 }
                 g.ToBattle(pi);
@@ -103,26 +110,27 @@ namespace Sereness.Tcg
             }
             if (g.phase == "battle")
             {
-                foreach (var x in me.chars.ToList())
+                foreach (var x in me.chars.OrderByDescending(y => y.Has("lure")).ToList())
                 {
                     if (g.AtkWhy(pi, x) != "") continue;
-                    var ts = g.AttackTargets(pi, out bool master);
+                    var ts = g.AttackTargets(pi, x, out bool master);
                     int A = g.Atk(pi, x), H = g.CurHp(pi, x);
                     // 倒せて、こちらは倒れない相手を優先。なければマスター。守護がいれば守護
                     var good = ts.Where(t => g.CurHp(1 - pi, t) <= A && g.Atk(1 - pi, t) < H).OrderByDescending(t => g.Atk(1 - pi, t) + t.D.cost).FirstOrDefault();
-                    if (!master) good = good ?? ts.OrderBy(t => g.CurHp(1 - pi, t)).First();
-                    if (good == null && master && op.hp <= me.chars.Where(y => g.AtkWhy(pi, y) == "").Sum(y => g.Atk(pi, y))) { g.Attack(pi, x, null); return true; }
+                    if (!master) good = good ?? ts.OrderBy(t => g.CurHp(1 - pi, t)).FirstOrDefault();
+                    if (good == null && !master) { x.attacks = 0; continue; }
+                    if (good == null && master && op.hp <= me.chars.Where(y => g.AtkWhy(pi, y) == "").Sum(y => g.Atk(pi, y))) { if (!g.Attack(pi, x, null)) x.attacks = 0; return true; }
                     if (good == null && master)
                     {
                         // 相手のキャラが強ければ、相打ちで止めることもある
                         var trade = ts.Where(t => g.CurHp(1 - pi, t) <= A && g.Atk(1 - pi, t) >= 4 && t.D.cost >= x.D.cost).FirstOrDefault();
-                        g.Attack(pi, x, trade);
+                        if (!g.Attack(pi, x, trade)) x.attacks = 0;
                         return true;
                     }
-                    g.Attack(pi, x, good);
+                    if (!g.Attack(pi, x, good)) x.attacks = 0;
                     return true;
                 }
-                g.EndTurn(pi);
+                if (!g.EndTurn(pi)) foreach (var x in me.chars) x.f.Remove("lure");   // 念のため（止まらないように）
                 return true;
             }
             return false;
