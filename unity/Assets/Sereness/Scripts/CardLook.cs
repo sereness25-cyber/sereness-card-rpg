@@ -71,18 +71,11 @@ namespace Sereness
             if (num == null) num = Resources.Load<Font>("Sereness/font/Cinzel-Black");
             if (numSt == null) { numSt = new GUIStyle(GUI.skin.label) { font = num ?? Ui.Font, alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Overflow }; }
             numSt.fontSize = Mathf.Max(6, Mathf.RoundToInt(size));
-            var old = GUI.matrix;
-            if (italic)
-            {
-                var pv = new Vector3(r.center.x, r.center.y, 0);
-                var sh = Matrix4x4.identity; sh.m01 = -0.2f;   // 上を右へ傾ける
-                GUI.matrix = old * Matrix4x4.Translate(pv) * sh * Matrix4x4.Translate(-pv);
-            }
+            numSt.fontStyle = italic ? FontStyle.Italic : FontStyle.Normal;   // 画面を傾けると、スクロールの中で位置がずれるので字体の斜体を使う
             numSt.normal.textColor = new Color(0, 0, 0, col.a);
             GUI.Label(new Rect(r.x, r.y + Mathf.Max(1, size * 0.06f), r.width, r.height), s, numSt);
             numSt.normal.textColor = col;
             GUI.Label(r, s, numSt);
-            GUI.matrix = old;
         }
 
         /// <summary>COST/HP/ATK の六角形1つ</summary>
