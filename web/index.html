@@ -1,4 +1,19 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
 <title>Sereness Card Game</title>
+<!-- アプリとしてホーム画面に追加したとき用（GitHub Pages 版） -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#211230">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="セレネス">
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1856,8 +1871,21 @@ body:has(.dkpage){overscroll-behavior:none}
   *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition:none !important}
 }
 @media (min-width:560px){ .area{grid-template-columns:52px minmax(0,1fr) 52px} .back{width:46px; height:64px} .sys{height:56px; font-size:11px} }
+/* スマホを縦に持ったときは「横向きにしてね」を出す（このゲームは横画面で遊ぶ） */
+#rotateMsg{display:none}
+@media (orientation: portrait) and (pointer: coarse) and (max-width: 900px){
+  #rotateMsg{display:flex; position:fixed; inset:0; z-index:2147483000; flex-direction:column; align-items:center; justify-content:center; gap:18px;
+    background:radial-gradient(circle at 50% 40%, #3e2559, #160b22); color:var(--gold-2); font-family:var(--body); font-weight:700; text-align:center; padding:24px}
+  #rotateMsg .ph{width:64px; height:108px; border:4px solid var(--gold); border-radius:12px; position:relative; animation:rotHint 2.2s ease-in-out infinite}
+  #rotateMsg .ph::after{content:""; position:absolute; left:50%; bottom:6px; width:14px; height:4px; margin-left:-7px; border-radius:2px; background:var(--gold)}
+  #rotateMsg b{font-size:20px} #rotateMsg span{font-size:13px; color:var(--dim)}
+}
+@keyframes rotHint{0%,25%{transform:rotate(0)} 55%,85%{transform:rotate(-90deg)} 100%{transform:rotate(0)}}
 </style>
-
+<div id="rotateMsg"><div class="ph"></div><b>スマホを横向きにしてください</b><span>このゲームは横画面で遊びます</span></div>
+<!-- アプリとして開いたとき・全画面のときは横向きに固定（できる端末だけ。Android など） -->
+<script>(function(){ function lock(){ try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); } catch(e){} }
+  lock(); addEventListener('pointerdown', lock, { once: true }); })();</script>
 <div id="app"></div>
 
 <script>

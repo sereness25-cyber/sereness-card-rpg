@@ -19,6 +19,9 @@
 
 - ブラウザ版の公開ページ：https://claude.ai/artifact/RZVGfUTcq5HvPWym6P97Fq
   （claude.ai の Artifact。`web/index.html` を file_path にして、変えたファイルを `files` に入れて公開する。公開できるのは1版につき511ファイルまで）
+- アプリ版（ホーム画面に追加できる形）：GitHub Pages https://sereness25-cyber.github.io/sereness-card-rpg/ （`web/` を main に push すると `.github/workflows/pages.yml` が自動で公開）。
+  `web/manifest.webmanifest`（名前・アイコン・全画面・横向き）、`web/sw.js`（画像・音を端末に残す。github.io のときだけ動く）。
+  `index.html` の先頭の `<meta charset="utf-8">` は消さない（ないと claude.ai 以外で文字化けして動かない）。スマホを縦にすると `#rotateMsg`（横向きにしてね）が出る。
 - `data/` は `web/index.html` から書き出す（`tools/export-data.js`）。Web 版のデータを変えたら書き出しなおす。
 
 ## 進め方（Unity 版）
