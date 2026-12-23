@@ -39,6 +39,7 @@ if (self === top && !/[?&]inner=1/.test(location.search) && /(github\.io|localho
 }
 *,*::before,*::after{box-sizing:border-box}
 html,body{height:100%}
+body{margin:0}   /* claude.ai 以外（アプリ版）でもふちの余白を出さない */
 body{
   background:var(--bg);
   background-image:
@@ -343,6 +344,7 @@ button.chip{cursor:pointer}
 .tngo{font-family:var(--display); font-weight:800; font-size:clamp(17px, 5vw, 22px); padding:14px; border-radius:999px; border:0; color:#fff6e0; background:linear-gradient(180deg,#c43a3a,#7a1020); box-shadow:0 0 0 3px #e9c983, 0 6px 18px rgba(0,0,0,.5); cursor:pointer}
 .tngo:disabled{filter:grayscale(1) brightness(.6); cursor:default}
 .tnsub{display:flex; justify-content:center}
+.tnL, .tnR{display:contents}
 .tvbot{position:absolute; z-index:4; left:17.5%; top:86.2%; width:65%; height:5.4%; display:grid; grid-template-columns:1fr 1fr; gap:5px}
 .tvbot button{border:0; border-radius:999px; font-family:var(--display); font-weight:800; font-size:clamp(11px, 3.4vw, 15px); color:#fff6e0; cursor:pointer; background:linear-gradient(180deg,#e0577a,#9a1f4a); box-shadow:0 0 0 2px #f3d38a, 0 3px 10px rgba(0,0,0,.5); white-space:nowrap}
 .tvbot .rpgbtn{background:linear-gradient(180deg,#3d7bd8,#1b3a8a)}
@@ -1079,6 +1081,31 @@ h2.sec{font-family:var(--display); font-weight:800; font-size:16px; margin:6px 0
 @media (max-width:420px){ .flipline{gap:4px} }
 
 
+/* 横画面のスマホ（高さが低い）：キャラ選択を左右2列にして、スクロールしなくても全部見えるようにする */
+@media (orientation: landscape) and (max-height: 560px){
+  #app.meta:has(> .tnsel){max-width:none; padding:0; min-height:0; height:100dvh; overflow:hidden}
+  .tnsel{flex-direction:row; gap:12px; max-width:none; height:100dvh; min-height:0; overflow:hidden; padding:8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px))}
+  .tnL, .tnR{display:flex; flex-direction:column; gap:6px; min-height:0; min-width:0}
+  .tnL{flex:0 0 40%} .tnR{flex:1; justify-content:center}
+  .tntop{flex:none} .tnttl b{font-size:22px; white-space:nowrap} .tnttl small{font-size:10px} .tncnt{font-size:9.5px} .tncnt span{padding:2px 7px}
+  .tnhero{flex:1; min-height:0; display:flex; flex-direction:column; align-items:stretch; gap:6px}
+  .tnpic{flex:1 1 0; min-height:0; height:auto; position:relative}
+  .tnpic img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:bottom}
+  .tninfo{padding:7px 10px; border-radius:10px} .tninfo h3{font-size:17px; margin:0}
+  .tninfo p{font-size:11px; line-height:1.45; margin:4px 0 0; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+  .tnmeta{font-size:10px} .tnwins{margin-top:4px}
+  .tngrid{grid-template-columns:repeat(11, 1fr); gap:3px; padding:4px; flex:none}
+  .tncell{border-radius:5px}
+  .tnbtns{gap:8px} .tngo{font-size:17px; padding:9px} .tnbtns .btn{padding:7px 12px; font-size:13px}
+  .tnsub .btn, .tnsub .mini{padding:5px 12px; font-size:12px}
+  .fcvs{flex:1; min-height:0; align-items:stretch; grid-template-rows:minmax(0, 1fr)}
+  .fcslot{min-height:0; padding:4px 3px 5px}
+  .fcpic{flex:1; min-height:0; height:auto}
+  .fcslot b{font-size:16px} .fcv{font-size:18px; align-self:center}
+  .fcset{flex-direction:row; align-items:center; padding:5px; gap:6px} .fcdiffs{flex:1.4; gap:3px} .fcd{padding:6px 1px; font-size:10px}
+  .fcdeck{flex:1; font-size:11px} .fcset .fmwarn{flex:1; margin:0; font-size:10.5px; padding:5px 8px}
+  .fchint{font-size:11px}
+}
 /* ---------- title ---------- */
 .titlescreen{position:fixed; inset:0; z-index:5; overflow:hidden; background:#1c2350}
 .tbox{position:absolute; left:50%; top:50%; transform:translate(-51%, -50%); aspect-ratio:1672/941;
@@ -1879,6 +1906,76 @@ body:has(.dkpage){overscroll-behavior:none}
   *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition:none !important}
 }
 @media (min-width:560px){ .area{grid-template-columns:52px minmax(0,1fr) 52px} .back{width:46px; height:64px} .sys{height:56px; font-size:11px} }
+/* ===== 横画面のスマホ（高さが低い）：よく使う画面を横に並べて、スクロールしなくても全部見えるようにする ===== */
+@media (orientation: landscape) and (max-height: 560px){
+  #app.meta:has(> .ovin.rpg), #app.meta:has(> .ovin.tower), #app.meta:has(> .ovin.pon), #app.meta:has(> .ornpage), #app.meta:has(> .ovin > .shoptabs), #app.meta:has(> .ovin > .tngrid.gal){max-width:none; padding:6px max(12px, env(safe-area-inset-right, 0px)) 6px max(12px, env(safe-area-inset-left, 0px))}
+  .ovin.rpg, .ovin.tower, .ovin.pon, .ovin:has(> .shoptabs), .ovin:has(> .tngrid.gal){max-width:none; padding-block:0 !important; gap:8px}
+
+  /* カードバトルRPG のトップ：左に場所とパーティ、右にメニュー */
+  .ovin.rpg{display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows:auto auto minmax(0, 1fr) auto; height:calc(100dvh - 12px); column-gap:12px; row-gap:6px}
+  .ovin.rpg > .topbar{grid-column:1 / -1}
+  .ovin.rpg > .rpghero{grid-column:1; grid-row:2; padding:6px 10px} .rpghero b{font-size:18px; margin:1px 0}
+  .ovin.rpg > .rpgparty{grid-column:1; grid-row:3 / 5; min-height:0}
+  .rpgparty > div{min-height:0; padding:4px} .rpgparty img{flex:1; min-height:0; aspect-ratio:auto; height:0}
+  .ovin.rpg > .rpgmenu{grid-column:2; grid-row:2 / 4; align-content:center; gap:6px}
+  .rpgmenu .big{padding-block:10px}
+  .ovin.rpg > .rpghelp{grid-column:2; grid-row:4}
+
+  /* 対戦（デッキと先攻後攻を選ぶ）：左にデッキ、右に先攻・後攻と対戦開始 */
+  #app.meta:has(> .ornpage){padding:0}
+  .ornpage{padding:10px max(24px, env(safe-area-inset-right, 0px)) 10px max(24px, env(safe-area-inset-left, 0px)); min-height:0}
+  .ornpage > .ovin:has(> .obig){max-width:none; display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); column-gap:16px; row-gap:8px; align-items:start}
+  .ornpage > .ovin:has(> .obig) > .ornbar{grid-column:1 / -1}
+  .ornpage > .ovin:has(> .obig) > :nth-child(2){grid-column:1; grid-row:2 / 5}
+  .ornpage > .ovin:has(> .obig) > :nth-child(3){grid-column:2; grid-row:2}
+  .ornpage > .ovin:has(> .obig) > .oreward{grid-column:2; grid-row:3}
+  .ornpage > .ovin:has(> .obig) > .obig{grid-column:2; grid-row:4; height:54px}
+  .ornpage > .ovin:has(> .obig) .oseg{gap:6px} .ornpage > .ovin:has(> .obig) .oseg > *{font-size:13px; padding-inline:4px; white-space:nowrap}
+  .ornpage > .ovin:has(> .obig) > .oreward{font-size:11.5px; padding:8px 10px}
+
+  /* カードタワー：左に階の一覧、右にその階のくわしい情報 */
+  .ovin.tower:has(> .twinfo){display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.25fr); grid-template-rows:auto auto minmax(0, 1fr); height:calc(100dvh - 12px); column-gap:12px; row-gap:6px}
+  .ovin.tower > .topbar{grid-column:1 / -1}
+  .ovin.tower > .twahead{grid-column:1; grid-row:2; padding:6px 10px} .twahead b{font-size:13px}
+  .ovin.tower > .twlist{grid-column:1; grid-row:3; max-height:none; min-height:0; gap:2px; padding:4px}
+  .twlist .twrow{grid-template-columns:36px 24px 1fr 18px; gap:6px; padding:1px 6px; min-height:0} .twlist .twrow small{display:none} .twlist .twrow i{width:24px; height:24px}
+  .ovin.tower > .twinfo{grid-column:2; grid-row:2 / 4; min-height:0; overflow-y:auto; gap:4px; padding:8px 10px; font-size:12px}
+  .ovin.tower:has(> .twareas){height:auto}
+
+  /* ショップ：左にパック、右にタブ・UR確定パック・未開封パック */
+  .ovin:has(> .shoptabs){display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows:auto auto auto auto auto minmax(0, 1fr); height:calc(100dvh - 12px); column-gap:12px; row-gap:8px; align-content:start}
+  .ovin:has(> .shoptabs) > .topbar{grid-column:1 / -1}
+  .ovin:has(> .shoptabs) > :not(.topbar):not(.carousel):not(.cdots){grid-column:2}
+  .ovin:has(> .shoptabs) > .carousel{grid-column:1; grid-row:2 / 7; align-self:start}
+  .ovin:has(> .shoptabs) > .cdots{grid-column:2}
+  .ovin:has(> .shoptabs) > *{align-self:start}
+  .ovin:has(> .shoptabs) > .urpbox{grid-template-columns:minmax(0, 1fr) auto; row-gap:4px; padding:8px 10px}
+  .ovin:has(> .shoptabs) > .urpbox > div:first-child{grid-column:1 / -1} .ovin:has(> .shoptabs) > .urpbox .price b{font-size:20px}
+  .carousel .shopcard{display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:12px; row-gap:4px; padding:8px 10px; align-items:center; justify-items:center}
+  .carousel .shopcard > .packart{grid-row:1 / 9}
+  .carousel .shopcard .packart.pimg{width:auto; height:calc(100dvh - 110px); max-height:300px}
+  .carousel .shopcard .price b{font-size:22px}
+  .carousel .shopcard .big{padding-block:8px}
+
+  /* カードでポン！（自販機）：左に自販機、右にシリーズ・ボタン */
+  .ovin.pon:has(> .ponmac){display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-rows:auto auto auto auto auto minmax(0, 1fr); height:calc(100dvh - 12px); column-gap:14px; row-gap:8px; align-content:start}
+  .ovin.pon:has(> .ponmac) > .topbar{grid-column:1 / -1}
+  .ovin.pon:has(> .ponmac) > .ponmac{grid-column:1; grid-row:2 / 7; width:auto; height:calc(100dvh - 60px); margin:0}
+  .ovin.pon:has(> .ponmac) > :not(.topbar):not(.ponmac){grid-column:2}
+
+  /* カードでポン！対戦（デッキ確認）：左にルールとデッキ、右にボタン */
+  .ovin.pon:has(> .pbdeck):not(:has(> .pbpick)){display:grid; grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr); column-gap:14px; row-gap:6px; align-content:start}
+  .ovin.pon:has(> .pbdeck):not(:has(> .pbpick)) > .topbar{grid-column:1 / -1}
+  .ovin.pon:has(> .pbdeck):not(:has(> .pbpick)) > .pbrule{grid-column:1}
+  .ovin.pon:has(> .pbdeck):not(:has(> .pbpick)) > .lbl, .ovin.pon:has(> .pbdeck):not(:has(> .pbpick)) > .pbdeck{grid-column:1}
+  .ovin.pon:has(> .pbdeck):not(:has(> .pbpick)) > :not(.topbar):not(.pbrule):not(.lbl):not(.pbdeck){grid-column:2}
+  .ovin.pon:has(> .pbdeck):not(:has(> .pbpick)) > .big{grid-row:2}
+  #app.meta:has(> .ovin.pon > .pbdeck){max-width:none}
+
+  /* ギャラリー */
+  .ovin:has(> .tngrid.gal) .tnrate{gap:2px} .ovin:has(> .tngrid.gal) .tnrate b{font-size:18px}
+  .ovin > .tngrid.gal{grid-template-columns:repeat(17, 1fr)}
+}
 /* スマホを縦に持ったときは「横向きにしてね」を出す（このゲームは横画面で遊ぶ） */
 #rotateMsg{display:none}
 @media (orientation: portrait) and (pointer: coarse) and (max-width: 900px){
@@ -4781,17 +4878,17 @@ function tnSelHTML(){
   const sel = TN[meta.tnSel] || TN.eri, n = TN_CHARS.filter(c => tnHas(c.id)).length, ok = tnHas(sel.id), big = ok && (TN_SELECT[sel.id] || tnBig(sel));
   const cell = c => { const u = tnHas(c.id); return `<button class="tncell ${c.id === sel.id ? 'on' : ''} ${u ? '' : 'lock'}" data-b="tnpick:${c.id}" aria-label="${u ? c.name : '未解放キャラクター'}">${u ? `<i style="background-image:url(${tnIcon(c)})"></i>` : '<i class="sil"></i><em>🔒</em>'}${c.id === sel.id ? '<b>1P</b>' : ''}</button>`; };
   const wins = TN_DK.filter(d => SAVE.tn.wins[sel.id + ':' + d]);
-  return `<div class="tnsel"><div class="stbg" style="background-image:url(${STA.arena})"></div>
+  return `<div class="tnsel"><div class="stbg" style="background-image:url(${STA.arena})"></div><div class="tnL">
     <div class="tntop"><div class="tnttl"><small>Tournament</small><b>PLAYER SELECT</b></div><div class="tncnt"><span>参加キャラクター <b>32</b>人</span><span>解放済み <b>${n}</b>人</span></div></div>
     <div class="tnhero">
       <div class="tnpic ${ok ? '' : 'lock'} ${ok && TN_SELECT[sel.id] ? 'sel' : ''}">${big ? `<img src="${big}" alt="${sel.name}">` : `<i style="background-image:url(${tnIcon(sel)})"></i>`}${ok ? '' : '<em>🔒</em>'}</div>
       <div class="tninfo"><h3>${ok ? sel.name : '？？？'}</h3><div class="tnmeta">🂠 使用デッキ：自由</div>
         <p>${ok ? sel.desc : sel.id === 'serene' ? '<b>隠しキャラクター</b><br>解放条件は秘密です。' : `<b>解放条件</b><br>${tnUnlockText(sel)}`}</p>
         ${ok ? `<div class="tnwins">${TN_DK.map(d => `<span class="${wins.includes(d) ? 'on' : ''}">${TN_DIFF[d].name}</span>`).join('')}</div>` : ''}</div>
-    </div>
+    </div></div><div class="tnR">
     <div class="tngrid">${TN_CHARS.map(cell).join('')}</div>
     <div class="tnbtns"><button class="btn ghost" data-b="go:home">◀ 戻る</button><button class="tngo" data-b="tnok" ${ok ? '' : 'disabled'}>このキャラで参加する</button></div>
-    <div class="tnsub"><button class="btn ghost" data-b="go:tngal">📖 ストーリーギャラリー・実績</button></div>
+    <div class="tnsub"><button class="btn ghost" data-b="go:tngal">📖 ストーリーギャラリー・実績</button></div></div>
     ${tnNewHTML()}
   </div>`;
 }
@@ -4805,16 +4902,16 @@ function fcSelHTML(){
   const slot = (i, c, lbl) => `<button class="fcslot ${i ? 'op' : 'me'} ${f.side === i ? 'on' : ''}" data-b="fcside:${i}"><em>${lbl}</em><div class="fcpic">${pic(c, i)}</div><b>${c ? c.name : 'おまかせ'}</b><small>${c ? (TN_AI[c.ai] || {}).name || '' : 'ランダムに選びます'}</small></button>`;
   const cur = f.side ? f.op : f.me;
   const cell = c => { const u = tnHas(c.id); return `<button class="tncell ${c.id === cur ? 'on' : ''} ${u ? '' : 'lock'}" data-b="fcpick:${c.id}" aria-label="${u ? c.name : '未解放キャラクター'}">${u ? `<i style="background-image:url(${tnIcon(c)})"></i>` : '<i class="sil"></i><em>🔒</em>'}${c.id === f.me ? '<b>1P</b>' : ''}${c.id === f.op ? '<b class="cpu">CPU</b>' : ''}</button>`; };
-  return `<div class="tnsel fcsel"><div class="stbg" style="background-image:url(${STA.arena})"></div>
+  return `<div class="tnsel fcsel"><div class="stbg" style="background-image:url(${STA.arena})"></div><div class="tnL">
     <div class="tntop"><div class="tnttl"><small>Free Match</small><b>VS COMPUTER</b></div><div class="tncnt"><span>戦績 <b>${(SAVE.fc || {}).win || 0}</b>勝 <b>${(SAVE.fc || {}).lose || 0}</b>敗</span></div></div>
-    <div class="fcvs">${slot(0, me, '1P・あなた')}<span class="fcv">VS</span>${slot(1, op, 'CPU・相手')}</div>
+    <div class="fcvs">${slot(0, me, '1P・あなた')}<span class="fcv">VS</span>${slot(1, op, 'CPU・相手')}</div></div><div class="tnR">
     <p class="fchint">${f.side ? '▼ 対戦相手（CPU）を選んでください' : '▼ あなたが使うキャラクターを選んでください'}</p>
     <div class="tngrid">${TN_CHARS.map(cell).join('')}</div>
     ${f.side ? '<div class="tnsub"><button class="mini" data-b="fcpick:rand">🎲 相手はおまかせ</button></div>' : ''}
     <div class="fcset"><div class="fcdiffs">${TN_DK.map(k => `<button class="fcd d-${k} ${f.diff === k ? 'on' : ''}" data-b="fcdiff:${k}">${TN_DIFF[k].name}</button>`).join('')}</div>
       ${decks.length ? `<label class="fcdeck">使うデッキ <select class="sel" data-f="fcDeck">${decks.map(x => `<option value="${x.id}" ${d && x.id === d.id ? 'selected' : ''}>${x.name}</option>`).join('')}</select></label>` : '<p class="fmwarn">40枚の使えるデッキがありません。デッキ編集で作ってください。</p>'}</div>
     <div class="tnbtns"><button class="btn ghost" data-b="go:home">◀ 戻る</button><button class="tngo" data-b="fcgo" ${d ? '' : 'disabled'}>対戦開始</button></div>
-    <div class="tnsub" style="gap:8px;flex-wrap:wrap"><button class="btn ghost" data-b="go:decks">デッキ編集</button></div>
+    <div class="tnsub" style="gap:8px;flex-wrap:wrap"><button class="btn ghost" data-b="go:decks">デッキ編集</button></div></div>
   </div>`;
 }
 function fcStart(){
