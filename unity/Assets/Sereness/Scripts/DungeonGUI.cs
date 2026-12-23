@@ -20,6 +20,7 @@ namespace Sereness
             dg = Dungeon.Enter(ai, diff); dgPickA = -1; dgMsg = null; dgItems = false;
             DgToast($"{J.S(dg.A, "name")}（{Dungeon.Diffs[diff].nm}・全{dg.n}階）に入った");
             PlayBgm("select"); Go("dungeon");
+            TalkStart(Talk.Find("enter", dg.AreaId));
         }
         void DgToast(string s) { dgToast = s; dgToastT = 2.6f; }
 
@@ -68,9 +69,9 @@ namespace Sereness
             float W = Ui.W, H = Ui.H; var A = g.A;
             Ui.Fill(new Rect(0, 0, W, H), new Color(0.05f, 0.03f, 0.1f));
             { var o = GUI.color; GUI.color = new Color(0.45f, 0.42f, 0.5f); Ui.Cover(new Rect(0, 0, W, H), Img.Card(J.S(A, "bg"))); GUI.color = o; }
-            bool busy = dgMsg != null || dgItems;
+            bool busy = dgMsg != null || dgItems || TalkOn;
             Ui.Block = busy;
-            if (Ui.Button(new Rect(10, 10, 90, 32), "◀ 外へ", 12, new Color(0.3f, 0.3f, 0.45f), g.f == 0 && g.room == 0)) { dg = null; Go("areas"); return; }
+            if (Ui.Button(new Rect(10, 10, 90, 32), "◀ 外へ", 12, new Color(0.3f, 0.3f, 0.45f), g.f == 0 && g.room == 0)) { g.Leave(); dg = null; Go("areas"); return; }
             Ui.Text(new Rect(110, 6, W - 220, 26), $"{J.S(A, "name")}　<color=#ffd66b>{g.f + 1}F / {g.n}F</color>", 18, Color.white, TextAnchor.MiddleLeft);
             Ui.Text(new Rect(110, 30, W - 220, 18), $"{J.S(A, "tier")}・{Dungeon.Diffs[g.diff].nm}", 11, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleLeft, false);
             CoinChip(new Rect(W - 150, 10, 140, 30));
@@ -105,6 +106,8 @@ namespace Sereness
                 if (tex == null) img = null;
                 if (tex != null) GUI.DrawTexture(r, tex, ScaleMode.ScaleToFit);
                 else { Ui.Box(r, new Color(0.2f, 0.12f, 0.3f), Ui.Gold, 2); }
+                if (d.t == "lum") { Ui.Box(r, new Color(0.15f, 0.1f, 0.25f), Ui.Gold, 2); Ui.TopCrop(new Rect(r.x + 3, r.y + 3, r.width - 6, r.height - 76), Img.Get(Db.Chars["lum"].BustImg("sad"))); }
+                if (d.t == "secret" && Party.Members.Contains("liz")) { float p = 0.5f + 0.5f * Mathf.Sin(Time.time * 5); Ui.Box(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), new Color(1f, 0.9f, 0.5f, 0.1f * p), new Color(1f, 0.85f, 0.4f, 0.5f + 0.5f * p), 3); }
                 if (img == null || d.t == "hidden")
                 {
                     var inf = Dungeon.DoorInfo[d.t];
@@ -128,10 +131,21 @@ namespace Sereness
             if (dgMsg != null)
             {
                 Dialog(out var inner, dgMsgT);
-                Ui.Text(new Rect(inner.x, inner.y, inner.width, inner.height - 56), string.Join("\n\n", dgMsg), 14, Color.white);
-                if (Ui.Button(new Rect(inner.x, inner.yMax - 46, inner.width, 42), "OK", 15)) dgMsg = null;
+                float tx = inner.x;
+                if (dgFace != null) { var fr = new Rect(inner.x, inner.y, 150, inner.height - 56); Ui.Fit(fr, Img.Get(dgFace)); tx = fr.xMax + 10; }
+                Ui.Text(new Rect(tx, inner.y, inner.xMax - tx, inner.height - 56), string.Join("\n\n", dgMsg), 14, Color.white);
+                string lbl = dgJoin == "liz" ? "一緒に行く" : dgJoin == "lum" ? "ルミナと一緒に戦う" : dgBossTalk ? "ボスに挑む" : "OK";
+                if (Ui.Button(new Rect(inner.x, inner.yMax - 46, inner.width, 42), lbl, 15, dgJoin != null || dgBossTalk ? new Color(0.62f, 0.32f, 0.85f) : (Color?)null))
+                {
+                    dgMsg = null; dgFace = null;
+                    if (dgJoin == "liz") { g.TempJoin("liz"); DgToast("リゼットが一時的に仲間になった！"); }
+                    else if (dgJoin == "lum") { g.TempJoin("lum"); dgJoin = null; StartBattle(g.area, null); bt.log.Clear(); bt.log.Add("ルミナが一時的に仲間になった！"); bt.log.Add("歯車の音とともに、魔物があらわれた！"); return; }
+                    else if (dgBossTalk) { dgBossTalk = false; StartBattle(g.area, "boss"); return; }
+                    dgJoin = null;
+                }
             }
             if (dgItems) DgItemsGUI();
+            TalkGUI();
         }
 
         void DgItemsGUI()
@@ -154,7 +168,14 @@ namespace Sereness
         void DgDoor(int i)
         {
             var g = dg; var title = g.Choose(i, out var battle);
+            if (battle == "boss" && g.lumTemp && Party.Members.Contains("lum"))   // ボス戦の前のルミナとオフィーリアの会話
+            {
+                dgMsgT = "最深部"; dgFace = Db.Chars["lum"].BustImg("sad"); dgBossTalk = true;
+                dgMsg = new List<string> { "ルミナ「……オフィーリア……怖い……」", "オフィーリア「大丈夫ですわ、ルミナ。わたくしがついておりますもの」", "ルミナ「……うん……！」" };
+                return;
+            }
             if (battle != null) { StartBattle(g.area, battle == "rand" ? null : battle); return; }
+            if (g.join != null) { dgJoin = g.join; dgFace = Db.Chars[g.join].BustImg(g.join == "liz" ? "smile" : "surprise"); }
             if (title != null) { dgMsgT = title; dgMsg = g.got.ToList(); Sfx.Play(title == "罠だ！" ? "hit" : "fx"); }
             else if (g.got.Count > 0) DgToast(g.got[0]);
         }
@@ -163,11 +184,11 @@ namespace Sereness
         void DgAfterBattle(Battle b)
         {
             var g = dg; bt = null;
-            if (b.phase == "lose") { dg = null; DgToast(""); PlayBgm("select"); Go("areas"); dgAreaMsg = "全滅してしまった…　エリアの入口に戻って、体勢を立て直します（HPは全回復）。"; return; }
+            if (b.phase == "lose") { g.Leave(); dg = null; DgToast(""); PlayBgm("select"); Go("areas"); dgAreaMsg = "全滅してしまった…　エリアの入口に戻って、体勢を立て直します（HPは全回復）。"; return; }
             if (b.phase == "win" && b.kind == "boss") { PlayBgm("title"); Go("dgclear"); return; }
             PlayBgm("select"); Go("dungeon");
         }
-        string dgAreaMsg;
+        string dgAreaMsg, dgJoin, dgFace; bool dgBossTalk;
 
         /// <summary>勝ったときに一度だけ：装備ドロップ・クリア報酬</summary>
         void DgOnWin(Battle b)
@@ -193,6 +214,7 @@ namespace Sereness
             Ui.Text(new Rect(x, y, w, 56), "DUNGEON CLEAR!", 40, Ui.Gold2, TextAnchor.MiddleLeft); y += 62;
             if (dgFirst) { Ui.Text(new Rect(x, y, w, 22), "はじめてクリアしました！", 15, new Color(0.6f, 1f, 0.75f), TextAnchor.MiddleLeft, false); y += 26; }
             if (dgUnlock != null) { Ui.Text(new Rect(x, y, w, 22), $"難易度「{dgUnlock}」が選べるようになりました", 14, new Color(1f, 0.85f, 0.5f), TextAnchor.MiddleLeft, false); y += 26; }
+            foreach (var jid in g.joined) { Ui.Text(new Rect(x, y, w, 24), $"{Db.Chars[jid].name}が正式に仲間になった！", 16, new Color(1f, 0.75f, 0.9f), TextAnchor.MiddleLeft); y += 28; }
             if (dgFirst && J.I(A, "id") == 1) { Ui.Text(new Rect(x, y, w, 22), "ほかのダンジョンにも行けるようになりました！", 14, new Color(1f, 0.85f, 0.5f), TextAnchor.MiddleLeft, false); y += 26; }
             if (dgFirst && J.I(A, "id") == 7) { Ui.Text(new Rect(x, y, w, 22), "物語の世界のダンジョンに行けるようになりました！", 14, new Color(1f, 0.85f, 0.5f), TextAnchor.MiddleLeft, false); y += 26; }
             y += 6;

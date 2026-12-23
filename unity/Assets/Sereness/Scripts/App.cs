@@ -49,7 +49,8 @@ namespace Sereness
             bgm.clip = c; bgm.Play();
         }
 
-        public void Go(string s) { screen = s; scroll = Vector2.zero; }
+        public void Go(string s) { screen = s; scroll = Vector2.zero; talkCheck = true; }
+        bool talkCheck;   // 画面に入ったら1回だけ会話イベントを探す
 
         void OnGUI()
         {

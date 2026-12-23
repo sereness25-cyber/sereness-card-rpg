@@ -51,7 +51,8 @@ namespace Sereness
             var WS = WSpots.Where(w => w.story == story).ToArray();
             var cleared = Dungeon.Cleared;
             var sel = WS.FirstOrDefault(w => w.key == wSel) ?? WS.FirstOrDefault(w => w.area > 0 && Dungeon.Open(w.area) && !cleared.Contains(w.area)) ?? WS[0];
-            bool modal = dgPickA >= 0 || dgAreaMsg != null || dgItems || wQuest;
+            if (talkCheck && dgAreaMsg == null && !TalkOn) { talkCheck = false; TalkStart(Talk.Check(story ? "story" : "kingdom")); }
+            bool modal = dgPickA >= 0 || dgAreaMsg != null || dgItems || wQuest || TalkOn;
             Ui.Block = modal;
             Ui.Fill(new Rect(0, 0, W, H), new Color(0.05f, 0.04f, 0.1f));
             TopBar("カードバトルRPG", "title");
@@ -60,7 +61,7 @@ namespace Sereness
             if (StoryOpen)
             {
                 if (Ui.Button(new Rect(W - 470, 10, 150, 30), "セレネス王国", 12, !story ? new Color(0.62f, 0.32f, 0.85f) : new Color(0.25f, 0.22f, 0.35f))) { wStory = false; wSel = null; }
-                if (Ui.Button(new Rect(W - 314, 10, 150, 30), "物語の世界", 12, story ? new Color(0.62f, 0.32f, 0.85f) : new Color(0.25f, 0.22f, 0.35f))) { wStory = true; wSel = null; wScroll = Vector2.zero; }
+                if (Ui.Button(new Rect(W - 314, 10, 150, 30), "物語の世界", 12, story ? new Color(0.62f, 0.32f, 0.85f) : new Color(0.25f, 0.22f, 0.35f))) { wStory = true; wSel = null; wScroll = Vector2.zero; talkCheck = true; }
             }
             // 地図
             var mr = new Rect(10, 52, W * 0.63f, H - 62);
@@ -123,6 +124,7 @@ namespace Sereness
             }
             else if (dgItems) DgItemsGUI();
             else if (wQuest) QuestGUI(cleared);
+            TalkGUI();
         }
 
         void QuestGUI(List<int> cleared)
@@ -153,7 +155,7 @@ namespace Sereness
         }
 
         // ---- 町 ----
-        void TownEnter(string key) { townKey = Towns.ContainsKey(key) ? key : "capital"; townTab = null; townMsg = null; Go("town"); }
+        void TownEnter(string key) { townKey = Towns.ContainsKey(key) ? key : "capital"; townTab = null; townMsg = null; Go("town"); TalkStart(Talk.Find("town", 0, townKey)); }
 
         static int GearPrice(Gear g) => Mathf.RoundToInt((20 + g.ilv * 6) * new[] { 1, 2, 5, 14, 40 }[Mathf.Max(0, Dungeon.RarIndex(g.rar))]);
 
@@ -162,7 +164,7 @@ namespace Sereness
             float W = Ui.W, H = Ui.H; var T = Towns[townKey];
             var tab = T.tabs.Contains(townTab) ? townTab : T.tabs[0];
             Ui.Fill(new Rect(0, 0, W, H), new Color(0.06f, 0.04f, 0.1f));
-            Ui.Block = townMsg != null;
+            Ui.Block = townMsg != null || TalkOn;
             TopBar(T.nm, "areas");
             CoinChip(new Rect(W - 150, 10, 140, 30));
             var hero = new Rect(10, 52, W * 0.36f, H - 62);
@@ -251,6 +253,7 @@ namespace Sereness
                 Ui.Text(new Rect(inner.x, inner.y + 10, inner.width, inner.height - 66), townMsg, 15, Color.white, TextAnchor.UpperCenter);
                 if (Ui.Button(new Rect(inner.x, inner.yMax - 46, inner.width, 42), "OK", 15)) townMsg = null;
             }
+            TalkGUI();
         }
         void TownMsg(string t, string s) { townMsgT = t; townMsg = s; }
         static string ColorHex(Color c) => ((int)(c.r * 255)).ToString("x2") + ((int)(c.g * 255)).ToString("x2") + ((int)(c.b * 255)).ToString("x2");

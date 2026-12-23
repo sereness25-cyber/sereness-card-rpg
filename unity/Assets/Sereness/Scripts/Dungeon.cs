@@ -19,8 +19,12 @@ namespace Sereness
     {
         public int area, diff, n, boss, f, room;   // area：Db.Areas の番号。f：いまの階（0から）
         public bool hidden, hiddenDone;
+        // 仲間との出会い：リゼット（どこかの階の隠し扉）、ルミナ（時計塔の上から2番目の階）
+        public bool liz, lum, lizTemp, lumTemp; public int lizF, lizR, lumF; public string lizSwap, lumSwap;
+        public string join;   // 直前の扉で出会った仲間（"liz"／"lum"）。画面で「一緒に行く」を押すと TempJoin
         public List<Door> doors;
-        public List<string> got = new List<string>();   // 直前のできごとの結果（宝箱など）
+        public List<string> got = new List<string>();
+        public List<string> joined = new List<string>();   // クリアで正式に仲間になった人   // 直前のできごとの結果（宝箱など）
         public object A => Db.Areas[area];
         public int AreaId => J.I(A, "id");
         public const int RPF = 4;
@@ -34,6 +38,7 @@ namespace Sereness
             { "battle", ("⚔", "戦闘", "魔物の気配がする…") }, { "strong", ("鬼", "強敵", "強い魔物が待ち構えている") }, { "chest", ("宝", "宝箱", "宝箱が置いてある部屋") },
             { "rest", ("休", "休憩所", "ひと休みできそうだ（HP・気力が回復）") }, { "event", ("？", "？？？", "何が起きるかわからない") }, { "secret", ("◆", "隠し扉", "壁の模様が少しずれている…") },
             { "hidden", ("★", "禍々しい扉", "ただならぬ気配…（隠しボス）") }, { "stairs", ("↑", "次の階へ", "上のフロアへ続く階段") }, { "boss", ("王", "ボスの部屋", "このダンジョンの主がいる") },
+            { "liz", ("◆", "隠し扉", "誰かの気配がする…") }, { "lum", ("人", "静かな部屋", "人形を抱いた少女がいる…") },
         };
         // 宝箱のランク（1〜8）：名前・絵・出やすさ・コイン・装備[確率, 最低レア, 最高レア, レアの出やすさ]・アイテム
         public static readonly (string nm, string img, double w, int c0, int c1, double gp, int gmin, int gmax, double gb, (string k, double p)[] item)[] Crank =
@@ -49,7 +54,7 @@ namespace Sereness
             ("天翼の宝箱", "chest_g2", 1.5, 900, 1500, 1, 3, 4, 1.5, new[] { ("hherb", 1.0), ("esc", 1.0) }),
         };
         static readonly Dictionary<string, string[]> Card = new Dictionary<string, string[]>
-        { { "battle", new[] { "battle1", "battle2", "battle3", "battle4", "battle5" } }, { "event", new[] { "event" } }, { "stairs", new[] { "stairs" } }, { "strong", new[] { "strong" } }, { "boss", new[] { "boss" } }, { "rest", new[] { "rest" } } };
+        { { "battle", new[] { "battle1", "battle2", "battle3", "battle4", "battle5" } }, { "event", new[] { "event" } }, { "liz", new[] { "secret" } }, { "stairs", new[] { "stairs" } }, { "strong", new[] { "strong" } }, { "boss", new[] { "boss" } }, { "rest", new[] { "rest" } } };
         static readonly Dictionary<string, string[]> Pool = new Dictionary<string, string[]> { { "s", new[] { "steel", "chain", "mring", "staff", "thiefgem" } }, { "g", new[] { "mithril", "lightarmor", "sage", "twindag" } } };
         static readonly (int n, string k, string v)[] Laps = { (1, "coin", "500"), (3, "esc", "2"), (5, "eq", "g"), (10, "coin", "3000"), (20, "eq", "g") };
 
@@ -85,6 +90,9 @@ namespace Sereness
             var A = Db.Areas[areaIndex]; int id = J.I(A, "id"); var rec = Rec(id); var fl = Floors(A);
             var g = new Dungeon { area = areaIndex, diff = diff, n = Random.Range(fl[0], fl[1] + 1), boss = Random.Range(0, Math.Max(1, J.L(J.G(A, "bosses")).Count)) };
             g.hidden = J.G(A, "hidden") != null && rec.first && (id == 3 || diff >= 1) && Random.value < .3f;
+            g.liz = !Party.Joined.Contains("liz") && Random.value < .5f;   // リゼット出現（すべてのダンジョンで50%）
+            g.lum = id == 3 && !Party.Joined.Contains("lum");
+            g.lumF = Math.Max(0, g.n - 2); g.lizF = Random.Range(0, g.n); g.lizR = Random.Range(0, RPF);
             return g;
         }
 
@@ -103,12 +111,14 @@ namespace Sereness
                 var d = new Door { t = t, v = Random.Range(0, 6) }; if (t == "chest") { d.r = CrankPick(8, sense); d.c = CrankC(d.r); }
                 L.Add(d);
             }
-            if (Random.value < (sense ? .3f : .12f))   // 隠し扉：見た目はふつうの「戦闘」か「宝箱」
+            if (!(liz && !lizTemp && f == lizF && room == lizR) && Random.value < (sense ? .3f : .12f))   // 隠し扉：見た目はふつうの「戦闘」か「宝箱」
             {
                 var sd = new Door { t = "secret", v = Random.Range(0, 6) };
                 if (Random.value < .5f) sd.dg = "battle"; else { sd.dg = "chest"; sd.r = CrankPick(5); sd.c = CrankC(sd.r); }
                 if (L.Count >= 3) L[Random.Range(0, L.Count)] = sd; else L.Insert(Random.Range(0, L.Count + 1), sd);
             }
+            if (lum && !lumTemp && !Party.Joined.Contains("lum") && f == lumF && room == 1) L[0] = new Door { t = "lum" };
+            if (liz && !lizTemp && !Party.Joined.Contains("liz") && f == lizF && room == lizR) L[L.Count - 1] = new Door { t = "liz" };
             if (hidden && !hiddenDone && Last && room == RPF - 1) L[0] = new Door { t = "hidden" };
             return doors = L.Take(3).ToList();
         }
@@ -136,7 +146,7 @@ namespace Sereness
         /// <summary>扉を開ける。戦闘なら kind（null/strong/boss/hidden）を返す。それ以外は got に結果を入れて msgTitle を返す</summary>
         public string Choose(int i, out string battle)
         {
-            battle = null; got.Clear();
+            battle = null; got.Clear(); join = null;
             var d = Doors()[i]; doors = null;
             if (d.t != "stairs" && d.t != "boss") room++;
             switch (d.t)
@@ -158,13 +168,66 @@ namespace Sereness
                         if (r < .8f) { foreach (var id in Party.Members) { var c = Party.Get(id); c.hp = Mathf.Max(1, c.hp - Mathf.RoundToInt(Party.StatOf(id).hp * .15f)); } got.Add("床が崩れた！ パーティーのHPが減った…"); return "罠だ！"; }
                         battle = "rand"; return null;
                     }
+                case "lum":
+                    join = "lum";
+                    got.Add("薄暗い部屋で、人形を抱いた少女を見つけた。\n？？？「……あなたたち……誰……？」");
+                    got.Add("事情を話すと、少女は少しずつ警戒を解いた。名前はルミナ。過去の記憶をなくしていて、覚えているのは腕の中の人形「オフィーリア」の名前だけだという。\n――そのとき、止まっていた歯車が突然動き出した！");
+                    return "止まった時計と忘れられた少女";
+                case "liz":
+                case "secret" when liz && !lizTemp && !Party.Joined.Contains("liz"):
+                    join = "liz";
+                    got.Add("？？？「あら……先客がいたのね。ふふっ、私を信用していいのかしら？」");
+                    got.Add("宝物を探していた怪盗リゼットと出会った。目的が同じなので、しばらく一緒に行くことに！\n（このダンジョンをクリアすると正式に仲間になります）");
+                    return "怪盗と秘密の宝物";
                 case "secret":
                     got.Add(d.dg == "battle" ? "魔物の気配……と思って身構えたが、聞こえていたのは壁のすき間を抜ける風の音だった。壁を押してみると、奥へと続く隠し部屋が現れた！"
                         : d.dg == "chest" ? "宝箱に手をかけた瞬間、カチッと音がして、うしろの壁がゆっくり動き出した！ 宝箱はただの仕掛けで、本当の入口は壁の奥にあった。" : "ずれた壁の模様を押すと、ほこりっぽい小さな部屋が現れた。");
+                    {
+                        var who = Party.Members.Contains("liz") ? "liz" : Party.Members[Random.Range(0, Party.Members.Count)];
+                        if (Say.TryGetValue(who, out var sl)) got.Add($"{Db.Chars[who].name}「{sl[Random.Range(0, sl.Length)]}」");
+                    }
                     var g7 = ChestRank(7); got.Add("紅玉の宝箱を見つけた！ " + string.Join("、", g7) + "を手に入れた！");
                     return "隠し部屋";
             }
             return null;
+        }
+
+        static readonly Dictionary<string, string[]> Say = new Dictionary<string, string[]>
+        {
+            { "liz", new[] { "ほらね、光ってる扉には何かあるって言ったでしょ？♡", "こういう部屋を見つけるのが、怪盗のお仕事なの♡", "誰にも見つからずに眠ってたのね……ふふっ、いただくわ♡" } },
+            { "eri", new[] { "わあ……！ こんな所に部屋があったなんて！" } }, { "ana", new[] { "壁の向こうに部屋が……誰が作ったのでしょう？" } },
+            { "p01", new[] { "へえ、隠し部屋か。こういうの、嫌いじゃないぜ。" } }, { "lum", new[] { "……ひみつの、おへや……" } },
+        };
+
+        /// <summary>出会った仲間を一時的にパーティへ（3人いれば最後の1人と入れかえ）</summary>
+        public void TempJoin(string id)
+        {
+            if (id == "liz") lizTemp = true; else lumTemp = true;
+            var c = Party.Get(id); c.hp = Party.StatOf(id).hp;
+            if (!Party.Members.Contains(id))
+            {
+                if (Party.Members.Count < Party.PartyMax) Party.Members.Add(id);
+                else { var sw = Party.Members[Party.Members.Count - 1]; if (id == "liz") lizSwap = sw; else lumSwap = sw; Party.Members[Party.Members.Count - 1] = id; }
+            }
+        }
+        /// <summary>一時加入のままダンジョンを出たら離脱</summary>
+        public void Leave()
+        {
+            foreach (var id in new[] { "liz", "lum" })
+            {
+                bool tmp = id == "liz" ? lizTemp : lumTemp; if (!tmp || Party.Joined.Contains(id)) continue;
+                var sw = id == "liz" ? lizSwap : lumSwap; int i = Party.Members.IndexOf(id);
+                if (i >= 0) { if (sw != null && !Party.Members.Contains(sw)) Party.Members[i] = sw; else Party.Members.RemoveAt(i); }
+                if (id == "liz") lizTemp = false; else lumTemp = false;
+            }
+            if (Party.Members.Count == 0) Party.Members.Add("eri");
+        }
+        /// <summary>途中加入：パーティの最高レベルまで育った状態で加わる（ステラ）</summary>
+        public static void JoinLv(string id)
+        {
+            int t = Math.Min(999, Math.Max(1, Party.Members.Where(x => x != id).Select(x => Party.Get(x).lv).DefaultIfEmpty(1).Max()));
+            var c = Party.Get(id); for (int n = 0; c.lv < t && n < 999; n++) Party.LvUp(id);
+            c.hp = Party.StatOf(id).hp; c.ki = 0; Party.PasFix(id);
         }
 
         int Ilv => J.I(A, "bossLv", J.L(J.G(A, "bosses")).Count > 0 ? J.I(J.L(J.G(A, "bosses"))[0], "lv", 5) : 5) + f;
@@ -274,6 +337,12 @@ namespace Sereness
                 if (rec.Total >= nn && !rec.laps.Contains(key)) { rec.laps.Add(key); var oo = new List<string>(); Give(kk, vv, oo); o.Add($"クリア{nn}回達成：{string.Join("、", oo)}"); }
             }
             SaveRec(id, rec);
+            // 仲間の正式加入
+            joined.Clear();
+            if (lizTemp && !Party.Joined.Contains("liz")) { Party.Joined.Add("liz"); joined.Add("liz"); }
+            if (lumTemp && !Party.Joined.Contains("lum")) { Party.Joined.Add("lum"); joined.Add("lum"); }
+            if (id == 17 && !Party.Joined.Contains("stella")) { Party.Joined.Add("stella"); JoinLv("stella"); joined.Add("stella"); }
+            if (firstNow) Talk.Queue("clear", id);
             return o;
         }
         /// <summary>隠しボスを倒した</summary>

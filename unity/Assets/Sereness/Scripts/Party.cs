@@ -34,9 +34,9 @@ namespace Sereness
             get => PlayerPrefs.GetInt("sereness.coins", 1000);
             set { PlayerPrefs.SetInt("sereness.coins", Mathf.Max(0, value)); PlayerPrefs.Save(); }
         }
-        public static int Herb = 3, HHerb = 0, Esc = 0;   // やくそう・上やくそう・脱出の羽
+        public static int Herb = 3, HHerb = 0, Esc = 1;   // やくそう・上やくそう・脱出の羽
         /// <summary>持っている決まった装備（id → 数）とランダム装備</summary>
-        public static readonly Dictionary<string, int> Eq = new Dictionary<string, int>();
+        public static readonly Dictionary<string, int> Eq = new Dictionary<string, int> { { "tsword", 1 }, { "leather", 1 } };   // 最初の装備
         public static readonly Dictionary<string, Gear> Gear = new Dictionary<string, Gear>();
         public const int KiMax = 100, KiTurn = 10, KiCharge = 35, HerbHeal = 40;
 

@@ -32,4 +32,14 @@ Console.WriteLine($"win {wins} lose {loses} err {errs}");
    bool crit=Party.Pas("eri","crit");var ch=Party.EqChoices("ana","w").Any(e=>e.key=="mithril");
    Console.WriteLine($"装備 攻{s0.atk}→{s1.atk}（ミスリル+13×攻撃アップ） 会心(装備)={crit} アナの候補に残る={ch} パッシブ{Party.PasLearned("eri").Count}個 コスト{Party.PasUsed("eri")}/{c.pcap}");
    Party.Equip("eri","w",null);Console.WriteLine($"外すと 攻{Party.StatOf("eri").atk}");}
+  {// 仲間の加入と会話
+   int lizMeet=0,lumMeet=0,joinedN=0;Party.Joined=new[]{"eri","ana","p01"}.ToList();Party.Members=new[]{"eri","ana","p01"}.ToList();
+   for(int r=0;r<60&&!(Party.Joined.Contains("liz")&&Party.Joined.Contains("lum")&&Party.Joined.Contains("stella"));r++){int ai=new[]{2,16,0,1}[r%4];Party.HealAll();var g=Dungeon.Enter(ai,0);
+    for(int step=0;step<400;step++){var ds=g.Doors();int pick=ds.FindIndex(d=>d.t=="liz"||d.t=="lum");if(pick<0)pick=UnityEngine.Random.Range(0,ds.Count);
+     var t=g.Choose(pick,out var bk);if(g.join=="liz"){lizMeet++;g.TempJoin("liz");}if(g.join=="lum"){lumMeet++;g.TempJoin("lum");bk="rand";}
+     if(bk!=null){var b=Battle.Start(ai,bk=="rand"?null:bk,1,g);for(int q=0;q<600&&(b.phase=="pick"||b.phase=="run");q++){if(b.phase=="pick"){b.AutoPick();b.Go();}else b.Step();}
+      if(b.phase!="win"){g.Leave();break;}if(bk=="boss"){g.Clear(out var un,out var fn);joinedN+=g.joined.Count;break;}}}
+    if(Party.Members.Count>3||Party.Members.Distinct().Count()!=Party.Members.Count)Console.WriteLine("パーティがおかしい "+string.Join(",",Party.Members));}
+   var stl=Party.Get("stella");Console.WriteLine($"出会い リゼット{lizMeet} ルミナ{lumMeet} 正式加入{joinedN} 仲間={string.Join(",",Party.Joined)} ステラLv{stl.lv}");
+   int talks=0;var L=Talk.Check("kingdom");while(L!=null){talks++;L=Talk.Check("kingdom");}var e=Talk.Find("enter",3);Console.WriteLine($"ワールドの会話 {talks}件 時計塔に入ったとき={(e==null?"なし":e[0].who+"「"+e[0].text+"」")}");}
   var any=Party.Gear.Values.First();Console.WriteLine("例 "+any.rar+" "+any.nm+" "+Dungeon.GearStat(any));}var c0=Party.Get("eri");Console.WriteLine($"eri lv {c0.lv} skills {Party.Skills("eri").Count}");}}
