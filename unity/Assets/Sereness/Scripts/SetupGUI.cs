@@ -40,7 +40,7 @@ namespace Sereness
             {
                 float cw = (lp.width - 36) / 2, rh = 58;
                 var area = new Rect(lp.x + 8, lp.y + 36, lp.width - 16, lp.height - 92);
-                scroll = GUI.BeginScrollView(area, scroll, new Rect(0, 0, area.width - 18, Mathf.Ceil(L.Count / 2f) * (rh + 8)));
+                scroll = Ui.Scroll(area, scroll, new Rect(0, 0, area.width - 18, Mathf.Ceil(L.Count / 2f) * (rh + 8)));
                 for (int i = 0; i < L.Count; i++)
                 {
                     var d = L[i]; var pr = d.Problems(); bool on = d == sel;
@@ -48,7 +48,7 @@ namespace Sereness
                     Ui.Box(r, on ? new Color(0.45f, 0.28f, 0.1f) : new Color(0.18f, 0.1f, 0.28f), on ? new Color(1f, 0.85f, 0.4f) : new Color(1, 1, 1, 0.2f), on ? 2 : 1);
                     Ui.Text(new Rect(r.x + 10, r.y + 4, r.width - 20, 22), d.name, 14, pr.Count == 0 ? Color.white : new Color(1, 1, 1, 0.5f), TextAnchor.MiddleLeft, false);
                     Ui.Text(new Rect(r.x + 10, r.y + 28, r.width - 20, 24), pr.Count == 0 ? $"{d.Size}枚" + (d.EvoSize > 0 ? $"・進化{d.EvoSize}枚" : "") : pr[0], 10, pr.Count == 0 ? Ui.Gold2 : new Color(1f, 0.7f, 0.6f), TextAnchor.MiddleLeft, false);
-                    if (pr.Count == 0 && GUI.Button(r, GUIContent.none, GUIStyle.none)) { DeckStore.Active = i; DeckStore.Save(); }
+                    if (pr.Count == 0 && Ui.Hit(r)) { DeckStore.Active = i; DeckStore.Save(); }
                 }
                 GUI.EndScrollView();
                 if (sel == null) Ui.Text(new Rect(lp.x + 12, lp.yMax - 84, lp.width - 24, 24), "40枚そろったデッキだけ対戦に使えます。", 11, new Color(1f, 0.75f, 0.6f), TextAnchor.MiddleLeft, false);

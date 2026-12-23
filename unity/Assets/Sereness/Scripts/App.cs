@@ -25,7 +25,11 @@ namespace Sereness
         {
             I = this;
             Application.targetFrameRate = 60;
-            Screen.orientation = ScreenOrientation.LandscapeLeft;
+            // 横画面だけ（左右どちら向きでも回る）
+            Screen.autorotateToPortrait = false; Screen.autorotateToPortraitUpsideDown = false;
+            Screen.autorotateToLandscapeLeft = true; Screen.autorotateToLandscapeRight = true;
+            Screen.orientation = ScreenOrientation.AutoRotation;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;   // 遊んでいる間は画面を暗くしない
             if (Camera.main == null)
             {
                 var cam = new GameObject("Camera").AddComponent<Camera>();
@@ -118,7 +122,7 @@ namespace Sereness
             Ui.Text(new Rect(0, Ui.H - 124, Ui.W, 34), TnName(id), 24, Color.white, TextAnchor.MiddleCenter);
             Ui.Text(new Rect(Ui.W * 0.2f, Ui.H - 88, Ui.W * 0.6f, 44), TnDesc(id), 12, new Color(1, 1, 1, 0.85f), TextAnchor.MiddleCenter);
             Ui.Text(new Rect(0, Ui.H - 36, Ui.W, 24), "キャラクター選択に追加されました（押して閉じる）", 11, Ui.Gold2, TextAnchor.MiddleCenter, false);
-            if (GUI.Button(new Rect(0, 0, Ui.W, Ui.H), GUIContent.none, GUIStyle.none)) TnUnlock.NewQueue.RemoveAt(0);
+            if (Ui.Hit(new Rect(0, 0, Ui.W, Ui.H))) TnUnlock.NewQueue.RemoveAt(0);
         }
 
         // ---- タイトル ----
@@ -183,7 +187,7 @@ namespace Sereness
             }
             // 2段目の左：レベル（押すとプロフィール）・ジェム・コイン
             var lr = new Rect(8, y + 34, 96, 30); LvChip(lr);
-            if (!Ui.Block && GUI.Button(lr, GUIContent.none, GUIStyle.none)) { PlayBgm("select"); ProfileStart(); }
+            if (!Ui.Block && Ui.Hit(lr)) { PlayBgm("select"); ProfileStart(); }
             GemChip(new Rect(110, y + 34, 140, 30));
             Ui.Box(new Rect(256, y + 34, 130, 30), new Color(0.12f, 0.08f, 0.2f, 0.85f), Ui.Gold, 1);
             Ui.Text(new Rect(256, y + 34, 130, 30), $"{Party.Coins:N0} コイン", 12, Ui.Gold2, TextAnchor.MiddleCenter, false);
@@ -193,7 +197,7 @@ namespace Sereness
                 {
                     var hr = new Rect(r.x + r.width * h.x1 / 100, r.y + r.height * h.y1 / 100, r.width * (h.x2 - h.x1) / 100, r.height * (h.y2 - h.y1) / 100);
                     if (hr.Contains(Event.current.mousePosition)) Ui.Fill(hr, new Color(1, 1, 1, 0.08f));
-                    if (GUI.Button(hr, GUIContent.none, GUIStyle.none)) TitleGo(h.go, h.label);
+                    if (Ui.Hit(hr)) TitleGo(h.go, h.label);
                 }
             }
             Ui.Block = false;
@@ -220,7 +224,7 @@ namespace Sereness
                 Ui.TopCrop(new Rect(x + 3, y + 3, cw - 6, ch - 46), Img.Get(c.BustImg()));
                 Ui.Text(new Rect(x, y + ch - 42, cw, 22), c.name, 15, Color.white, TextAnchor.MiddleCenter);
                 Ui.Text(new Rect(x, y + ch - 22, cw, 18), $"技 {c.skills.Count}・パッシブ {c.passives.Count}", 10, Ui.Gold2, TextAnchor.MiddleCenter);
-                if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { selChar = id; Go("char"); }
+                if (Ui.Hit(r)) { selChar = id; Go("char"); }
                 n++;
             }
             Ui.Text(new Rect(16, Ui.H - 56, Ui.W - 32, 50),
@@ -243,7 +247,7 @@ namespace Sereness
             var area = new Rect(lw + 16, 52, Ui.W - lw - 28, Ui.H - 64);
             Ui.Box(area, Ui.Panel, Ui.Gold);
             float rowH = 44, total = (c.skills.Count + c.passives.Count + 2) * rowH;
-            scroll = GUI.BeginScrollView(new Rect(area.x + 4, area.y + 4, area.width - 8, area.height - 8), scroll, new Rect(0, 0, area.width - 24, total));
+            scroll = Ui.Scroll(new Rect(area.x + 4, area.y + 4, area.width - 8, area.height - 8), scroll, new Rect(0, 0, area.width - 24, total));
             float y = 0, iw = area.width - 24;
             Ui.Text(new Rect(6, y, iw, rowH), $"固有（技） {c.skills.Count}種類", 15, Ui.Gold2, TextAnchor.MiddleLeft); y += rowH;
             foreach (var s in c.skills)

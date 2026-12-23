@@ -58,7 +58,7 @@ namespace Sereness
             Ui.Text(new Rect(box.x + 22, box.y + 20, box.width - 44, box.height - 44), l.text, 17, l.who == "nar" && l.name == "" ? new Color(0.85f, 0.85f, 0.95f) : Color.white);
             Ui.Text(new Rect(box.x, box.yMax - 24, box.width - 16, 20), $"{evI + 1} / {evL.Count}　押して次へ", 10, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleRight, false);
             if (Ui.Button(new Rect(W - 130, 10, 120, 32), evBack != null ? "閉じる" : "スキップ ▶▶", 12, new Color(0.25f, 0.18f, 0.35f))) { EvEnd(); return; }
-            if (GUI.Button(new Rect(0, 48, W, H - 48), GUIContent.none, GUIStyle.none)) { evI++; if (evI >= evL.Count) EvEnd(); }
+            if (Ui.Hit(new Rect(0, 48, W, H - 48))) { evI++; if (evI >= evL.Count) EvEnd(); }
         }
 
         void DrawSide(Rect r, string cid, string ex, bool talk)
@@ -102,7 +102,7 @@ namespace Sereness
             // 左：キャラの一覧
             var area = new Rect(12, 92, 360, H - 100);
             int cols = 6; float gap = 4, cs = (area.width - 18 - (cols - 1) * gap) / cols;
-            galScroll = GUI.BeginScrollView(area, galScroll, new Rect(0, 0, area.width - 18, Mathf.Ceil(ids.Count / (float)cols) * (cs + gap)));
+            galScroll = Ui.Scroll(area, galScroll, new Rect(0, 0, area.width - 18, Mathf.Ceil(ids.Count / (float)cols) * (cs + gap)));
             for (int i = 0; i < ids.Count; i++)
             {
                 var id = ids[i]; bool u = TnUnlock.Has(id);
@@ -112,7 +112,7 @@ namespace Sereness
                 if (u) Ui.Cover(ir, TnIcon(id)); else { Ui.Fill(ir, new Color(0.06f, 0.05f, 0.1f)); Ui.Text(r, "？", 20, new Color(1, 1, 1, 0.4f), TextAnchor.MiddleCenter, false); }
                 int k = TnStory.DiffKeys.Count(d => TnUnlock.Won(id, d));
                 if (k > 0) Ui.Text(new Rect(r.x, r.yMax - 16, r.width - 3, 15), "★" + k, 10, Ui.Gold2, TextAnchor.MiddleRight);
-                if (GUI.Button(r, GUIContent.none, GUIStyle.none)) galSel = id;
+                if (Ui.Hit(r)) galSel = id;
             }
             GUI.EndScrollView();
             // 右：くわしく

@@ -54,7 +54,7 @@ namespace Sereness
                     Ui.Text(new Rect(r.x, r.y + 96, r.width, 18), $"{s0 + 1}〜{s0 + 10}階・{FcDiffs[Tower.Floors[s0].diff].name}", 10, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleCenter, false);
                     Ui.Text(new Rect(r.x, r.y + 116, r.width, 20), cl == 10 ? "制覇" : op ? $"クリア {cl}/10" : "未解放", 12, cl == 10 ? Ui.Gold2 : Color.white, TextAnchor.MiddleCenter, false);
                     if (op) Ui.Text(new Rect(r.x + 6, r.yMax - 40, r.width - 12, 36), $"{Tower.Bosses[s0 + 5].name}・{Tower.Bosses[s0 + 10].name}", 9, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleCenter);
-                    if (op && GUI.Button(r, GUIContent.none, GUIStyle.none)) { twArea = A.id; twSel = Mathf.Clamp(next, s0 + 1, s0 + 10); }
+                    if (op && Ui.Hit(r)) { twArea = A.id; twSel = Mathf.Clamp(next, s0 + 1, s0 + 10); }
                 }
                 return;
             }
@@ -75,7 +75,7 @@ namespace Sereness
                 if (op) Ui.Cover(ic, TwIcon(f)); else Ui.Fill(ic, new Color(0, 0, 0, 0.4f));
                 Ui.Text(new Rect(ic.xMax + 8, r.y, r.width - ic.xMax - 50 + r.x, r.height), (op ? TwName(f) : "？？？") + (F.type != "normal" ? $"　<size=9><color=#ff9aa8>{Tower.TypeName[F.type]}</color></size>" : ""), 12, Color.white, TextAnchor.MiddleLeft, false);
                 Ui.Text(new Rect(r.xMax - 36, r.y, 30, r.height), !op ? "－" : done ? (all ? "★" : "✓") : "▶", 14, done ? Ui.Gold2 : Color.white, TextAnchor.MiddleCenter, false);
-                if (GUI.Button(r, GUIContent.none, GUIStyle.none)) twSel = f;
+                if (Ui.Hit(r)) twSel = f;
             }
             // 右：情報
             var S = Tower.Floors[twSel - 1]; bool open = Tower.Open(twSel); Tower.Bosses.TryGetValue(twSel, out var boss);
@@ -149,7 +149,7 @@ namespace Sereness
             Ui.Text(new Rect(0, 116 + s, Ui.W, 34), TwName(twF), 24, Color.white, TextAnchor.MiddleCenter);
             Ui.Text(new Rect(0, 150 + s, Ui.W, 22), $"マスターHP {F.hp}　" + string.Join("　", F.ab.Select(a => $"「{Tower.AbName(a)}」")), 13, Ui.Gold2, TextAnchor.MiddleCenter, false);
             Ui.Text(new Rect(0, Ui.H - 28, Ui.W, 20), "押すとスキップ", 10, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleCenter, false);
-            if (twVsT <= 0 || GUI.Button(new Rect(0, 0, Ui.W, Ui.H), GUIContent.none, GUIStyle.none)) TowerFight();
+            if (twVsT <= 0 || Ui.Hit(new Rect(0, 0, Ui.W, Ui.H))) TowerFight();
         }
 
         void TowerOverGUI()

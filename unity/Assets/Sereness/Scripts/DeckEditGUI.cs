@@ -185,7 +185,7 @@ namespace Sereness
                 if (r.xMax < 0 || r.x > row.width) continue;
                 DrawCard(r, d);
                 Ui.Fill(new Rect(r.x - 2, r.y - 4, 22, 14), new Color(0.98f, 0.85f, 0.45f)); Ui.Text(new Rect(r.x - 2, r.y - 4, 22, 14), "×" + box[d.id], 9, new Color(0.2f, 0.1f, 0.05f), TextAnchor.MiddleCenter, false);
-                if (!over && GUI.Button(r, GUIContent.none, GUIStyle.none)) edZoom = d;
+                if (!over && Ui.Hit(r)) edZoom = d;
             }
             if (inDeck.Count == 0) Ui.Text(new Rect(0, 10, row.width, dch - 10), "下のカード一覧の「＋」で、ここにカードを入れてください。", 11, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleCenter);
             GUI.EndGroup();
@@ -214,7 +214,7 @@ namespace Sereness
             var area = new Rect(panel.x + 4, py, panel.width - 8, panel.yMax - py - 4);
             int cols = Mathf.Max(3, Mathf.FloorToInt((area.width - 16 + 6) / (96 + 6)));
             float cw = (area.width - 16 - (cols - 1) * 6) / cols, ch = cw * 1.45f, cellH = ch + 26;
-            edScroll = GUI.BeginScrollView(area, edScroll, new Rect(0, 0, area.width - 16, Mathf.Max(area.height, Mathf.Ceil(list.Count / (float)cols) * cellH + 4)));
+            edScroll = Ui.Scroll(area, edScroll, new Rect(0, 0, area.width - 16, Mathf.Max(area.height, Mathf.Ceil(list.Count / (float)cols) * cellH + 4)));
             int first = Mathf.Max(0, Mathf.FloorToInt(edScroll.y / cellH) * cols), last = Mathf.Min(list.Count, first + (Mathf.CeilToInt(area.height / cellH) + 1) * cols);
             for (int i = first; i < last; i++)
             {
@@ -222,7 +222,7 @@ namespace Sereness
                 int n = InDeck(d), own = Collection.Owned(d.id);
                 DrawCard(r, d, null, 0, false, n > 0);
                 if (n > 0) { Ui.Fill(new Rect(r.x - 2, r.y - 4, 24, 15), new Color(0.98f, 0.85f, 0.45f)); Ui.Text(new Rect(r.x - 2, r.y - 4, 24, 15), "×" + n, 10, new Color(0.2f, 0.1f, 0.05f), TextAnchor.MiddleCenter, false); }
-                if (!over && GUI.Button(r, GUIContent.none, GUIStyle.none)) edZoom = d;
+                if (!over && Ui.Hit(r)) edZoom = d;
                 float by = r.yMax + 3, bw = 26;
                 if (Ui.Button(new Rect(r.x, by, bw, 20), "−", 13, new Color(0.2f, 0.11f, 0.3f), n > 0)) Sub(d);
                 Ui.Text(new Rect(r.x + bw, by, cw - bw * 2, 20), $"{n}/{own}", 10, Color.white, TextAnchor.MiddleCenter, false);

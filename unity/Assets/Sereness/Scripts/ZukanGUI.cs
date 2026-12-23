@@ -88,7 +88,7 @@ namespace Sereness
             var ga = new Rect(area.x, area.y + 20, area.width, area.height - 20);
             int cols = Mathf.Max(4, Mathf.FloorToInt((ga.width - 16 + 8) / (100 + 8)));
             float cw = (ga.width - 16 - (cols - 1) * 8) / cols, ch = cw * 1.45f, cellH = ch + 22;
-            zkScroll = GUI.BeginScrollView(ga, zkScroll, new Rect(0, 0, ga.width - 16, Mathf.Max(ga.height, Mathf.Ceil(list.Count / (float)cols) * cellH + 4)));
+            zkScroll = Ui.Scroll(ga, zkScroll, new Rect(0, 0, ga.width - 16, Mathf.Max(ga.height, Mathf.Ceil(list.Count / (float)cols) * cellH + 4)));
             int first = Mathf.Max(0, Mathf.FloorToInt(zkScroll.y / cellH) * cols), last = Mathf.Min(list.Count, first + (Mathf.CeilToInt(ga.height / cellH) + 1) * cols);
             for (int i = first; i < last; i++)
             {
@@ -103,7 +103,7 @@ namespace Sereness
                 }
                 DrawCard(r, d, null, 0, own == 0);
                 Ui.Text(new Rect(r.x, r.yMax + 2, r.width, 16), own > 0 ? $"No.{no:000}　×{own}" : $"No.{no:000}　未入手", 10, own > 0 ? Color.white : new Color(1, 1, 1, 0.5f), TextAnchor.MiddleCenter, false);
-                if (!over && GUI.Button(r, GUIContent.none, GUIStyle.none)) zkZoom = d;
+                if (!over && Ui.Hit(r)) zkZoom = d;
             }
             if (list.Count == 0) Ui.Text(new Rect(0, 30, ga.width - 16, 40), zkOwnedOnly && got == 0 ? "まだカードを持っていません。パックショップでパックを開けましょう。" : "条件に合うカードはありません", 12, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleCenter);
             GUI.EndScrollView();

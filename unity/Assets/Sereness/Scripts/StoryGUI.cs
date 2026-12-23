@@ -120,7 +120,7 @@ namespace Sereness
             { NewStory(stSel); PlayBgm("select"); EvStart("intro", st.cid, null, 0, FcDiffs[st.diff].k, () => Go("story")); }
             var area = new Rect(info.xMax + 10, 52, Ui.W - info.xMax - 18, Ui.H - 60);
             int cols = 8; float gap = 6, cw = (area.width - 18 - (cols - 1) * gap) / cols;
-            scroll = GUI.BeginScrollView(area, scroll, new Rect(0, 0, area.width - 18, Mathf.Ceil(L.Count / (float)cols) * (cw + gap)));
+            scroll = Ui.Scroll(area, scroll, new Rect(0, 0, area.width - 18, Mathf.Ceil(L.Count / (float)cols) * (cw + gap)));
             for (int i = 0; i < L.Count; i++)
             {
                 var id = J.Str(J.L(L[i])[0]);
@@ -128,7 +128,7 @@ namespace Sereness
                 Ui.Box(r, new Color(0.1f, 0.08f, 0.22f), id == stSel ? new Color(1f, 0.85f, 0.4f) : new Color(Ui.Gold.r, Ui.Gold.g, Ui.Gold.b, 0.5f), id == stSel ? 2.5f : 1);
                 if (TnUnlock.Has(id)) Portrait(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), id);
                 else { Ui.Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), new Color(0.08f, 0.06f, 0.12f)); Ui.Text(r, "？", Mathf.RoundToInt(cw * 0.3f), new Color(1, 1, 1, 0.45f), TextAnchor.MiddleCenter, false); }
-                if (GUI.Button(r, GUIContent.none, GUIStyle.none)) stSel = id;
+                if (Ui.Hit(r)) stSel = id;
             }
             GUI.EndScrollView();
         }
@@ -194,7 +194,7 @@ namespace Sereness
             Ui.Text(new Rect(0, Ui.H * 0.4f, Ui.W, 90), "VS", 72, new Color(1f, 0.85f, 0.35f, t), TextAnchor.MiddleCenter);
             Ui.Text(new Rect(Ui.W * 0.12f, Ui.H * 0.16f + ph + 4, pw, 28), TnName(st.cid), 18, Color.white, TextAnchor.MiddleCenter);
             Ui.Text(new Rect(Ui.W - Ui.W * 0.12f - pw, Ui.H * 0.16f + ph + 4, pw, 28), TnName(o), 18, Color.white, TextAnchor.MiddleCenter);
-            if (stVsT <= 0 || GUI.Button(new Rect(0, 0, Ui.W, Ui.H), GUIContent.none, GUIStyle.none)) StoryFight();
+            if (stVsT <= 0 || Ui.Hit(new Rect(0, 0, Ui.W, Ui.H))) StoryFight();
         }
 
         void StoryFight()

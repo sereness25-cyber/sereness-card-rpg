@@ -167,7 +167,7 @@ namespace Sereness
                 Ui.Fill(new Rect(opBar.x - 3, opBar.y - 3, opBar.width + 6, opBar.height + 6), new Color(1f, 0.85f, 0.35f, 0.4f + 0.3f * Mathf.Sin(Time.time * 6)));
                 MasterBar(opBar, op, 1, g);
                 Ui.Text(new Rect(opBar.x, opBar.yMax - 16, opBar.width - 6, 14), "ここを押してマスターを攻撃", 9, new Color(1f, 0.9f, 0.5f), TextAnchor.MiddleRight, false);
-                if (!over && GUI.Button(opBar, GUIContent.none, GUIStyle.none)) { g.Attack(0, tAtk, null); tAtk = null; }
+                if (!over && Ui.Hit(opBar)) { g.Attack(0, tAtk, null); tAtk = null; }
             }
 
             // ---- 真ん中：相手の場・自分の場・手札 ----
@@ -188,7 +188,7 @@ namespace Sereness
                 bool isT = targets != null && targets.Contains(x);
                 DrawCard(rr, x.D, x, 1, false, isT);
                 UnitPop(x, rr);
-                if (!over && GUI.Button(rr, GUIContent.none, GUIStyle.none))
+                if (!over && Ui.Hit(rr))
                 {
                     if (isT) { g.Attack(0, tAtk, x); tAtk = null; }
                     else { tZoomU = x; tZoomOwner = 1; }
@@ -205,7 +205,7 @@ namespace Sereness
                 bool eqT = tEquipPick && tSel != null && g.EquipOk(0, tSel, x);
                 DrawCard(rr, x.D, x, 0, myTurn && g.phase == "battle" && !canA, canA || eqT || tAtk == x);
                 UnitPop(x, rr);
-                if (!over && GUI.Button(rr, GUIContent.none, GUIStyle.none))
+                if (!over && Ui.Hit(rr))
                 {
                     if (eqT && tSel != null) { g.Play(0, tSel, x); tSel = null; tEquipPick = false; }
                     else if (canA) tAtk = tAtk == x ? null : x;
@@ -224,7 +224,7 @@ namespace Sereness
                 var r = new Rect(hx0 + i * step, handTop + 2 + (tSel == c ? -14 : 0), hw, hh);
                 bool can = myTurn && g.WhyNot(0, c) == "";
                 DrawCard(r, c.D, null, 0, myTurn && !can, tSel == c);
-                if (!over && GUI.Button(r, GUIContent.none, GUIStyle.none)) { tSel = tSel == c ? null : c; tEquipPick = false; tAtk = null; }
+                if (!over && Ui.Hit(r)) { tSel = tSel == c ? null : c; tEquipPick = false; tAtk = null; }
             }
 
             // ---- 右の列：操作ボタン ----
@@ -309,7 +309,7 @@ namespace Sereness
                 var s = pl.sys[i];
                 Ui.Box(c, new Color(0.25f, 0.4f, 0.55f, 0.95f), Ui.Gold, 1);
                 Ui.Text(new Rect(c.x + 3, c.y, c.width - 6, c.height), s.D.name.Replace("時計塔の", "").Replace("童話 ", ""), 9, Color.white, TextAnchor.MiddleCenter, false);
-                if (!over && GUI.Button(c, GUIContent.none, GUIStyle.none)) tZoom = s;
+                if (!over && Ui.Hit(c)) tZoom = s;
             }
         }
 
@@ -331,7 +331,7 @@ namespace Sereness
             float cw = 96, chh = cw * 1.45f, gap = 10;
             int cols = Mathf.Max(1, Mathf.FloorToInt((area.width - 18 + gap) / (cw + gap)));
             float contentH = cards ? Mathf.Ceil(k.opts.Count / (float)cols) * (chh + gap) : k.opts.Count * 48;
-            tPickScroll = GUI.BeginScrollView(area, tPickScroll, new Rect(0, 0, area.width - 18, Mathf.Max(area.height, contentH)));
+            tPickScroll = Ui.Scroll(area, tPickScroll, new Rect(0, 0, area.width - 18, Mathf.Max(area.height, contentH)));
             for (int i = 0; i < k.opts.Count; i++)
             {
                 var o = k.opts[i]; bool on = tPickSel.Contains(o);
@@ -346,7 +346,7 @@ namespace Sereness
                     Ui.Text(new Rect(r.x + 8, r.y, r.width - 16, r.height), o.ToString(), 13, Color.white, TextAnchor.MiddleLeft, false);
                 }
                 if (o is TUnit u2 && g.Owner(u2) == 1) Ui.Text(new Rect(r.x, r.yMax - 14, r.width, 12), "相手", 9, new Color(1f, 0.6f, 0.6f), TextAnchor.MiddleCenter, false);
-                if (GUI.Button(r, GUIContent.none, GUIStyle.none))
+                if (Ui.Hit(r))
                 {
                     if (on) tPickSel.Remove(o);
                     else if (k.max <= 1) { tPickSel.Clear(); tPickSel.Add(o); }
@@ -394,7 +394,7 @@ namespace Sereness
         {
             Dialog(out var inner, "対戦の履歴");
             var L = tg.log; float rowH = 22;
-            tLogScroll = GUI.BeginScrollView(new Rect(inner.x, inner.y, inner.width, inner.height - 50), tLogScroll, new Rect(0, 0, inner.width - 18, L.Count * rowH));
+            tLogScroll = Ui.Scroll(new Rect(inner.x, inner.y, inner.width, inner.height - 50), tLogScroll, new Rect(0, 0, inner.width - 18, L.Count * rowH));
             for (int i = 0; i < L.Count; i++) Ui.Text(new Rect(0, i * rowH, inner.width - 18, rowH), L[i], 10, L[i].StartsWith("#") ? Ui.Gold2 : Color.white, TextAnchor.MiddleLeft, false);
             GUI.EndScrollView();
             if (Ui.Button(new Rect(inner.x, inner.yMax - 42, inner.width, 38), "閉じる", 13, new Color(0.3f, 0.3f, 0.4f))) tLog = false;
@@ -443,7 +443,7 @@ namespace Sereness
                     Ui.Fill(new Rect(r.x, r.center.y - 16, r.width, 32), new Color(0.75f, 0.2f, 0.3f, 0.9f));
                     Ui.Text(new Rect(r.x, r.center.y - 16, r.width, 32), "交換する", 14, Color.white, TextAnchor.MiddleCenter, false);
                 }
-                if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { if (m) tMull.Remove(c); else tMull.Add(c); }
+                if (Ui.Hit(r)) { if (m) tMull.Remove(c); else tMull.Add(c); }
             }
             if (Ui.Button(new Rect(Ui.W / 2 - 160, Ui.H - 70, 320, 54), tMull.Count > 0 ? $"{tMull.Count}枚交換して開始" : "この手札で開始", 17, new Color(0.75f, 0.2f, 0.3f)))
             {

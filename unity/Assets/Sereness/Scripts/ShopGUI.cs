@@ -143,7 +143,7 @@ namespace Sereness
                 Ui.Fill(new Rect(pr.x + pr.width * k, pr.y, pr.width * 0.12f, pr.height), new Color(1, 1, 1, 0.08f));
                 Ui.Text(new Rect(0, Ui.H - 92, Ui.W, 28), "パックを押して開ける", 16, Color.white, TextAnchor.MiddleCenter, false);
                 if (opShake > 0) { opShake -= Time.deltaTime * 2.5f; if (opShake <= 0) opNew = Collection.Open(opPack) ?? opPack.ids.Select(_ => false).ToList(); }
-                else if (GUI.Button(pr, GUIContent.none, GUIStyle.none)) opShake = 1f;
+                else if (Ui.Hit(pr)) opShake = 1f;
                 if (Ui.Button(new Rect(Ui.W / 2 - 130, Ui.H - 56, 260, 44), "あとで開ける", 13, new Color(0.3f, 0.3f, 0.45f))) { opPack = null; Go("shop"); }
                 return;
             }
@@ -175,7 +175,7 @@ namespace Sereness
                         Ui.Text(new Rect(r.x, r.yMax + 4, r.width, 18), $"{d.rarity}・所持{Collection.Owned(d.id)}枚", 11, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter, false);
                     }
                 }
-                if (opZoom == null && GUI.Button(r, GUIContent.none, GUIStyle.none)) { if (!opFlip[i]) { opFlip[i] = true; if (d.rarity == "UR") Sfx.Play("ur"); } else if (t >= 1) opZoom = d; }
+                if (opZoom == null && Ui.Hit(r)) { if (!opFlip[i]) { opFlip[i] = true; if (d.rarity == "UR") Sfx.Play("ur"); } else if (t >= 1) opZoom = d; }
             }
             bool all = opFlip.All(f => f);
             float by = Ui.H - 62;

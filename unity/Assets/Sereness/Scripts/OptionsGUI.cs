@@ -101,7 +101,7 @@ namespace Sereness
             var st = new GUIStyle(GUI.skin.label) { fontSize = 13, wordWrap = true, richText = true };
             float total = 0;
             foreach (var s in HelpText) { total += 34; foreach (var it in s.items) total += st.CalcHeight(new GUIContent("・" + it), iw - 12) + 6; total += 10; }
-            helpScroll = GUI.BeginScrollView(new Rect(p.x + 8, p.y + 8, p.width - 16, p.height - 16), helpScroll, new Rect(0, 0, p.width - 34, total));
+            helpScroll = Ui.Scroll(new Rect(p.x + 8, p.y + 8, p.width - 16, p.height - 16), helpScroll, new Rect(0, 0, p.width - 34, total));
             float y = 0;
             foreach (var s in HelpText)
             {

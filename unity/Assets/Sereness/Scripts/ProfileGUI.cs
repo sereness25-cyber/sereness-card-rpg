@@ -78,7 +78,7 @@ namespace Sereness
             var ga = new Rect(rp.x + 6, rp.y + 30, rp.width - 12, rp.height - 36);
             int cols = 9; float gap = 6, cw = (ga.width - 18 - gap * (cols - 1)) / cols;
             var order = Enumerable.Range(0, Profile.IconCount).OrderBy(i => Profile.HasIcon(i) ? 0 : 1).ThenBy(i => i).ToList();
-            pfScroll = GUI.BeginScrollView(ga, pfScroll, new Rect(0, 0, ga.width - 18, Mathf.Ceil(order.Count / (float)cols) * (cw + gap)));
+            pfScroll = Ui.Scroll(ga, pfScroll, new Rect(0, 0, ga.width - 18, Mathf.Ceil(order.Count / (float)cols) * (cw + gap)));
             for (int k = 0; k < order.Count; k++)
             {
                 int i = order[k]; bool has = Profile.HasIcon(i), on = Profile.Avatar == i || (Profile.Avatar < 0 && i == 0);
@@ -87,7 +87,7 @@ namespace Sereness
                 var o = GUI.color; if (!has) GUI.color = new Color(0.25f, 0.25f, 0.3f);
                 Ui.Cover(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), IconTex(i));
                 GUI.color = o;
-                if (!over && GUI.Button(r, GUIContent.none, GUIStyle.none)) { if (has) Profile.Avatar = i; else pfIconInfo = i; }
+                if (!over && Ui.Hit(r)) { if (has) Profile.Avatar = i; else pfIconInfo = i; }
             }
             GUI.EndScrollView();
             Ui.Block = false;
@@ -122,7 +122,7 @@ namespace Sereness
             Ui.Text(new Rect(16, 72, W - 32, 18), ExpLine() + "　毎レベル：コイン ／ 5レベルごと：ジェム・カードパック ／ 10レベルごと：アイコン ／ Lv.50・Lv.100：特別報酬", 10, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleLeft, false);
             var area = new Rect(12, 96, W - 24, H - 104);
             float rh = 46; var got = Profile.LvGot;
-            pfScroll = GUI.BeginScrollView(area, pfScroll, new Rect(0, 0, area.width - 18, 99 * rh));
+            pfScroll = Ui.Scroll(area, pfScroll, new Rect(0, 0, area.width - 18, 99 * rh));
             int first = Mathf.Max(0, Mathf.FloorToInt(pfScroll.y / rh)), last = Mathf.Min(99, first + Mathf.CeilToInt(area.height / rh) + 1);
             for (int k = first; k < last; k++)
             {

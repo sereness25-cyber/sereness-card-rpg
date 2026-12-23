@@ -78,7 +78,7 @@ namespace Sereness
             Dialog(out var inner, $"{c.Def.name}の{(slot == "w" ? "武器" : slot == "a" ? "防具" : "アクセ")}");
             var list = Party.EqChoices(id, slot); float rh = 46;
             var lr = new Rect(inner.x, inner.y, inner.width, inner.height - 50);
-            rcScroll = GUI.BeginScrollView(lr, rcScroll, new Rect(0, 0, lr.width - 18, (list.Count + 1) * rh));
+            rcScroll = Ui.Scroll(lr, rcScroll, new Rect(0, 0, lr.width - 18, (list.Count + 1) * rh));
             int first = Mathf.Max(0, (int)(rcScroll.y / rh) - 1), last = Mathf.Min(list.Count + 1, first + (int)(lr.height / rh) + 3);
             for (int i = first; i < last; i++)
             {
@@ -106,7 +106,7 @@ namespace Sereness
             var c = Party.Get(id); var all = c.Def.skills;
             Dialog(out var inner, $"{c.Def.name}の固有（習得 {all.Count(x => Party.Has(c, x))}/{all.Count}）");
             float rh = 48; var lr = new Rect(inner.x, inner.y, inner.width, inner.height - 50);
-            rcScroll = GUI.BeginScrollView(lr, rcScroll, new Rect(0, 0, lr.width - 18, all.Count * rh));
+            rcScroll = Ui.Scroll(lr, rcScroll, new Rect(0, 0, lr.width - 18, all.Count * rh));
             int first = Mathf.Max(0, (int)(rcScroll.y / rh) - 1), last = Mathf.Min(all.Count, first + (int)(lr.height / rh) + 3);
             for (int i = first; i < last; i++)
             {
@@ -136,7 +136,7 @@ namespace Sereness
             Bar(new Rect(inner.x, inner.y + 22, inner.width, 6), used, c.pcap, new Color(0.7f, 0.5f, 1f));
             float rh = 46; var lr = new Rect(inner.x, inner.y + 34, inner.width, inner.height - 84);
             int n = lvList.Count + extra.Count + 2;
-            rcScroll = GUI.BeginScrollView(lr, rcScroll, new Rect(0, 0, lr.width - 18, n * rh));
+            rcScroll = Ui.Scroll(lr, rcScroll, new Rect(0, 0, lr.width - 18, n * rh));
             float y = 0, rw = lr.width - 18;
             void Row(string k, string how)
             {

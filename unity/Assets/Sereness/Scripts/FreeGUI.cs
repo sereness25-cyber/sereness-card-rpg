@@ -76,7 +76,7 @@ namespace Sereness
                 else Portrait(pr, id, i == 0 ? "smile" : null);
                 Ui.Text(new Rect(r.x, r.yMax - 50, r.width, 28), id == "rand" ? "おまかせ" : TnName(id), 18, Color.white, TextAnchor.MiddleCenter, false);
                 Ui.Text(new Rect(r.x, r.yMax - 24, r.width, 18), id == "rand" ? "ランダムに選びます" : Decks.ThemeName(Decks.ThemeOf(TnAi(id))), 10, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleCenter, false);
-                if (GUI.Button(r, GUIContent.none, GUIStyle.none)) fcSide = i;
+                if (Ui.Hit(r)) fcSide = i;
             }
             Ui.Text(new Rect(8 + sw, top + sh / 2 - 20, 44, 40), "VS", 22, Ui.Gold2, TextAnchor.MiddleCenter, false);
 
@@ -89,7 +89,7 @@ namespace Sereness
             Ui.Box(area, new Color(0.06f, 0.04f, 0.12f, 0.85f), new Color(1, 1, 1, 0.2f), 1);
             int cols = 7; float gap = 5, cw = (area.width - 22 - (cols - 1) * gap) / cols;
             string cur = fcSide == 0 ? fcMe : fcOp;
-            scroll = GUI.BeginScrollView(new Rect(area.x + 3, area.y + 3, area.width - 6, area.height - 6), scroll, new Rect(0, 0, area.width - 22, Mathf.Ceil(L.Count / (float)cols) * (cw + gap)));
+            scroll = Ui.Scroll(new Rect(area.x + 3, area.y + 3, area.width - 6, area.height - 6), scroll, new Rect(0, 0, area.width - 22, Mathf.Ceil(L.Count / (float)cols) * (cw + gap)));
             for (int i = 0; i < L.Count; i++)
             {
                 var id = J.Str(J.L(L[i])[0]);
@@ -100,7 +100,7 @@ namespace Sereness
                 else { Ui.Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), new Color(0.08f, 0.06f, 0.12f)); Ui.Text(r, "？", Mathf.RoundToInt(cw * 0.3f), new Color(1, 1, 1, 0.45f), TextAnchor.MiddleCenter, false); }
                 if (id == fcMe) { Ui.Fill(new Rect(r.x, r.y, 22, 13), new Color(0.2f, 0.4f, 0.85f)); Ui.Text(new Rect(r.x, r.y, 22, 13), "1P", 9, Color.white, TextAnchor.MiddleCenter, false); }
                 if (id == fcOp) { Ui.Fill(new Rect(r.xMax - 28, r.y, 28, 13), new Color(0.8f, 0.2f, 0.3f)); Ui.Text(new Rect(r.xMax - 28, r.y, 28, 13), "CPU", 9, Color.white, TextAnchor.MiddleCenter, false); }
-                if (GUI.Button(r, GUIContent.none, GUIStyle.none))
+                if (Ui.Hit(r))
                 {
                     if (!has) { fcLockMsg = $"{TnUnlock.Text(id, TnName)}と使えるようになります"; fcLockT = 2.5f; }
                     else if (fcSide == 0) { fcMe = id; fcSide = 1; } else fcOp = id;   // 自分を選んだら、次は相手を選ぶ

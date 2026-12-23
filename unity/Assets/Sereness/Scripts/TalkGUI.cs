@@ -27,7 +27,7 @@ namespace Sereness
             if (l.who != "sys" && Db.Chars.TryGetValue(l.who, out var d2)) { Ui.Text(new Rect(box.x + 20, ty, box.width - 40, 26), d2.name, 17, Ui.Gold2, TextAnchor.MiddleLeft); ty += 30; }
             Ui.Text(new Rect(box.x + 20, ty, box.width - 40, box.yMax - ty - 24), l.text, 16, l.who == "sys" ? new Color(0.85f, 0.95f, 1f) : Color.white);
             Ui.Text(new Rect(box.x, box.yMax - 24, box.width - 16, 20), $"▼ 押して次へ（{talkI + 1}/{talk.Count}）", 11, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleRight, false);
-            if (GUI.Button(new Rect(0, 0, W, H), GUIContent.none, GUIStyle.none)) { Sfx.Play("click"); talkI++; if (talkI >= talk.Count) talk = null; }
+            if (Ui.Hit(new Rect(0, 0, W, H))) { Sfx.Play("click"); talkI++; if (talkI >= talk.Count) talk = null; }
             return true;
         }
     }

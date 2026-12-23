@@ -114,7 +114,7 @@ namespace Sereness
                     Ui.Text(new Rect(r.x, r.yMax - 66, r.width, 28), inf.nm, 16, Color.white, TextAnchor.MiddleCenter);
                     Ui.Text(new Rect(r.x + 6, r.yMax - 38, r.width - 12, 34), inf.desc, 10, new Color(1, 1, 1, 0.85f), TextAnchor.UpperCenter);
                 }
-                if (!busy && GUI.Button(r, GUIContent.none, GUIStyle.none)) { DgDoor(i); return; }
+                if (!busy && Ui.Hit(r)) { DgDoor(i); return; }
             }
             // 下のボタン
             float by = H - 56;

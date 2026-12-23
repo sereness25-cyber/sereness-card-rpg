@@ -89,7 +89,7 @@ namespace Sereness
                 if (on) Ui.Text(new Rect(ir.xMax - 30, ir.y + 2, 28, 28), "✓", 20, new Color(1f, 0.9f, 0.5f), TextAnchor.MiddleCenter);
                 Ui.Text(new Rect(r.x, r.yMax - 36, r.width, 18), t.name, 13, Color.white, TextAnchor.MiddleCenter, false);
                 Ui.Text(new Rect(r.x, r.yMax - 19, r.width, 16), cur ? "使用中" : t.sub != "" ? $"（{t.sub}）" : "", 10, cur ? Ui.Gold2 : new Color(1, 1, 1, 0.6f), TextAnchor.MiddleCenter, false);
-                if (GUI.Button(r, GUIContent.none, GUIStyle.none)) thPick = t.k;
+                if (Ui.Hit(r)) thPick = t.k;
             }
             // 右：見本
             var pv = new Rect(gw + 28, 56, W - gw - 40, H - 140);

@@ -37,7 +37,7 @@ namespace Sereness
             var list = CardDef.All.Values.Where(d => (peF == "all" || d.pack == peF || (peF == "changed" && d.pack != d.basePack)) && (peQ == "" || d.name.Contains(peQ))).OrderBy(d => d.id).ToList();
             var area = new Rect(12, 122, W - 24, H - 180);
             float rh = 64; var opts = packs.Select(p => (p.id, $"第{p.series}弾")).Concat(new[] { ("none", "入れない") }).ToList();
-            peScroll = GUI.BeginScrollView(area, peScroll, new Rect(0, 0, area.width - 18, Mathf.Max(1, list.Count) * rh));
+            peScroll = Ui.Scroll(area, peScroll, new Rect(0, 0, area.width - 18, Mathf.Max(1, list.Count) * rh));
             int i0 = Mathf.Max(0, (int)(peScroll.y / rh) - 1), i1 = Mathf.Min(list.Count, i0 + (int)(area.height / rh) + 3);
             for (int i = i0; i < i1; i++)
             {

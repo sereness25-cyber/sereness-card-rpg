@@ -69,7 +69,7 @@ namespace Sereness
             var tex = Img.Get(story ? "rpg/world3.jpg" : "rpg/world2.jpg");
             Rect map; bool scroll = story;
             if (!story) { float ar = 1199f / 878f; float mw = Mathf.Min(mr.width, mr.height * ar), mh = mw / ar; map = new Rect(mr.x + (mr.width - mw) / 2, mr.y + (mr.height - mh) / 2, mw, mh); }
-            else { float mw = mr.width - 16, mh = mw * 1244f / 874f; map = new Rect(0, 0, mw, mh); wScroll = GUI.BeginScrollView(mr, wScroll, new Rect(0, 0, mw, mh)); }
+            else { float mw = mr.width - 16, mh = mw * 1244f / 874f; map = new Rect(0, 0, mw, mh); wScroll = Ui.Scroll(mr, wScroll, new Rect(0, 0, mw, mh)); }
             if (tex != null) GUI.DrawTexture(map, tex, ScaleMode.StretchToFill);
             float sw = story ? 0.30f : 0.20f, sh = story ? 0.10f : 0.17f;
             foreach (var w in WS)
@@ -85,7 +85,7 @@ namespace Sereness
                 if (w.mark != null) { var lr = new Rect(r.center.x - 70, r.center.y - 12, 140, 24); Ui.Box(lr, new Color(0.05f, 0.08f, 0.24f, 0.9f), Ui.Gold, 1.5f); Ui.Text(lr, w.mark + " " + w.nm, 11, Color.white, TextAnchor.MiddleCenter, false); }
                 if (!open) { var lr = new Rect(r.center.x - 30, r.yMax - 22, 60, 20); Ui.Fill(lr, new Color(0, 0, 0, 0.7f)); Ui.Text(lr, "未解放", 11, new Color(1, 1, 1, 0.8f), TextAnchor.MiddleCenter, false); }
                 else if (cl) { var lr = new Rect(r.center.x - 30, r.yMax - 22, 60, 20); Ui.Fill(lr, new Color(0.1f, 0.4f, 0.25f, 0.85f)); Ui.Text(lr, "CLEAR", 11, Color.white, TextAnchor.MiddleCenter, false); }
-                if (!modal && GUI.Button(r, GUIContent.none, GUIStyle.none)) { wSel = w.key; Sfx.Play("click"); }
+                if (!modal && Ui.Hit(r)) { wSel = w.key; Sfx.Play("click"); }
             }
             if (scroll) GUI.EndScrollView();
             // 右の説明
@@ -131,7 +131,7 @@ namespace Sereness
         {
             Dialog(out var inner, "クエスト");
             var rows = WSpots.Where(w => w.area > 0).ToList(); float rh = 40;
-            popScroll = GUI.BeginScrollView(new Rect(inner.x, inner.y, inner.width, inner.height - 50), popScroll, new Rect(0, 0, inner.width - 18, (rows.Count + 3) * rh));
+            popScroll = Ui.Scroll(new Rect(inner.x, inner.y, inner.width, inner.height - 50), popScroll, new Rect(0, 0, inner.width - 18, (rows.Count + 3) * rh));
             float y = 0;
             void Row(string tag, Color tc, string nm, string sub, bool on)
             {
@@ -235,7 +235,7 @@ namespace Sereness
                 if (Ui.Button(new Rect(bi.x + 188, bi.y, 200, 34), "N・Rをまとめて売る", 12, new Color(0.45f, 0.3f, 0.2f))) SellBulk(new[] { "N", "R" });
                 var lr = new Rect(bi.x, bi.y + 44, bi.width, bi.height - 44); float rh = 46;
                 if (list.Count == 0) Ui.Text(lr, "売れる装備がありません（装備中のものは売れません）", 13, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleCenter);
-                townScroll = GUI.BeginScrollView(lr, townScroll, new Rect(0, 0, lr.width - 18, list.Count * rh));
+                townScroll = Ui.Scroll(lr, townScroll, new Rect(0, 0, lr.width - 18, list.Count * rh));
                 int first = Mathf.Max(0, (int)(townScroll.y / rh) - 1), last = Mathf.Min(list.Count, first + (int)(lr.height / rh) + 3);
                 for (int i = first; i < last; i++)
                 {

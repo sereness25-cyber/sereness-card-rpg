@@ -83,7 +83,7 @@ namespace Sereness
                 Ui.Text(new Rect(r.x, r.yMax - 22, r.width, 14), $"Lv.{f.lv}  HP {f.hp}/{f.max}", 9, Ui.Gold2, TextAnchor.MiddleCenter, false);
                 Bar(new Rect(r.x + 6, r.yMax - 8, r.width - 12, 5), f.hp, f.max, new Color(0.3f, 0.85f, 0.45f));
                 Pop(f, img);
-                if (!over && f.Alive && b.phase == "pick" && b.sel >= 0 && GUI.Button(r, GUIContent.none, GUIStyle.none))
+                if (!over && f.Alive && b.phase == "pick" && b.sel >= 0 && Ui.Hit(r))
                 {
                     if (!b.pick.ContainsKey(b.sel)) b.Choose(b.sel, "攻");
                     b.Target(b.pick.Keys.Contains(b.sel) ? b.sel : b.sel, i);
@@ -133,7 +133,7 @@ namespace Sereness
                     var sr = new Rect(r.xMax - 62, r.y + 22, 58, 24);
                     if (Ui.Button(sr, "⇄交代", 11, new Color(0.25f, 0.45f, 0.6f))) { swapI = i; popup = "swap"; popScroll = Vector2.zero; }
                 }
-                if (!over && a.Alive && b.phase == "pick" && GUI.Button(r, GUIContent.none, GUIStyle.none)) b.sel = i;
+                if (!over && a.Alive && b.phase == "pick" && Ui.Hit(r)) b.sel = i;
             }
 
             // コマンド（右の列）
@@ -178,7 +178,7 @@ namespace Sereness
             if (swapI < 0 || swapI >= b.allies.Count) { popup = null; return; }
             Dialog(out var inner, $"{b.allies[swapI].name}と交代する仲間（1ターンに1回）");
             var L = b.Bench; float rh = 64;
-            popScroll = GUI.BeginScrollView(new Rect(inner.x, inner.y, inner.width, inner.height - 50), popScroll, new Rect(0, 0, inner.width - 18, L.Count * rh));
+            popScroll = Ui.Scroll(new Rect(inner.x, inner.y, inner.width, inner.height - 50), popScroll, new Rect(0, 0, inner.width - 18, L.Count * rh));
             for (int i = 0; i < L.Count; i++)
             {
                 var id = L[i]; var c = Party.Get(id); var s = Party.StatOf(id); var r = new Rect(0, i * rh, inner.width - 18, rh - 6);
@@ -223,7 +223,7 @@ namespace Sereness
             var r = Dialog(out var inner, $"{a.name}の技　気力 {a.ki}/{Party.KiMax}");
             var L = Party.Skills(a.id);
             float rowH = 46;
-            popScroll = GUI.BeginScrollView(new Rect(inner.x, inner.y, inner.width, inner.height - 50), popScroll, new Rect(0, 0, inner.width - 18, L.Count * rowH));
+            popScroll = Ui.Scroll(new Rect(inner.x, inner.y, inner.width, inner.height - 50), popScroll, new Rect(0, 0, inner.width - 18, L.Count * rowH));
             for (int i = 0; i < L.Count; i++)
             {
                 var s = L[i]; bool ok = a.ki >= s.ki; float y = i * rowH, w = inner.width - 18;
@@ -231,7 +231,7 @@ namespace Sereness
                 Ui.Text(new Rect(8, y + 2, w - 80, 20), s.nm, 13, ok ? Color.white : new Color(1, 1, 1, 0.4f), TextAnchor.UpperLeft, false);
                 Ui.Text(new Rect(8, y + 21, w - 16, 18), s.d, 10, new Color(1, 1, 1, ok ? 0.8f : 0.35f), TextAnchor.UpperLeft, false);
                 Ui.Text(new Rect(w - 80, y + 2, 72, 20), $"気力{s.ki}", 11, Ui.Gold2, TextAnchor.UpperRight, false);
-                if (ok && GUI.Button(new Rect(0, y, w, rowH - 4), GUIContent.none, GUIStyle.none))
+                if (ok && Ui.Hit(new Rect(0, y, w, rowH - 4)))
                 {
                     if (NeedsAlly(s)) { pendSkill = s; popup = "ally"; }
                     else { b.Choose(b.sel, "技", s); popup = null; }
@@ -259,7 +259,7 @@ namespace Sereness
             Dialog(out var inner, "戦闘の履歴");
             var lines = b.hist.Concat(b.log).ToList();
             float rowH = 34;
-            popScroll = GUI.BeginScrollView(new Rect(inner.x, inner.y, inner.width, inner.height - 50), popScroll, new Rect(0, 0, inner.width - 18, lines.Count * rowH));
+            popScroll = Ui.Scroll(new Rect(inner.x, inner.y, inner.width, inner.height - 50), popScroll, new Rect(0, 0, inner.width - 18, lines.Count * rowH));
             for (int i = 0; i < lines.Count; i++) Ui.Text(new Rect(0, i * rowH, inner.width - 18, rowH), lines[i], 10, lines[i].StartsWith("―") ? Ui.Gold2 : Color.white);
             GUI.EndScrollView();
             if (Ui.Button(new Rect(inner.x, inner.yMax - 42, inner.width, 38), "閉じる", 13, new Color(0.3f, 0.3f, 0.4f))) popup = null;
