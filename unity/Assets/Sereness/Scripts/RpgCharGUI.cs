@@ -8,7 +8,7 @@ namespace Sereness
     public partial class App
     {
         string rcId; string rcPop;     // rcPop：null／"w"・"a"・"x"（装備を選ぶ）／"skill"／"pas"
-        Vector2 rcScroll;
+        Vector2 rcScroll; bool rpReset;
 
         void RpgCharGUI()
         {
@@ -190,7 +190,17 @@ namespace Sereness
                 }
                 else if (Ui.Button(new Rect(r.x + 6, r.yMax - 56, r.width - 12, 46), "入れる", 13, new Color(0.62f, 0.32f, 0.85f), Party.Members.Count < Party.PartyMax)) Party.Members.Add(id);
             }
+            Ui.Block = rpReset;
             if (Ui.Button(new Rect(W / 2 - 130, H - 62, 260, 48), "決定", 16, new Color(0.62f, 0.32f, 0.85f))) Go("areas");
+            if (Ui.Button(new Rect(12, H - 46, 170, 34), "RPGのデータを消す", 11, new Color(0.4f, 0.2f, 0.2f))) rpReset = true;
+            Ui.Block = false;
+            if (rpReset)
+            {
+                Dialog(out var inner, "RPGのデータを消す");
+                Ui.Text(new Rect(inner.x, inner.y, inner.width, inner.height - 110), "仲間・レベル・装備・持ち物・ダンジョンのクリア記録・見た会話を消して、RPGを最初からやり直します。\n（コイン・カード・デッキは消えません）\n\n本当に消しますか？", 14, Color.white);
+                if (Ui.Button(new Rect(inner.x, inner.yMax - 96, inner.width, 42), "消して最初から", 14, new Color(0.6f, 0.2f, 0.2f))) { Save.Reset(); dg = null; rpReset = false; Go("areas"); }
+                if (Ui.Button(new Rect(inner.x, inner.yMax - 46, inner.width, 42), "やめる", 14, new Color(0.3f, 0.3f, 0.45f))) rpReset = false;
+            }
         }
     }
 }

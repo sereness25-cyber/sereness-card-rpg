@@ -41,6 +41,11 @@ namespace Sereness
         }
 
         void Start() { ApplyVolume(); PlayBgm("title"); }
+        // ---- RPG の自動セーブ（変わっていたら2秒ごと・画面を変えたとき・アプリを閉じる／裏に回すとき） ----
+        float saveT;
+        void AutoSave(float dt) { saveT -= dt; if (saveT <= 0) { saveT = 2; Save.Write(dg); } }
+        void OnApplicationPause(bool p) { if (p) Save.Write(dg); }
+        void OnApplicationQuit() { Save.Write(dg); }
 
         public void PlayBgm(string name)
         {
@@ -49,7 +54,7 @@ namespace Sereness
             bgm.clip = c; bgm.Play();
         }
 
-        public void Go(string s) { screen = s; scroll = Vector2.zero; talkCheck = true; }
+        public void Go(string s) { screen = s; scroll = Vector2.zero; talkCheck = true; Save.Write(dg); }
         bool talkCheck;   // 画面に入ったら1回だけ会話イベントを探す
 
         void OnGUI()
@@ -132,7 +137,12 @@ namespace Sereness
 
         void TitleGo(string go, string label)
         {
-            if (go == "rpg") { PlayBgm("select"); Go("areas"); }
+            if (go == "rpg")
+            {
+                PlayBgm("select");
+                if (!Save.Loaded) { dg = Save.Read(); if (dg != null) { Go("dungeon"); DgToast($"{J.S(dg.A, "name")} {dg.f + 1}階から続ける"); return; } }
+                Go(dg != null ? "dungeon" : "areas");
+            }
             else if (go == "story") { PlayBgm("select"); StoryStart(); }
             else if (go == "decks") { PlayBgm("select"); DecksStart(); }
             else if (go == "shop") { PlayBgm("select"); ShopStart(); }

@@ -14,6 +14,7 @@ namespace Sereness
 
         static HashSet<string> seen;
         static HashSet<string> Seen => seen ?? (seen = new HashSet<string>(PlayerPrefs.GetString("sereness.talk", "").Split(',').Where(x => x.Length > 0)));
+        public static void ResetSeen() => seen = null;
         static void Mark(string id) { Seen.Add(id); PlayerPrefs.SetString("sereness.talk", string.Join(",", Seen)); PlayerPrefs.Save(); }
 
         /// <summary>ブラウザ版の when（条件）。ctx：町の名前／ワールドが物語の世界か</summary>

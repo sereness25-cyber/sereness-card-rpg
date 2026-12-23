@@ -29,6 +29,7 @@ namespace Sereness
 
         void Update()
         {
+            AutoSave(Time.deltaTime);
             if (screen == "tcg") { TcgUpdate(Time.deltaTime); return; }
             if (screen != "battle" || bt == null) return;
             float dt = Time.deltaTime;

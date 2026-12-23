@@ -42,4 +42,12 @@ Console.WriteLine($"win {wins} lose {loses} err {errs}");
     if(Party.Members.Count>3||Party.Members.Distinct().Count()!=Party.Members.Count)Console.WriteLine("パーティがおかしい "+string.Join(",",Party.Members));}
    var stl=Party.Get("stella");Console.WriteLine($"出会い リゼット{lizMeet} ルミナ{lumMeet} 正式加入{joinedN} 仲間={string.Join(",",Party.Joined)} ステラLv{stl.lv}");
    int talks=0;var L=Talk.Check("kingdom");while(L!=null){talks++;L=Talk.Check("kingdom");}var e=Talk.Find("enter",3);Console.WriteLine($"ワールドの会話 {talks}件 時計塔に入ったとき={(e==null?"なし":e[0].who+"「"+e[0].text+"」")}");}
+  {// セーブ → 消す → 読みこみ で元どおりになるか
+   var dg0=Dungeon.Enter(2,1);dg0.f=1;dg0.room=2;dg0.lizTemp=true;Party.Get("eri").sm["shine"]=7;Party.Get("eri").eqW=Party.Gear.Keys.First();
+   Save.Loaded=true;Save.Write(dg0);var a1=Save.ToJson(dg0);var lv=Party.Get("stella").lv;int gc=Party.Gear.Count;
+   var keep=UnityEngine.PlayerPrefs.GetString("sereness.rpg");Save.Reset();UnityEngine.PlayerPrefs.SetString("sereness.rpg",keep);
+   Console.WriteLine($"消したあと 仲間{Party.Joined.Count}人 装備{Party.Gear.Count}");
+   var dg1=Save.Read();var a2=Save.ToJson(dg1);
+   Console.WriteLine($"セーブ {a1.Length}文字 読みこみ後に同じ={a1==a2} ステラLv{lv}→{Party.Get("stella").lv} ランダム装備{gc}→{Party.Gear.Count} ダンジョン{dg1?.f+1}階 部屋{dg1?.room}");
+   if(a1!=a2){for(int i=0;i<Math.Min(a1.Length,a2.Length);i++)if(a1[i]!=a2[i]){Console.WriteLine(a1.Substring(Math.Max(0,i-80),200));Console.WriteLine(a2.Substring(Math.Max(0,i-80),200));break;}}}
   var any=Party.Gear.Values.First();Console.WriteLine("例 "+any.rar+" "+any.nm+" "+Dungeon.GearStat(any));}var c0=Party.Get("eri");Console.WriteLine($"eri lv {c0.lv} skills {Party.Skills("eri").Count}");}}

@@ -104,6 +104,43 @@ namespace Sereness
         }
     }
 
+    /// <summary>JSON に書き出す（セーブ用）。辞書・リスト・文字・数・true/false・null</summary>
+    public static class JsonW
+    {
+        public static string Write(object v) { var sb = new StringBuilder(); W(sb, v); return sb.ToString(); }
+        static void W(StringBuilder sb, object v)
+        {
+            switch (v)
+            {
+                case null: sb.Append("null"); break;
+                case string s:
+                    sb.Append('"');
+                    foreach (var c in s)
+                    {
+                        if (c == '"') sb.Append("\\\""); else if (c == '\\') sb.Append("\\\\"); else if (c == '\n') sb.Append("\\n");
+                        else if (c < ' ') sb.Append("\\u").Append(((int)c).ToString("x4")); else sb.Append(c);
+                    }
+                    sb.Append('"'); break;
+                case bool b: sb.Append(b ? "true" : "false"); break;
+                case int n: sb.Append(n.ToString(CultureInfo.InvariantCulture)); break;
+                case double d: sb.Append(d.ToString("R", CultureInfo.InvariantCulture)); break;
+                case System.Collections.IDictionary dic:
+                    {
+                        sb.Append('{'); bool first = true;
+                        foreach (System.Collections.DictionaryEntry kv in dic) { if (!first) sb.Append(','); first = false; W(sb, kv.Key.ToString()); sb.Append(':'); W(sb, kv.Value); }
+                        sb.Append('}'); break;
+                    }
+                case System.Collections.IEnumerable list:
+                    {
+                        sb.Append('['); bool first = true;
+                        foreach (var x in list) { if (!first) sb.Append(','); first = false; W(sb, x); }
+                        sb.Append(']'); break;
+                    }
+                default: sb.Append(Convert.ToString(v, CultureInfo.InvariantCulture)); break;
+            }
+        }
+    }
+
     /// <summary>JSON の値を楽に取り出すための道具</summary>
     public static class J
     {
