@@ -110,7 +110,7 @@ namespace Sereness
                 Ui.Box(r, new Color(0.13f, 0.08f, 0.22f), on ? new Color(1f, 0.85f, 0.4f) : Ui.Gold, on ? 3 : 1.5f);
                 var img = new Rect(r.x + 3, r.y + 3, r.width - 6, r.height - 62);
                 var o = GUI.color; if (!a.Alive) GUI.color = new Color(0.35f, 0.35f, 0.35f, 0.7f);
-                var face = !a.Alive ? "sad" : a.flash > 0 ? "surprise" : a.popT > 0 && a.pop != null && a.pop.StartsWith("+") ? "cheer" : null;
+                var face = !a.Alive ? "sad" : a.flash > 0 ? BFace(a.id, "hurt") : a.popT > 0 && a.pop != null && a.pop.StartsWith("+") ? BFace(a.id, "heal") : null;
                 Ui.TopCrop(img, Img.Get(Db.Chars[a.id].BustImg(face)));
                 GUI.color = o;
                 if (a.flash > 0) Ui.Fill(img, new Color(1, 0.15f, 0.15f, a.flash * 0.8f));
@@ -128,6 +128,11 @@ namespace Sereness
                 Ui.Text(new Rect(r.x + 6, r.yMax - 22, r.width - 8, 14), $"気力 {a.ki}/{Party.KiMax}", 9, Color.white, TextAnchor.MiddleLeft, false);
                 Bar(new Rect(r.x + 6, r.yMax - 8, r.width - 12, 5), a.ki, Party.KiMax, new Color(1f, 0.75f, 0.25f));
                 Pop(a, img);
+                if (!over && b.phase == "pick" && !auto && !b.swapUsed && b.Bench.Count > 0)
+                {
+                    var sr = new Rect(r.xMax - 62, r.y + 22, 58, 24);
+                    if (Ui.Button(sr, "⇄交代", 11, new Color(0.25f, 0.45f, 0.6f))) { swapI = i; popup = "swap"; popScroll = Vector2.zero; }
+                }
                 if (!over && a.Alive && b.phase == "pick" && GUI.Button(r, GUIContent.none, GUIStyle.none)) b.sel = i;
             }
 
@@ -159,8 +164,31 @@ namespace Sereness
             if (popup == "skill" && selA != null) SkillPopup(b, selA);
             else if (popup == "ally" && selA != null) AllyPopup(b);
             else if (popup == "log") LogPopup(b);
+            else if (popup == "swap") SwapPopup(b);
 
             if (b.phase == "win" || b.phase == "lose" || b.phase == "run_away") ResultGUI(b);
+        }
+
+        int swapI;
+        /// <summary>戦闘中の表情（data/battle_faces.json：hurt＝ダメージ、heal＝回復）</summary>
+        static string BFace(string id, string k) => J.S(J.G(Db.Get("battle_faces"), id), k, k == "hurt" ? "surprise" : "smile");
+
+        void SwapPopup(Battle b)
+        {
+            if (swapI < 0 || swapI >= b.allies.Count) { popup = null; return; }
+            Dialog(out var inner, $"{b.allies[swapI].name}と交代する仲間（1ターンに1回）");
+            var L = b.Bench; float rh = 64;
+            popScroll = GUI.BeginScrollView(new Rect(inner.x, inner.y, inner.width, inner.height - 50), popScroll, new Rect(0, 0, inner.width - 18, L.Count * rh));
+            for (int i = 0; i < L.Count; i++)
+            {
+                var id = L[i]; var c = Party.Get(id); var s = Party.StatOf(id); var r = new Rect(0, i * rh, inner.width - 18, rh - 6);
+                if (Ui.Button(r, "", 12, new Color(0.18f, 0.13f, 0.28f), c.hp > 0)) { if (b.Swap(swapI, id)) Sfx.Play("draw"); popup = null; }
+                var ir = new Rect(r.x + 4, r.y + 4, r.height - 8, r.height - 8); Ui.Fill(ir, new Color(0.15f, 0.1f, 0.25f)); Ui.TopCrop(ir, Img.Get(c.Def.BustImg()));
+                Ui.Text(new Rect(ir.xMax + 10, r.y + 6, r.width - ir.width - 20, 22), $"{c.Def.name}　Lv.{c.lv}", 14, Color.white, TextAnchor.MiddleLeft, false);
+                Ui.Text(new Rect(ir.xMax + 10, r.y + 30, r.width - ir.width - 20, 18), c.hp > 0 ? $"HP {c.hp}/{s.hp}　気力 {c.ki}" : "戦闘不能（交代できません）", 11, new Color(1, 1, 1, 0.75f), TextAnchor.MiddleLeft, false);
+            }
+            GUI.EndScrollView();
+            if (Ui.Button(new Rect(inner.x, inner.yMax - 42, inner.width, 38), "やめる", 13, new Color(0.3f, 0.3f, 0.4f))) popup = null;
         }
 
         static string StIcon(string k)

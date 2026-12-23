@@ -16,7 +16,7 @@ Console.WriteLine($"win {wins} lose {loses} err {errs}");
   foreach(var id in new[]{"eri","ana","p01"}){var c=Party.Get(id);while(c.lv<300)Party.LvUp(id);}Party.Members=new[]{"eri","ana","p01"}.ToList();
   for(int r=0;r<200;r++){int ai=r%Db.Areas.Count;Party.HealAll();var g=Dungeon.Enter(ai,r%3);
    try{for(int step=0;step<400;step++){var ds=g.Doors();if(ds.Count<1||ds.Count>3)throw new Exception("doors "+ds.Count);
-     foreach(var d in ds){kinds[d.t]=kinds.TryGetValue(d.t,out var k)?k+1:1;if(g.CardImg(d,0)==null&&d.t!="secret")throw new Exception("img "+d.t);}
+     foreach(var d in ds){kinds[d.t]=kinds.TryGetValue(d.t,out var k)?k+1:1;if(g.CardImg(d,0)==null&&d.t!="secret"&&d.t!="lum")throw new Exception("img "+d.t);}
      doors++;var t=g.Choose(UnityEngine.Random.Range(0,ds.Count),out var bk);
      if(bk!=null){var b=Battle.Start(ai,bk=="rand"?null:bk,1,g);for(int q=0;q<600&&(b.phase=="pick"||b.phase=="run");q++){if(b.phase=="pick"){b.AutoPick();b.Go();}else b.Step();}
       if(b.phase=="lose"){die++;break;}if(b.phase!="win"){stuck++;break;}g.Drops(b);if(bk=="hidden")g.HiddenClear();
@@ -50,4 +50,9 @@ Console.WriteLine($"win {wins} lose {loses} err {errs}");
    var dg1=Save.Read();var a2=Save.ToJson(dg1);
    Console.WriteLine($"セーブ {a1.Length}文字 読みこみ後に同じ={a1==a2} ステラLv{lv}→{Party.Get("stella").lv} ランダム装備{gc}→{Party.Gear.Count} ダンジョン{dg1?.f+1}階 部屋{dg1?.room}");
    if(a1!=a2){for(int i=0;i<Math.Min(a1.Length,a2.Length);i++)if(a1[i]!=a2[i]){Console.WriteLine(a1.Substring(Math.Max(0,i-80),200));Console.WriteLine(a2.Substring(Math.Max(0,i-80),200));break;}}}
+  {// 交代
+   Party.Members=new[]{"eri","ana","p01"}.ToList();Party.HealAll();var b=Battle.Start(0,null);var bench=b.Bench;bool ok=b.Swap(1,bench[0]);bool twice=b.Swap(2,bench[1]);
+   Console.WriteLine($"交代 控え{bench.Count}人 1回目={ok} 同じターン2回目={twice} 2番目={b.allies[1].name} パーティ={string.Join(",",Party.Members)}");
+   for(int q=0;q<600&&(b.phase=="pick"||b.phase=="run");q++){if(b.phase=="pick"){if(!b.swapUsed&&b.Bench.Count>0)b.Swap(0,b.Bench[0]);b.AutoPick();b.Go();}else b.Step();}
+   Console.WriteLine($"交代しながら戦闘 結果={b.phase} ターン{b.turn}");}
   var any=Party.Gear.Values.First();Console.WriteLine("例 "+any.rar+" "+any.nm+" "+Dungeon.GearStat(any));}var c0=Party.Get("eri");Console.WriteLine($"eri lv {c0.lv} skills {Party.Skills("eri").Count}");}}

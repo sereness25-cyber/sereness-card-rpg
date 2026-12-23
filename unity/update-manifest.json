@@ -1,6 +1,6 @@
 {
-"version": "0.25.0",
-"note": "RPGのセーブ（自動保存・続きから）",
+"version": "0.26.0",
+"note": "RPG戦闘の交代と表情",
 "files": {
 "Assets/Resources/Sereness/art/S001.jpg": "12443da052c90d2b349913c7d972f755c54174b2",
 "Assets/Resources/Sereness/art/S002.jpg": "da60ac2d12bd7882122385de2f3db5db51f8d19c",
@@ -605,8 +605,8 @@
 "Assets/Sereness/Editor/PlayBig.cs": "d7687b2fefba7d657e27f83ca65c27aa5eea97a9",
 "Assets/Sereness/Editor/Updater.cs": "041a85f142e6cc40d3055477eef3a43504f68ab6",
 "Assets/Sereness/Scripts/App.cs": "8aa9e6af9cb3e18a79fa0645b1573aab183c4b5b",
-"Assets/Sereness/Scripts/Battle.cs": "506f5ed9912f96aa7c063d908dfb10605873c73b",
-"Assets/Sereness/Scripts/BattleGUI.cs": "617530bfda79629fb4fb01b95e70a1d7dd6339b2",
+"Assets/Sereness/Scripts/Battle.cs": "65c1256066fee0e662cfb7411dc59d02569eb7be",
+"Assets/Sereness/Scripts/BattleGUI.cs": "758c06a6d02c7379c70cd801d048258fee4bd116",
 "Assets/Sereness/Scripts/CardLook.cs": "53e2fc481f7f999988bac7fb6608f8c060f8cdd5",
 "Assets/Sereness/Scripts/Collection.cs": "30d03eaf1adcecbe2d5b15bce2486a42ff86568b",
 "Assets/Sereness/Scripts/Db.cs": "88270f34df2626cb24898d073f71c13c91fc3be3",
@@ -645,6 +645,6 @@
 "Assets/Sereness/Scripts/Ui.cs": "715f02af8126879e898f4178f2fbfb4d48d07e15",
 "Assets/Sereness/Scripts/WorldGUI.cs": "c7796c444fc3460e1fd11328fbd71e11e1f426b5",
 "Assets/Sereness/Scripts/ZukanGUI.cs": "798d2f6a6981b290a3ad4b6740648240004e54e4",
-"Assets/Sereness/version.txt": "e575d4739471befd2d89fb8cb844150630eec789"
+"Assets/Sereness/version.txt": "1c40be79f1600511940502245b703b048390c816"
 }
 }

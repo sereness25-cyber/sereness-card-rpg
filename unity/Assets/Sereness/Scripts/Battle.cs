@@ -137,6 +137,20 @@ namespace Sereness
             pick[i] = a;
             NextSel();
         }
+        // ---- 交代（1ターンに1回・控えの仲間と入れかえ） ----
+        public bool swapUsed;
+        public List<string> Bench => Party.Joined.Concat(Party.Members).Distinct().Where(id => !allies.Any(x => x.id == id)).ToList();
+        public bool Swap(int i, string id)
+        {
+            if (phase != "pick" || swapUsed || i < 0 || i >= allies.Count || !Bench.Contains(id) || Party.Get(id).hp <= 0) return false;
+            var old = allies[i]; var oc = Party.Get(old.id); oc.hp = old.hp; oc.ki = old.ki;
+            var nu = Ally(id); allies[i] = nu;
+            if (i < Party.Members.Count) Party.Members[i] = id;
+            if (!known0.ContainsKey(id)) known0[id] = Party.Skills(id).Select(s => s.id).ToList();
+            pick.Remove(i); swapUsed = true; sel = i;
+            log.Add($"{old.name}と{nu.name}が交代した！");
+            return true;
+        }
         public void Target(int i, int foe) { if (pick.TryGetValue(i, out var a)) a.target = foe; }
 
         // ---- 行動開始 ----
@@ -189,7 +203,7 @@ namespace Sereness
                 TurnEnd();
                 if (!foes.Any(f => f.Alive)) { End(true); return false; }
                 if (!allies.Any(a => a.Alive)) { End(false); return false; }
-                turn++; pick.Clear(); phase = "pick"; NextSel();
+                turn++; pick.Clear(); phase = "pick"; swapUsed = false; NextSel();
                 return false;
             }
             cur = queue[0]; queue.RemoveAt(0);
@@ -458,6 +472,7 @@ namespace Sereness
         {
             cur = null;
             foreach (var a in allies) { var c = Party.Get(a.id); c.hp = won ? Mathf.Max(1, a.hp) : Party.StatOf(a.id).hp; c.ki = won ? a.ki : 0; }
+            foreach (var id in Party.Joined) { var c = Party.Get(id); if (c.hp < 1) c.hp = won ? 1 : Party.StatOf(id).hp; }   // 交代で控えに戻った人も
             if (!won) { phase = "lose"; return; }
             double Mul(Unit f) => (f.boss ? 3 : f.strong ? 2 : 1) * rw;
             gotExp = foes.Sum(f => Mathf.RoundToInt((float)((f.lv * 9 + 6) * Mul(f))));

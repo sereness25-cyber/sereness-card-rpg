@@ -50,6 +50,7 @@
   RPGのキャラ画面（"rpgchar"：能力・装備3部位・技一覧・パッシブの付けはずし）とパーティ編成（"rpgparty"）は `RpgCharGUI.cs`。装備・パッシブの決まりは `Party.cs`（`Equip`/`EqChoices`/`Pas`/`PasFix`/`PasLearned`、熟練度 `pm`、コスト上限 `pcap`）。戦闘中のパッシブの効果は `Battle.cs` の `P(id, k)`。
   RPGの会話イベントは `Talk.cs`（`data/talks.json`・`banter.json`。条件 when は `Talk.When` に id ごとに書く。見た会話は PlayerPrefs `sereness.talk`）、画面は `TalkGUI.cs`（`TalkStart`/`TalkGUI()`）。仲間の加入（リゼット・ルミナの一時加入 `Dungeon.TempJoin`/`Leave`、クリアで正式加入、ステラ `JoinLv`）は `Dungeon.cs`。
   RPGのセーブは `Save.cs`（PlayerPrefs `sereness.rpg` に JSON。`JsonW.Write` で書く。仲間・装備・持ち物・パーティ・ダンジョンの途中。2秒ごと・画面を変えたとき・終了時に変わっていたら書く。読みこみは最初に RPG を開いたとき `Save.Read()`。`Save.Reset()` はパーティ編成画面の「RPGのデータを消す」）。
+  RPG戦闘の交代は `Battle.Swap`/`Bench`（1ターンに1回 `swapUsed`）、表情は `BattleGUI.BFace`（`data/battle_faces.json`）。
   デッキは `DeckGUI.cs`（`DeckStore` が PlayerPrefs に保存）。自分の進化デッキは `Game.MyEvo` で渡す。
   `tools/tcg-sim` は最初に「場面テスト」（進化・リュシエル・ルッカなど）をして、そのあと400試合まわす。
 - 戦闘のロジックを変えたら `dotnet run --project tools/battle-sim`（Unity なしで戦闘を300回回す）でエラーが出ないか確かめる。
