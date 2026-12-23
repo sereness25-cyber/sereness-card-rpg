@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script>/* スマホで直接ひらいたときは、横向きの枠（play.html）に入れなおす */
+if (self === top && !/[?&]inner=1/.test(location.search) && /(github\.io|localhost)$/.test(location.hostname) && matchMedia('(pointer: coarse)').matches) location.replace('play.html' + location.hash);</script>
 <title>Sereness Card Game</title>
 <!-- アプリとしてホーム画面に追加したとき用（GitHub Pages 版） -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">

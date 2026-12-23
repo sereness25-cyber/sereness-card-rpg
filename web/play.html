@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- アプリ版の入り口：スマホを縦に持っていても、ゲームを横向きで表示する（ゲームを90度回して入れる枠） -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Sereness Card Game</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#211230">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="セレネス">
+<style>
+html, body{margin:0; height:100%; background:#211230; overflow:hidden; overscroll-behavior:none; touch-action:none}
+#box{position:fixed; left:env(safe-area-inset-left, 0px); right:env(safe-area-inset-right, 0px); top:env(safe-area-inset-top, 0px); bottom:env(safe-area-inset-bottom, 0px); overflow:hidden}
+#game{position:absolute; left:0; top:0; border:0; display:block; transform-origin:0 0; background:#211230}
+</style>
+</head>
+<body>
+<div id="box"><iframe id="game" src="index.html?inner=1" allow="fullscreen; autoplay" title="Sereness Card Game"></iframe></div>
+<script>
+(function(){
+  var box = document.getElementById('box'), f = document.getElementById('game');
+  function fit(){
+    var w = box.clientWidth, h = box.clientHeight;
+    if (h > w){   // 縦に持っている → ゲームを横長の大きさにして、右に90度回す
+      f.style.width = h + 'px'; f.style.height = w + 'px';
+      f.style.transform = 'rotate(90deg) translateY(-100%)';
+    } else {
+      f.style.width = w + 'px'; f.style.height = h + 'px';
+      f.style.transform = 'none';
+    }
+  }
+  fit();
+  addEventListener('resize', fit); addEventListener('orientationchange', function(){ setTimeout(fit, 120); });
+  if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+  function lock(){ try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); } catch(e){} }
+  lock(); addEventListener('pointerdown', lock, { once: true });
+  f.addEventListener('load', function(){ try { f.contentWindow.focus(); } catch(e){} });
+  if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+})();
+</script>
+</body>
+</html>
