@@ -1101,6 +1101,12 @@ h2.sec{font-family:var(--display); font-weight:800; font-size:16px; margin:6px 0
 .hot:hover, .hot:focus-visible{background:rgba(255,255,255,.14); box-shadow:0 0 18px rgba(170,200,255,.6)}
 .tquick{position:absolute; top:max(10px, env(safe-area-inset-top, 0px)); right:max(12px, env(safe-area-inset-right, 0px)); display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; max-width:calc(100% - 24px)}
 .tquick .chip{background:rgba(24,28,70,.82); font-size:12px; padding:5px 11px}
+/* 横画面のスマホ（高さが低い）では、上のメニューを右はしの縦1列にして、タイトルの文字に重ならないようにする */
+@media (orientation: landscape) and (max-height: 560px){
+  .tquick{flex-direction:column; flex-wrap:nowrap; align-items:flex-end; gap:4px; max-width:none; max-height:calc(100% - 20px); overflow-y:auto; scrollbar-width:none}
+  .tquick::-webkit-scrollbar{display:none}
+  .tquick .chip{flex:none; font-size:11px; padding:4px 9px; white-space:nowrap}
+}
 
 /* ---------- action buttons ---------- */
 .bigpair{flex:1; min-width:0; display:flex; gap:6px}
