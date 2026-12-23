@@ -93,16 +93,17 @@ namespace Sereness
         {
             if (doors != null) return doors;
             if (room >= RPF) return doors = new List<Door> { new Door { t = Last ? "boss" : "stairs" } };
-            var pool = new (string t, double w)[] { ("battle", 40), ("chest", 18), ("rest", 11), ("event", 15), ("strong", f > 0 ? 12 : 0) };
+            bool sense = Sense;
+            var pool = new (string t, double w)[] { ("battle", 40), ("chest", sense ? 26 : 18), ("rest", 11), ("event", 15), ("strong", f > 0 ? 12 : 0) };
             string Pk() { double x = Random.value * pool.Sum(p => p.w); foreach (var p in pool) { x -= p.w; if (x < 0) return p.t; } return "battle"; }
             var L = new List<Door>(); int cnt = 2 + (Random.value < .5f ? 1 : 0);
             for (int i = 0; i < 20 && L.Count < cnt; i++)
             {
                 var t = Pk(); if (L.Count(d => d.t == t) >= (t == "battle" ? 2 : 1)) continue;
-                var d = new Door { t = t, v = Random.Range(0, 6) }; if (t == "chest") { d.r = CrankPick(); d.c = CrankC(d.r); }
+                var d = new Door { t = t, v = Random.Range(0, 6) }; if (t == "chest") { d.r = CrankPick(8, sense); d.c = CrankC(d.r); }
                 L.Add(d);
             }
-            if (Random.value < .12f)   // 隠し扉：見た目はふつうの「戦闘」か「宝箱」
+            if (Random.value < (sense ? .3f : .12f))   // 隠し扉：見た目はふつうの「戦闘」か「宝箱」
             {
                 var sd = new Door { t = "secret", v = Random.Range(0, 6) };
                 if (Random.value < .5f) sd.dg = "battle"; else { sd.dg = "chest"; sd.r = CrankPick(5); sd.c = CrankC(sd.r); }
@@ -111,10 +112,13 @@ namespace Sereness
             if (hidden && !hiddenDone && Last && room == RPF - 1) L[0] = new Door { t = "hidden" };
             return doors = L.Take(3).ToList();
         }
-        static int CrankPick(int max = 8)
+        /// <summary>リゼットのトレジャーセンス（宝箱・隠し扉が出やすく、宝箱が豪華になりやすい）</summary>
+        public static bool Sense => Party.Members.Contains("liz") && Party.Pas("liz", "sense");
+        static int CrankPick(int max = 8, bool sense = false)
         {
-            double sum = 0; for (int i = 1; i <= max; i++) sum += Crank[i].w;
-            double x = Random.value * sum; for (int i = 1; i <= max; i++) { x -= Crank[i].w; if (x < 0) return i; }
+            double W(int i) => Crank[i].w * (sense && i >= 4 ? 1.6 : 1);
+            double sum = 0; for (int i = 1; i <= max; i++) sum += W(i);
+            double x = Random.value * sum; for (int i = 1; i <= max; i++) { x -= W(i); if (x < 0) return i; }
             return 1;
         }
         static string CrankC(int r) => r <= 3 ? "w" : r <= 5 ? "s" : "g";
@@ -239,7 +243,7 @@ namespace Sereness
             for (int t = 0; t < 80; t++) { g = GearRoll(ilv, boost, ur, false); int ri = RarIndex(g.rar); if ((ri >= Math.Min(min, ur ? 4 : 3) && ri <= max) || t == 79) break; }
             Party.Gear[g.uid] = g; return g;
         }
-        public static string GearStat(Gear g) => string.Join(" ", new[] { g.atk > 0 ? $"攻+{g.atk}" : null, g.def > 0 ? $"防+{g.def}" : null, g.hp > 0 ? $"HP+{g.hp}" : null, g.pas != null ? "✦" + J.S(J.G(Db.PassiveDef, g.pas), "nm", g.pas) : null }.Where(s => s != null));
+        public static string GearStat(Gear g) => string.Join(" ", new[] { g.atk > 0 ? $"攻+{g.atk}" : null, g.def > 0 ? $"防+{g.def}" : null, g.hp > 0 ? $"HP+{g.hp}" : null, g.pas != null ? "✦" + (J.Str(J.L(J.G(Db.PassiveDef, g.pas)).FirstOrDefault()) ?? g.pas) : null }.Where(s => s != null));
 
         // ---- 戦闘のあと ----
         /// <summary>勝った戦闘の装備ドロップ（ボス・強敵ほど出やすい）</summary>

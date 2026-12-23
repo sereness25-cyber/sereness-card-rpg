@@ -27,4 +27,9 @@ Console.WriteLine($"win {wins} lose {loses} err {errs}");
   Console.WriteLine(string.Join(" ",kinds.Select(kv=>kv.Key+":"+kv.Value)));
   var gs=Party.Gear.Values.GroupBy(x=>x.rar).Select(x=>x.Key+":"+x.Count());Console.WriteLine("rar "+string.Join(" ",gs));
   {int bad=0;for(int i=0;i<300;i++){var g1=Dungeon.BuyBox(1,3);var g2=Dungeon.BuyBox(2,3);if(Dungeon.RarIndex(g1.rar)<1||Dungeon.RarIndex(g2.rar)<2||g2.rar=="UR")bad++;}Console.WriteLine($"装備箱 300回×2 条件はずれ {bad}");}
+  {// 装備・パッシブ
+   var c=Party.Get("eri");var s0=Party.StatOf("eri");Party.Eq["mithril"]=1;Party.Equip("eri","w","mithril");var s1=Party.StatOf("eri");
+   bool crit=Party.Pas("eri","crit");var ch=Party.EqChoices("ana","w").Any(e=>e.key=="mithril");
+   Console.WriteLine($"装備 攻{s0.atk}→{s1.atk}（ミスリル+13×攻撃アップ） 会心(装備)={crit} アナの候補に残る={ch} パッシブ{Party.PasLearned("eri").Count}個 コスト{Party.PasUsed("eri")}/{c.pcap}");
+   Party.Equip("eri","w",null);Console.WriteLine($"外すと 攻{Party.StatOf("eri").atk}");}
   var any=Party.Gear.Values.First();Console.WriteLine("例 "+any.rar+" "+any.nm+" "+Dungeon.GearStat(any));}var c0=Party.Get("eri");Console.WriteLine($"eri lv {c0.lv} skills {Party.Skills("eri").Count}");}}

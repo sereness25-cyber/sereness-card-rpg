@@ -39,6 +39,8 @@ namespace Sereness
         public string banner;
         // 結果
         public int gotExp, gotCoin; public List<string> ups = new List<string>();
+        public double rw = 1;   // ダンジョンの難易度の報酬倍率（経験値・コインも増える）
+        bool miracle;
         Dictionary<string, List<string>> known0 = new Dictionary<string, List<string>>();
 
         static readonly Dictionary<string, string> STN = new Dictionary<string, string>
@@ -67,8 +69,9 @@ namespace Sereness
         static Unit Ally(string id)
         {
             var c = Party.Get(id); var s = Party.StatOf(id); var d = c.Def;
-            return new Unit { id = id, name = d.name, lv = c.lv, hp = Mathf.Max(1, c.hp), max = s.hp, atk = s.atk, def = s.def, ki = c.ki, fav = d.fav, spd = d.spd, eva = d.eva, ally = true };
+            return new Unit { id = id, name = d.name, lv = c.lv, hp = Mathf.Max(1, Mathf.Min(c.hp, s.hp)), max = s.hp, atk = s.atk, def = s.def, ki = c.ki, fav = d.fav, spd = d.spd + (P(id, "swift") ? 2 : 0), eva = d.eva + (P(id, "nimble") ? 0.1 : 0), ally = true };
         }
+        static bool P(string id, string k) => id != null && Party.Pas(id, k);
 
         /// <summary>戦闘を始める。kind は null（ふつう）／"strong"／"boss"</summary>
         /// <summary>dg：ダンジョンの中なら、その階・ボスの番号・難易度の倍率を使う</summary>
@@ -108,6 +111,9 @@ namespace Sereness
             var cnt = b.foes.GroupBy(f => f.name).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
             foreach (var nm in cnt) { int k = 0; foreach (var f in b.foes.Where(f => f.name == nm)) f.name += "ABC"[k++ % 3]; }
             foreach (var id in Party.Members) b.allies.Add(Ally(id));
+            b.rw = dg != null ? Dungeon.Diffs[dg.diff].rw : 1;
+            foreach (var a in b.allies) if (P(a.id, "kistart")) a.ki = Mathf.Min(Party.KiMax, a.ki + 30);
+            if (b.allies.Any(a => P(a.id, "guardall"))) foreach (var a in b.allies) { a.Set("db", 1); a.Set("dbT", 2); }
             foreach (var id in Party.Joined) b.known0[id] = Party.Skills(id).Select(s => s.id).ToList();
             b.log.Add(kind == "boss" ? "ボスが立ちはだかった！" : kind == "strong" ? "強敵があらわれた！" : "敵があらわれた！");
             b.NextSel();
@@ -205,7 +211,7 @@ namespace Sereness
             return t != null && t.Alive ? t : foes.First(f => f.Alive);
         }
 
-        static double AtkOf(Unit u) => u.atk * (1 + (u.S("up") > 0 ? .3 : 0) + (u.S("abT") > 0 ? (u.S("ab") == 2 ? .6 : .35) : 0)) * (u.S("weak") > 0 ? .75 : 1) * (u.S("curse") > 0 ? .8 : 1);
+        static double AtkOf(Unit u) => u.atk * (u.ally && (double)u.hp / u.max <= .3 && P(u.id, "brave") ? 1.3 : 1) * (1 + (u.S("up") > 0 ? .3 : 0) + (u.S("abT") > 0 ? (u.S("ab") == 2 ? .6 : .35) : 0)) * (u.S("weak") > 0 ? .75 : 1) * (u.S("curse") > 0 ? .8 : 1);
         static double DefOf(Unit u) => u.def * (1 + (u.S("up") > 0 ? .3 : 0) + (u.S("dbT") > 0 ? (u.S("db") == 2 ? .7 : .4) : 0)) * (u.S("weak") > 0 ? .75 : 1) * (u.S("curse") > 0 ? .8 : 1);
         static int Dmg(double atk, int n, double mul, Unit t, double pierce = 0)
             => Mathf.Max(1, Mathf.RoundToInt((float)((atk * (0.55 + 0.15 * n) * mul - DefOf(t) * 0.5 * (1 - pierce)) * (1 - t.guard))));
@@ -214,6 +220,12 @@ namespace Sereness
             double m = mul * Fav(me, A.k);
             if (me.S("mirNext") > 0) { m *= 1.5; me.Set("mirNext", 0); }
             if (me.S("abT") > 0 && me.S("ab") == 2 && Random.value < 0.3f) m *= 1.5;
+            if (me.ally)   // パッシブ
+            {
+                var id = me.id;
+                m *= (P(id, "stardmg") ? 1.15 : 1) * (P(id, "starlord") ? 1.12 : 1) * (P(id, "goddess") ? 1.15 : 1) * (P(id, "fullhp") && me.hp >= me.max ? 1.25 : 1)
+                    * (allies.Any(x => x.Alive && P(x.id, "resonance")) ? 1.1 : 1) * (turn == 1 && P(id, "first") ? 1.5 : 1) * (P(id, "crit") && Random.value < .15f ? 1.5 : 1);
+            }
             return Dmg(AtkOf(me), A.n, m, t, pierce);
         }
 
@@ -228,6 +240,9 @@ namespace Sereness
             if (t.S("slp") > 0) t.Set("slp", 0);
             t.shake = 0.35f; t.flash = 0.45f; t.pop = "-" + d; t.popCol = new Color(1f, 0.45f, 0.5f); t.popT = 1.1f;
             string pre = "";
+            if (t.Alive && t.ally && t != me && me.Alive && P(t.id, "counter") && Random.value < .2f) { int cd = Mathf.Max(1, Mathf.RoundToInt(d * .5f)); me.hp = Mathf.Max(0, me.hp - cd); me.shake = 0.35f; pre += $"{t.name}のカウンター！（{me.name}に{cd}） "; }
+            if (!t.Alive && t.ally && !miracle && allies.Any(x => x.Alive && P(x.id, "miracle")) && Random.value < .25f) { miracle = true; t.hp = Mathf.Max(1, Mathf.RoundToInt(t.max * .3f)); pre += $"奇跡の星光！ {t.name}がよみがえった！ "; }
+            if (!t.Alive && t.ally && P(t.id, "ophelia") && t.S("oph") == 0) { t.Set("oph", 1); t.hp = 1; pre += $"{t.name}は不屈の心で踏みとどまった！ "; }
             if (!t.Alive && t.S("guts") > 0) { int g = t.S("guts"); t.Set("guts", 0); t.hp = g == 2 ? Mathf.Max(1, Mathf.RoundToInt(t.max * 0.3f)) : 1; pre = $"{t.name}は{(g == 2 ? "よみがえった" : "踏みとどまった")}！ "; }
             var s = $"{pre}{t.name}に{d}ダメージ";
             if (!t.Alive) s += $"！ {t.name}をたおした";
@@ -236,6 +251,7 @@ namespace Sereness
 
         string Heal(Unit t, double h)
         {
+            if (me != null && me.ally && A != null && !A.foe) h *= (P(me.id, "healup") ? 1.25 : 1) * (P(me.id, "goddess") ? 1.25 : 1);
             int v = Mathf.Max(1, Mathf.RoundToInt((float)h));
             t.hp = Mathf.Min(t.max, t.hp + v);
             t.pop = "+" + v; t.popCol = new Color(0.55f, 1f, 0.75f); t.popT = 1.1f;
@@ -244,9 +260,17 @@ namespace Sereness
 
         string Inflict(Unit t, string key, int turns, double rate)
         {
+            if (me != null && me.ally && P(me.id, "hex")) rate = Mathf.Min(.98f, (float)(rate * 1.2));
             if (t == null || !t.Alive || Random.value > rate) return "";
+            if (t.ally && P(t.id, "resist") && Random.value < .5f) return $" {t.name}は冷静に状態異常を防いだ！";
             t.Set(key, Mathf.Max(t.S(key), turns));
-            return $" {t.name}は{STN[key]}状態になった！";
+            var tx = $" {t.name}は{STN[key]}状態になった！";
+            if (me != null && me.ally && me.id == "lum" && P("lum", "chain") && Random.value < .5f)
+            {
+                var o = enemies.Where(x => x.Alive && x != t && x.S(key) == 0).ToList();
+                if (o.Count > 0) { var x = o[Random.Range(0, o.Count)]; x.Set(key, turns); tx += $" カースチェイン！ {x.name}にも{STN[key]}が広がった！"; }
+            }
+            return tx;
         }
 
         void Cure(Unit t) { foreach (var k in BadSt) t.Set(k, 0); }
@@ -268,7 +292,7 @@ namespace Sereness
             if (me.S("slp") > 0) { Say("眠っていて動けない…"); return; }
             if (me.S("par") > 0) { me.Set("par", 0); Say("麻痺して動けない！"); return; }
             if (me.S("seal") > 0 && (a.k == "技" || a.k == "極" || a.k == "奥" || a.k == "覇")) { Say("技が封じられていて使えない！"); return; }
-            int kc = a.k == "技" ? (a.foe ? 50 : a.sk?.ki ?? 50) : a.k == "極" ? 50 : a.k == "奥" ? 100 : 0;
+            int kc = a.k == "技" ? (a.foe ? 50 : Mathf.RoundToInt((a.sk?.ki ?? 50) * (P(me.id, "kisave") ? .8f : 1f))) : a.k == "極" ? 50 : a.k == "奥" ? 100 : 0;
             if (kc > 0 && me.ki < kc) { var t = PickT(); Say($"気力が足りない…弱い攻撃 {Hurt(t, Dmg(AtkOf(me), a.n, 0.5, t))}"); return; }
             me.ki -= kc;
 
@@ -299,7 +323,7 @@ namespace Sereness
                 case "奥": { var t = PickT(); banner = "奥義"; Say("奥義！ " + Hurt(t, D(t, 3.8))); break; }
                 case "技":
                     if (a.foe) { var t = PickT(); banner = "ちからため攻撃"; Say("ちからため攻撃！ " + Hurt(t, D(t, 1.9))); }
-                    else Skill(a.sk);
+                    else { Skill(a.sk); AfterSkill(a.sk); }
                     break;
                 default: { var t = PickT(); Say(Hurt(t, D(t, 1))); break; }
             }
@@ -394,9 +418,20 @@ namespace Sereness
 
         string Slow(Unit t) { t.Set("slow", 2); return ""; }
 
+        /// <summary>技で攻撃したあとのパッシブ（流星の導き・星界との契約）</summary>
+        void AfterSkill(SkillDef S)
+        {
+            if (S == null || !me.ally) return;
+            if (!new[] { "one", "multi", "all", "rand", "stat", "statall", "steal", "illusion", "genesis" }.Contains(S.fx)) return;
+            if (P(me.id, "meteor") && Random.value < .2f) { var l = enemies.Where(x => x.Alive).ToList(); if (l.Count > 0) { var t = l[Random.Range(0, l.Count)]; log.Add($"流星の導き！ {Hurt(t, D(t, .7))}"); } }
+            if (P(me.id, "kidrain")) me.ki = Mathf.Min(Party.KiMax, me.ki + 5);
+        }
+
         void TurnEnd()
         {
-            foreach (var a in allies) if (a.Alive) a.ki = Mathf.Min(Party.KiMax, a.ki + Party.KiTurn);
+            foreach (var a in allies) if (a.Alive) a.ki = Mathf.Min(Party.KiMax, a.ki + Party.KiTurn + (P(a.id, "kiup") ? 5 : 0));
+            foreach (var a in allies.Where(x => x.Alive && P(x.id, "regen"))) { int h = Mathf.Max(1, Mathf.RoundToInt(a.max * .05f)); a.hp = Mathf.Min(a.max, a.hp + h); }
+            if (allies.Any(a => a.Alive && P(a.id, "cheer"))) foreach (var a in allies.Where(x => x.Alive)) a.hp = Mathf.Min(a.max, a.hp + Mathf.Max(1, Mathf.RoundToInt(a.max * .03f)));
             foreach (var u in allies.Concat(foes))
             {
                 u.guard = 0;
@@ -424,17 +459,29 @@ namespace Sereness
             cur = null;
             foreach (var a in allies) { var c = Party.Get(a.id); c.hp = won ? Mathf.Max(1, a.hp) : Party.StatOf(a.id).hp; c.ki = won ? a.ki : 0; }
             if (!won) { phase = "lose"; return; }
-            double Mul(Unit f) => f.boss ? 3 : f.strong ? 2 : 1;
+            double Mul(Unit f) => (f.boss ? 3 : f.strong ? 2 : 1) * rw;
             gotExp = foes.Sum(f => Mathf.RoundToInt((float)((f.lv * 9 + 6) * Mul(f))));
-            gotCoin = foes.Sum(f => Mathf.RoundToInt((float)((f.lv * 10 + 10) * Mul(f))));
+            gotCoin = Mathf.RoundToInt(foes.Sum(f => Mathf.RoundToInt((float)((f.lv * 10 + 10) * Mul(f)))) * (allies.Any(a => P(a.id, "thief")) ? 1.2f : 1f));
             Party.Coins += gotCoin;
             foreach (var a in allies)
             {
-                var c = Party.Get(a.id); c.exp += gotExp;
+                var c = Party.Get(a.id); c.exp += Mathf.RoundToInt(gotExp * (P(a.id, "expup") ? 1.2f : 1f));
+                var learned0 = Party.PasLearned(a.id);
                 while (c.lv < 999 && c.exp >= Party.Need(c.lv))
                 {
                     c.exp -= Party.Need(c.lv); var up = Party.LvUp(a.id);
                     ups.Add($"{a.name} Lv.{c.lv}！ HP+{up.hp} 攻撃+{up.atk} 防御+{up.def}");
+                    if (up.cap > 0) ups.Add($"{a.name}のパッシブコスト上限が{up.cap}増えて{c.pcap}になった！");
+                }
+                foreach (var k in Party.PasLearned(a.id).Except(learned0)) ups.Add($"{a.name}はパッシブ「{Party.PasName(a.id, k)}」を覚えた！");
+                // 装備品のパッシブの熟練度（ボス+20・強敵+10・ふつう+5。100で習得）
+                var plist = Party.PasList(a.id);
+                foreach (var k in Party.PasEq(a.id).Distinct())
+                {
+                    int i = plist.IndexOf(k);
+                    if ((c.pm.TryGetValue(k, out var v) ? v : 0) >= 100 || (i >= 0 && c.lv >= Party.PasLvAt(a.id, i))) continue;
+                    c.pm[k] = Mathf.Min(100, v + (isBoss ? 20 : kind == "strong" ? 10 : 5));
+                    if (c.pm[k] >= 100) ups.Add($"{a.name}はパッシブ「{Party.PasName(a.id, k)}」をマスターした！（いつでも付け替えできる）");
                 }
             }
             foreach (var id in Party.Joined)

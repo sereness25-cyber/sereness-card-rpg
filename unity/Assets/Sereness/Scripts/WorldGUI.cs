@@ -107,10 +107,11 @@ namespace Sereness
             else if (Dungeon.Open(sel.area)) { if (Ui.Button(gr, J.S(A, "name") + "へ行く ▶", 15, new Color(0.62f, 0.32f, 0.85f))) dgPickA = AreaIndex(sel.area); }
             else Ui.Text(gr, sel.area >= 8 && sel.area <= 16 ? "黒の塔をクリアすると行けます" : "チュートリアル（港町の「はじまりの街道」）をクリアすると行けます", 12, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleCenter);
             // 下のボタン
-            float bw = (pw - 12) / 3, by = H - 50;
-            if (Ui.Button(new Rect(px, by, bw, 40), "キャラ", 13, new Color(0.3f, 0.3f, 0.45f))) Go("chars");
-            if (Ui.Button(new Rect(px + bw + 6, by, bw, 40), "アイテム", 13, new Color(0.2f, 0.4f, 0.3f))) dgItems = true;
-            if (Ui.Button(new Rect(px + (bw + 6) * 2, by, bw, 40), "クエスト", 13, new Color(0.45f, 0.3f, 0.2f))) wQuest = true;
+            float bw = (pw - 18) / 4, by = H - 50;
+            if (Ui.Button(new Rect(px, by, bw, 40), "パーティ", 13, new Color(0.3f, 0.3f, 0.45f))) Go("rpgparty");
+            if (Ui.Button(new Rect(px + (bw + 6), by, bw, 40), "キャラ", 13, new Color(0.3f, 0.3f, 0.45f))) Go("rpgchar");
+            if (Ui.Button(new Rect(px + (bw + 6) * 2, by, bw, 40), "アイテム", 13, new Color(0.2f, 0.4f, 0.3f))) dgItems = true;
+            if (Ui.Button(new Rect(px + (bw + 6) * 3, by, bw, 40), "クエスト", 13, new Color(0.45f, 0.3f, 0.2f))) wQuest = true;
             Ui.Text(new Rect(px, by - 22, pw, 20), $"やくそう{Party.Herb}・上やくそう{Party.HHerb}・脱出の羽{Party.Esc}・装備{Party.Gear.Count + Party.Eq.Values.Sum()}", 10, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleLeft, false);
             Ui.Block = false;
             if (dgPickA >= 0) DgPickGUI();
@@ -227,11 +228,11 @@ namespace Sereness
             }
             else
             {
-                var list = Party.Gear.Values.OrderByDescending(g => Dungeon.RarIndex(g.rar)).ThenByDescending(g => g.ilv).ToList();
+                var list = Party.Gear.Values.Where(g => !Party.InUse(g.uid)).OrderByDescending(g => Dungeon.RarIndex(g.rar)).ThenByDescending(g => g.ilv).ToList();
                 if (Ui.Button(new Rect(bi.x, bi.y, 180, 34), "Nをまとめて売る", 12, new Color(0.45f, 0.3f, 0.2f))) SellBulk(new[] { "N" });
                 if (Ui.Button(new Rect(bi.x + 188, bi.y, 200, 34), "N・Rをまとめて売る", 12, new Color(0.45f, 0.3f, 0.2f))) SellBulk(new[] { "N", "R" });
                 var lr = new Rect(bi.x, bi.y + 44, bi.width, bi.height - 44); float rh = 46;
-                if (list.Count == 0) Ui.Text(lr, "売れる装備がありません", 13, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleCenter);
+                if (list.Count == 0) Ui.Text(lr, "売れる装備がありません（装備中のものは売れません）", 13, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleCenter);
                 townScroll = GUI.BeginScrollView(lr, townScroll, new Rect(0, 0, lr.width - 18, list.Count * rh));
                 int first = Mathf.Max(0, (int)(townScroll.y / rh) - 1), last = Mathf.Min(list.Count, first + (int)(lr.height / rh) + 3);
                 for (int i = first; i < last; i++)
@@ -256,7 +257,7 @@ namespace Sereness
         void SellBulk(string[] rars)
         {
             int n = 0, c = 0;
-            foreach (var g in Party.Gear.Values.Where(g => rars.Contains(g.rar)).ToList()) { c += GearPrice(g); n++; Party.Gear.Remove(g.uid); }
+            foreach (var g in Party.Gear.Values.Where(g => rars.Contains(g.rar) && !Party.InUse(g.uid)).ToList()) { c += GearPrice(g); n++; Party.Gear.Remove(g.uid); }
             Party.Coins += c; TownMsg("買取", $"{n}個の装備を売って、{c}コインを手に入れた！");
         }
     }

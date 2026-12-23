@@ -1,6 +1,6 @@
 {
-"version": "0.22.0",
-"note": "RPGのワールドマップと町",
+"version": "0.23.0",
+"note": "RPGのパーティ・装備・パッシブ",
 "files": {
 "Assets/Resources/Sereness/art/S001.jpg": "12443da052c90d2b349913c7d972f755c54174b2",
 "Assets/Resources/Sereness/art/S002.jpg": "da60ac2d12bd7882122385de2f3db5db51f8d19c",
@@ -604,15 +604,15 @@
 "Assets/Resources/Sereness/th/top_gothic.png": "00acf195b4e520cd63c4c5a485ec423ad91bc6d4",
 "Assets/Sereness/Editor/PlayBig.cs": "d7687b2fefba7d657e27f83ca65c27aa5eea97a9",
 "Assets/Sereness/Editor/Updater.cs": "041a85f142e6cc40d3055477eef3a43504f68ab6",
-"Assets/Sereness/Scripts/App.cs": "a846ba63f8812b917299e4e281109a8b32f4c26b",
-"Assets/Sereness/Scripts/Battle.cs": "9851e85bbe940277f5037f4ae0518be0c76e52d0",
+"Assets/Sereness/Scripts/App.cs": "bce11a3f9adf5c968213fa787b282ee46202254e",
+"Assets/Sereness/Scripts/Battle.cs": "506f5ed9912f96aa7c063d908dfb10605873c73b",
 "Assets/Sereness/Scripts/BattleGUI.cs": "d5be12e006782e31ddebaa0322d66ee423cc0452",
 "Assets/Sereness/Scripts/CardLook.cs": "53e2fc481f7f999988bac7fb6608f8c060f8cdd5",
 "Assets/Sereness/Scripts/Collection.cs": "30d03eaf1adcecbe2d5b15bce2486a42ff86568b",
 "Assets/Sereness/Scripts/Db.cs": "88270f34df2626cb24898d073f71c13c91fc3be3",
 "Assets/Sereness/Scripts/DeckEditGUI.cs": "ca61235d99f56ae000fc7333f88f1e24acb4fd00",
 "Assets/Sereness/Scripts/DeckGUI.cs": "1fe73b22024c9572b8d47d0a88b070ad21ab4edf",
-"Assets/Sereness/Scripts/Dungeon.cs": "f55196c909432ffa1214ba0b1f29484a6d574fed",
+"Assets/Sereness/Scripts/Dungeon.cs": "8fde806689610f9f142a582903e90352ab23ff91",
 "Assets/Sereness/Scripts/DungeonGUI.cs": "be244ca1aed448c2c27ee9cb0fa8c88168ec4367",
 "Assets/Sereness/Scripts/Effects.cs": "4bb95e1d7793d3c6b0c975d150a1f004e852dda6",
 "Assets/Sereness/Scripts/EffectsCards.cs": "2a969bccc7abe6b59e73d2bd035d4b515d03e39d",
@@ -621,9 +621,10 @@
 "Assets/Sereness/Scripts/Json.cs": "4df680dda14bef99e9551633a8b2d4d802e856c3",
 "Assets/Sereness/Scripts/OptionsGUI.cs": "cedff5eaf64010be2a94c08fbfe18b602480afc3",
 "Assets/Sereness/Scripts/PackEditGUI.cs": "eabd0462c9612a40585aa3ddf9efcd70f777c1b5",
-"Assets/Sereness/Scripts/Party.cs": "7e06f359ea9c9a8c8be9bf12212f5084ee0b4af4",
+"Assets/Sereness/Scripts/Party.cs": "60de0ebde2d69ad95441ee74398d304ddf195157",
 "Assets/Sereness/Scripts/Profile.cs": "995b014ab4ed695e58f90bde661abed33d24c8d8",
 "Assets/Sereness/Scripts/ProfileGUI.cs": "433ea2858d6a2bbbda4d21c7b5a4871fd45724d8",
+"Assets/Sereness/Scripts/RpgCharGUI.cs": "43a29b70bbab77556ff77a482df019a9b39dbf69",
 "Assets/Sereness/Scripts/SetupGUI.cs": "fc86411bb18ef6fbbdf39fc4b0a44e838895792b",
 "Assets/Sereness/Scripts/Sfx.cs": "b1b89efdc300c28910f2ff7332ec00b3189fd01e",
 "Assets/Sereness/Scripts/ShopGUI.cs": "0a37706ebfa262d59df0ff2adf80cde3645d6509",
@@ -639,8 +640,8 @@
 "Assets/Sereness/Scripts/Tower.cs": "38da7eeeb61ca8c5f4529dd3ccfc74ffb79623ea",
 "Assets/Sereness/Scripts/TowerGUI.cs": "a3ae6794fa289ccd1b42907887bca9d423c0c70f",
 "Assets/Sereness/Scripts/Ui.cs": "715f02af8126879e898f4178f2fbfb4d48d07e15",
-"Assets/Sereness/Scripts/WorldGUI.cs": "0f675c08650e34e5a0ba048ef490e08f5c337b0a",
+"Assets/Sereness/Scripts/WorldGUI.cs": "b394bd12d92dcfeda5c3c4fa9ca3d50b07e8dbe2",
 "Assets/Sereness/Scripts/ZukanGUI.cs": "798d2f6a6981b290a3ad4b6740648240004e54e4",
-"Assets/Sereness/version.txt": "7a2e37a0b868c379aa500841de61f1b5cef5e4e1"
+"Assets/Sereness/version.txt": "5b5242ac655607e5e2b36d7a8a79fb6275803329"
 }
 }

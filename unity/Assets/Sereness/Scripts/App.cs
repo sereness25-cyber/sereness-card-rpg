@@ -65,6 +65,8 @@ namespace Sereness
                 case "char": CharGUI(); break;
                 case "areas": WorldGUI(); break;
                 case "town": TownGUI(); break;
+                case "rpgchar": RpgCharGUI(); break;
+                case "rpgparty": RpgPartyGUI(); break;
                 case "dungeon": DungeonGUI(); break;
                 case "dgclear": DgClearGUI(); break;
                 case "battle": BattleGUI(); break;
