@@ -67,4 +67,30 @@ Console.WriteLine($"win {wins} lose {loses} err {errs}");
    if(g.result=="win")w++;else if(g.result=="lose")l++;else d++;if(!g.over)throw new Exception("not over");}}catch(Exception e){perr++;Console.WriteLine(e);}
   Console.WriteLine($"ポン：購入{buys}回 コイン{coinsAfter}（期待{100000-300*buys}）所持{total}枚→読み直し{Pon.Owned.Values.Sum()}枚 履歴{Pon.Hist.Count} デッキ{string.Join(",",Pon.ValidDeck())}");
   Console.WriteLine("ポン：レア度 "+string.Join(" ",cnt.OrderBy(x=>x.Key).Select(x=>x.Key+":"+x.Value))+$"　対戦 勝{w} 負{l} 分{d}（戦績 {Pon.RecWin}/{Pon.RecLose}/{Pon.RecDraw}） err {perr}");}
+
+ // ===== 無限の回廊・鍛冶屋 =====
+ {int ierr=0,gems=0,gearAt5=0;Inf.Reset();Inf.GemHook=(n,why)=>gems+=n;int ai=Db.Areas.FindIndex(a=>J.I(a,"id")==Inf.Id);
+  foreach(var id in new[]{"eri","ana","p01"}){var c=Party.Get(id);while(c.lv<500)Party.LvUp(id);}
+  var lvs=new System.Collections.Generic.List<string>();
+  try{for(int L=0;L<25;L++){int f0=Inf.Cur;Party.HealAll();var g=Dungeon.Enter(ai,2);if(g.diff!=0||g.n!=1)throw new Exception($"diff {g.diff} n {g.n}");
+    int gc=Party.Gear.Count;bool done=false;
+    for(int step=0;step<60&&!done;step++){var ds=g.Doors();var t=g.Choose(0,out var bk);
+     if(bk!=null){var b=Battle.Start(ai,bk=="rand"?null:bk,1,g);for(int q=0;q<800&&(b.phase=="pick"||b.phase=="run");q++){if(b.phase=="pick"){b.AutoPick();b.Go();}else b.Step();}
+      if(b.phase!="win"){Party.HealAll();continue;}
+      if(bk=="boss"){if(f0%3==1)lvs.Add($"{f0}:{b.foes.Max(x=>x.lv)}");var o=g.Clear(out var un,out var fn);if(un!=null)throw new Exception("unlock "+un);done=true;}}}
+    if(!done)throw new Exception("not cleared "+f0);
+    if(Inf.Cur!=f0+1)throw new Exception($"cur {Inf.Cur} f0 {f0}");}
+  }catch(Exception e){ierr++;Console.WriteLine(e);}
+  Console.WriteLine($"回廊：いま第{Inf.Cur}層 最高{Inf.Best} ジェム{gems}（期待{120+140}） ボスLv {string.Join(" ",lvs)} 入れる層 {string.Join(",",Inf.Starts())} err {ierr}");
+  // 鍛冶屋
+  int ferr=0,ok=0,fail=0;Party.Coins=10000000;
+  try{var tg=Dungeon.GearRoll(50,0,false,true,2);int a0=tg.atk+tg.def+tg.hp;
+   while(tg.pl<Forge.Max){var m=Dungeon.GearRoll(10,0,false);var r=Forge.Enhance(tg.uid,m.uid);if(r=="ok")ok++;else if(r=="fail")fail++;else throw new Exception("null");if(Party.Gear.ContainsKey(m.uid))throw new Exception("mat left");}
+   int a1=tg.atk+tg.def+tg.hp;if(Forge.Enhance(tg.uid,Dungeon.GearRoll(1,0,false).uid)!=null)throw new Exception("over max");
+   var js=Save.ToJson(null);if(!js.Contains("\"pl\":10"))throw new Exception("save pl");
+   foreach(var k in Party.Gear.Keys.ToList())if(Party.Gear[k].rar=="N"&&!Party.InUse(k))Party.Gear.Remove(k);
+   for(int i=0;i<3;i++)Dungeon.GearRoll(20,0,false,true,0);var mx=Forge.Mix("N");if(mx==null||mx.rar!="R")throw new Exception("mix "+mx?.rar);
+   Console.WriteLine($"鍛冶屋：+10まで 成功{ok} 失敗{fail} 能力合計 {a0}→{a1}（約2倍のはず） 合成N→{mx.rar} 売値{Forge.Price(tg)}");
+  }catch(Exception e){ferr++;Console.WriteLine(e);}
+  Console.WriteLine($"鍛冶屋 err {ferr}");}
 }}

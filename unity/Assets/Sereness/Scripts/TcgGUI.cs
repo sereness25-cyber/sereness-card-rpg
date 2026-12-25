@@ -34,12 +34,14 @@ namespace Sereness
         /// <summary>first：-1＝ランダム、0＝自分が先攻、1＝後攻。cpuMull：CPU も手札を交換するか（EASY はしない）</summary>
         public void StartTcg(string title, string myName, System.Collections.Generic.List<string> myDeck, string cpuName, System.Collections.Generic.List<string> cpuDeck, Action<int> done, int first = -1, bool cpuMull = true)
         {
+            var done0 = done;
+            done = w => { Daily.Add("tcg"); if (w == 0) Daily.Add("tcgwin"); done0?.Invoke(w); };   // 毎日ミッション
             tg = Game.New(myName, myDeck, cpuName, cpuDeck, first, true);
             speed = Options.Speed; TcgFxReset(tg);
             tMull.Clear(); tBoard = false; tCpuMull = cpuMull; tAnnT = 0;
             tMenu = tFxList = false; tPile = -1;
-            var a = (title, myName, myDeck.ToList(), cpuName, cpuDeck.ToList(), done, first, cpuMull);
-            tRestart = () => StartTcg(a.title, a.myName, a.Item3.ToList(), a.cpuName, a.Item5.ToList(), a.done, a.first, a.cpuMull);
+            var a = (title, myName, myDeck.ToList(), cpuName, cpuDeck.ToList(), done0, first, cpuMull);
+            tRestart = () => StartTcg(a.title, a.myName, a.Item3.ToList(), a.cpuName, a.Item5.ToList(), a.done0, a.first, a.cpuMull);
             tTitle = title; tDone = done; tSel = null; tAtk = null; tEquipPick = false; tZoom = null; tZoomU = null; tLog = false;
             tCpuT = 1f;
             PlayBgm(UnityEngine.Random.value < 0.5f ? "battle1" : "battle4");

@@ -5433,6 +5433,7 @@ function championHTML(){
 }
 // ===== ドラフト戦：3枚から1枚ずつ選んで40枚のデッキを作り、CPUと最大3連戦 =====
 const DR_PRICE = 500, DR_PICKS = 20, DR_GAMES = 3;
+const DR_OPP = ['1戦目の相手は気まぐれに選ぶ', '2戦目の相手はわりと上手に選ぶ', '3戦目の相手はとても上手に選ぶ'];
 const DR_RATE = { N:50, R:30, SR:13, SSR:6, UR:1 };
 const DR_REW = [[['coin', 100]], [['coin', 400]], [['coin', 900], ['ticket', 1]], [['coin', 2000], ['ticket', 2], ['gem', 100]]];   // 勝ち数ごとの報酬
 function drOffer(D){                                   // 1回分の候補3枚（同じ名前は3枚までなので、すでに2枚以上ある名前は出さない）
@@ -5461,11 +5462,18 @@ function drPick(id){
   if (D.list.length >= DR_PICKS * 2){ D.st = 'battle'; D.offer = null; } else D.offer = drOffer(D);
   SAVE.seq++; persist();
 }
+const drScore = d => ['N', 'R', 'SR', 'SSR', 'UR'].indexOf(d.rarity) * 3 + (d.type === 'character' ? (d.atk + d.hp) / Math.max(1, d.cost) : 2);   // CPUがよいと思うカード
+function drCpuDeck(game){
+  const skill = [0, .5, 1][Math.min(game, 2)], X = { list:[] };
+  while (X.list.length < DR_PICKS * 2){ const o = drOffer(X); if (!o.length) break;
+    const id = Math.random() < skill ? o.slice().sort((a, b) => drScore(C[b]) - drScore(C[a]))[0] : rand(o); X.list.push(id, id); }
+  return X.list;
+}
 function drBattle(){
   const D = SAVE.draft; if (!D || D.st !== 'battle') return;
-  const td = themeDeck(D.opp[D.game], D.game);           // 2戦目・3戦目は相手のデッキが強くなる
-  newGame(D.list.slice(), td.list, 'rand', drEvo(D.list));
-  P(1).evo = td.evo.map(mk); P(1).name = `ドラフト${D.game + 1}戦目`;
+  const od = drCpuDeck(D.game);                         // 相手もドラフトで組む（2戦目・3戦目は選び方がうまくなる）
+  newGame(D.list.slice(), od, 'rand', drEvo(D.list));
+  P(1).evo = drEvo(od).map(mk); P(1).name = `ドラフト${D.game + 1}戦目`;
   G.draft = { game:D.game }; G.log = [`${P(G.first).name}が先攻`];
   ui = { sel:null, mode:null, pick:[], copt:[], overlay:null, grave:null, hideOver:false, mull:[] };
   screen = 'game';
@@ -5499,7 +5507,7 @@ function draftHTML(){
     return `<div class="ovin drv" style="padding-block:14px 28px">${topbar('ドラフト戦')}
       <div class="twbox"><p><b>ドラフト戦のあそびかた</b></p>
         <p class="dim2">① 3枚のカードから1枚を選ぶと、そのカードが2枚デッキに入ります。これを${DR_PICKS}回くりかえして40枚のデッキを作ります（持っていないカードも使えます）。<br>
-        ② 作ったデッキでCPUと最大${DR_GAMES}連戦。負けたらそこで終わりです。<br>③ 勝った数に応じて報酬がもらえます。</p>
+        ② 作ったデッキでCPUと最大${DR_GAMES}連戦（相手もドラフトでデッキを組み、だんだん上手になります）。負けたらそこで終わりです。<br>③ 勝った数に応じて報酬がもらえます。</p>
         <div class="drrew">${DR_REW.map((r, i) => `<span><b>${i}勝</b>${r.map(rwChip).join('　')}</span>`).join('')}</div>
         <p class="dim2">これまでの最高：${SAVE.drBest != null ? `${SAVE.drBest}勝` : 'まだなし'}</p>
         <button class="btn plum wide" data-b="drstart" ${SAVE.coins >= DR_PRICE ? '' : 'disabled'}>はじめる（${DR_PRICE}コイン）</button></div></div>`;
@@ -5514,7 +5522,7 @@ function draftHTML(){
   }
   if (D.st === 'battle'){
     return `<div class="ovin drv" style="padding-block:14px 28px">${topbar('ドラフト戦')}
-      <div class="drgrid"><div class="drl twbox"><p><b>デッキができました！</b></p><p>いま <b>${D.wins}勝</b>　次は <b>${D.game + 1}戦目</b>（相手：${ST_THEME[D.opp[D.game]].name}）</p>
+      <div class="drgrid"><div class="drl twbox"><p><b>デッキができました！</b></p><p>いま <b>${D.wins}勝</b>　次は <b>${D.game + 1}戦目</b>（相手もドラフトで組んだデッキ・${DR_OPP[Math.min(D.game, 2)]}）</p>
         <div class="drrew">${DR_REW.map((r, i) => `<span class="${i === D.wins ? 'on' : ''}"><b>${i}勝</b>${r.map(rwChip).join('　')}</span>`).join('')}</div>
         <button class="btn plum wide" data-b="drgo">${D.game + 1}戦目をはじめる</button></div>
       <div class="drr"><div class="lbl">ドラフトしたデッキ（40枚）</div>${curve(D.list)}${listMini(D.list)}</div></div></div>`;

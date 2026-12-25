@@ -24,7 +24,7 @@ namespace Sereness
                     { "sm", D(c.sm) }, { "eqW", c.eqW }, { "eqA", c.eqA }, { "eqX", c.eqX }, { "pslot", c.pslot?.Cast<object>().ToList() }, { "pm", D(c.pm) }, { "pcap", c.pcap },
                 };
             var gear = Party.Gear.Values.ToDictionary(g => g.uid, g => (object)new Dictionary<string, object>
-                { { "nm", g.nm }, { "s", g.s }, { "rar", g.rar }, { "pas", g.pas }, { "ilv", g.ilv }, { "atk", g.atk }, { "def", g.def }, { "hp", g.hp } });
+                { { "nm", g.nm }, { "s", g.s }, { "rar", g.rar }, { "pas", g.pas }, { "ilv", g.ilv }, { "atk", g.atk }, { "def", g.def }, { "hp", g.hp }, { "pl", g.pl }, { "ba", g.ba }, { "bd", g.bd }, { "bh", g.bh } });
             var o = new Dictionary<string, object>
             {
                 { "v", 1 }, { "ch", ch }, { "members", Party.Members.Cast<object>().ToList() }, { "joined", Party.Joined.Cast<object>().ToList() },
@@ -55,6 +55,7 @@ namespace Sereness
         /// <summary>起動したとき1回。ダンジョンの途中なら、それを返す</summary>
         public static Dungeon Read()
         {
+            Inf.Apply(true);   // 無限の回廊の途中なら、その層の敵にしておく
             Loaded = true;
             var s = PlayerPrefs.GetString(Key, ""); if (s == "") return null;
             object o; try { o = Json.Parse(s); } catch { Debug.LogWarning("RPGのセーブが読めませんでした"); return null; }
@@ -62,7 +63,7 @@ namespace Sereness
             last = s;
             Party.Gear.Clear();
             foreach (var kv in J.O(J.G(o, "gear")) ?? new Dictionary<string, object>())
-                Party.Gear[kv.Key] = new Gear { uid = kv.Key, nm = J.S(kv.Value, "nm"), s = J.S(kv.Value, "s", "w"), rar = J.S(kv.Value, "rar", "N"), pas = SN(kv.Value, "pas"), ilv = J.I(kv.Value, "ilv"), atk = J.I(kv.Value, "atk"), def = J.I(kv.Value, "def"), hp = J.I(kv.Value, "hp") };
+                Party.Gear[kv.Key] = new Gear { uid = kv.Key, nm = J.S(kv.Value, "nm"), s = J.S(kv.Value, "s", "w"), rar = J.S(kv.Value, "rar", "N"), pas = SN(kv.Value, "pas"), ilv = J.I(kv.Value, "ilv"), atk = J.I(kv.Value, "atk"), def = J.I(kv.Value, "def"), hp = J.I(kv.Value, "hp"), pl = J.I(kv.Value, "pl"), ba = J.I(kv.Value, "ba"), bd = J.I(kv.Value, "bd"), bh = J.I(kv.Value, "bh") };
             Party.Eq.Clear(); foreach (var kv in DI(J.G(o, "eq"))) Party.Eq[kv.Key] = kv.Value;
             Party.Herb = J.I(o, "herb", 3); Party.HHerb = J.I(o, "hherb"); Party.Esc = J.I(o, "esc");
             var ids = Db.Chars.Keys.ToList();
@@ -98,7 +99,7 @@ namespace Sereness
         /// <summary>RPG のデータを消して最初から（コイン・カードは残す）</summary>
         public static void Reset()
         {
-            PlayerPrefs.SetString(Key, ""); PlayerPrefs.SetString("sereness.talk", "");
+            PlayerPrefs.SetString(Key, ""); PlayerPrefs.SetString("sereness.talk", ""); Inf.Reset();
             foreach (var a in Db.Areas) PlayerPrefs.SetString("sereness.dg." + J.I(a, "id"), "");
             PlayerPrefs.Save();
             Party.Ch.Clear(); Party.Gear.Clear(); Party.Eq.Clear(); Party.Eq["tsword"] = 1; Party.Eq["leather"] = 1;

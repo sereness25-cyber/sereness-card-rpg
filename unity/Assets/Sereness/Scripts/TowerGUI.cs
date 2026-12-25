@@ -129,7 +129,7 @@ namespace Sereness
             StartTcg($"CARD TOWER {f}F\n{td.name}" + string.Concat(F.ab.Select(a => $"\nボス能力「{Tower.AbName(a)}」")), Profile.Name, dk.List(), TwName(f), td.list, w =>
             {
                 Cpu.SkipPlay = Cpu.SkipAtk = 0;
-                twW = w; twRes = Tower.Settle(f, tgLast, w);
+                twW = w; twRes = Tower.Settle(f, tgLast, w); Daily.Add("tower");
                 PlayBgm("select"); Go("twover");
             }, -1, F.diff > 0);
             tg.P(1).hp = tg.P(1).maxHp = F.hp;

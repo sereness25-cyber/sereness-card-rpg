@@ -11,7 +11,12 @@ namespace Sereness
     public class Door { public string t, c, dg; public int v, r; }   // t：battle/strong/chest/rest/event/secret/hidden/stairs/boss。r：宝箱のランク。dg：隠し扉の見た目
 
     /// <summary>ランダム装備（ハクスラ）。レア度・ランダム能力・パッシブ付き</summary>
-    public class Gear { public string uid, nm, s, rar, pas; public int ilv, atk, def, hp; }
+    public class Gear
+    {
+        public string uid, nm, s, rar, pas; public int ilv, atk, def, hp;
+        public int pl, ba, bd, bh;   // 鍛冶屋の強化値（+1〜+10）と、強化する前の能力（ba/bd/bh。0＝まだ強化していない）
+        public string Nm => nm + (pl > 0 ? " +" + pl : "");
+    }
 
     public class DgRec { public bool first; public int open; public int[] clears = new int[3]; public List<string> laps = new List<string>(); public Dictionary<string, int> kills = new Dictionary<string, int>(); public int Total => clears.Sum(); }
 
@@ -31,7 +36,7 @@ namespace Sereness
 
         public static readonly (string nm, double m, double rw)[] Diffs = { ("通常", 1, 1), ("ハード", 2, 1.8), ("エキスパート", 3.5, 3) };
         static readonly Dictionary<string, int[]> Tier = new Dictionary<string, int[]>
-        { { "入門", new[] { 1, 2 } }, { "初歩", new[] { 2, 3 } }, { "初級", new[] { 3, 5 } }, { "中級", new[] { 6, 10 } }, { "中上級", new[] { 8, 12 } }, { "上級", new[] { 11, 20 } }, { "物語", new[] { 10, 16 } }, { "超級", new[] { 21, 30 } } };
+        { { "回廊", new[] { 1, 1 } }, { "入門", new[] { 1, 2 } }, { "初歩", new[] { 2, 3 } }, { "初級", new[] { 3, 5 } }, { "中級", new[] { 6, 10 } }, { "中上級", new[] { 8, 12 } }, { "上級", new[] { 11, 20 } }, { "物語", new[] { 10, 16 } }, { "超級", new[] { 21, 30 } } };
         public static int[] Floors(object A) => Tier.TryGetValue(J.S(A, "tier"), out var t) ? t : new[] { 2, 3 };
         public static readonly Dictionary<string, (string icon, string nm, string desc)> DoorInfo = new Dictionary<string, (string, string, string)>
         {
@@ -77,7 +82,7 @@ namespace Sereness
         }
         public static List<int> Cleared => Db.Areas.Select(a => J.I(a, "id")).Where(id => Rec(id).first).ToList();
         /// <summary>入れるか（はじまりの街道は最初から。物語の世界は黒の塔クリアで。ほかは、はじまりの街道クリアで）</summary>
-        public static bool Open(int areaId) => areaId == 1 || (areaId >= 8 && areaId <= 16 ? Rec(7).first : Rec(1).first);
+        public static bool Open(int areaId) => areaId == 1 || (areaId == Inf.Id && Rec(1).first) || (areaId >= 8 && areaId <= 16 ? Rec(7).first : Rec(1).first);
         public static int RecLv(object A, int d)
         {
             var bs = J.L(J.G(A, "bosses")); int lv = bs.Count > 0 ? bs.Max(b => J.I(b, "lv", 5)) : J.I(A, "bossLv", 5);
@@ -88,6 +93,7 @@ namespace Sereness
         public static Dungeon Enter(int areaIndex, int diff)
         {
             var A = Db.Areas[areaIndex]; int id = J.I(A, "id"); var rec = Rec(id); var fl = Floors(A);
+            if (id == Inf.Id) { diff = 0; Inf.Apply(true); }
             var g = new Dungeon { area = areaIndex, diff = diff, n = Random.Range(fl[0], fl[1] + 1), boss = Random.Range(0, Math.Max(1, J.L(J.G(A, "bosses")).Count)) };
             g.hidden = J.G(A, "hidden") != null && rec.first && (id == 3 || diff >= 1) && Random.value < .3f;
             g.liz = !Party.Joined.Contains("liz") && Random.value < .5f;   // リゼット出現（すべてのダンジョンで50%）
@@ -266,11 +272,12 @@ namespace Sereness
         public static int RarIndex(string r) => Array.FindIndex(Rar, x => x.r == r);
 
         /// <summary>装備を1つ作って持ち物に入れる。ilv＝強さ、boost＝レアの出やすさ、ur＝URが出てよいか（エキスパートだけ）</summary>
-        public static Gear GearRoll(int ilv, double boost, bool ur, bool keep = true)
+        public static Gear GearRoll(int ilv, double boost, bool ur, bool keep = true, int force = -1)
         {
             int cnt = ur ? 5 : 4; double W(int i) => Rar[i].w * (i > 0 ? 1 + boost * i : 1);
             double x = Random.value * Enumerable.Range(0, cnt).Sum(W); int ri = 0;
             for (int i = 0; i < cnt; i++) { x -= W(i); if (x < 0) { ri = i; break; } }
+            if (force >= 0) ri = Math.Min(Rar.Length - 1, force);
             var (rar, _, m) = Rar[ri]; var sl = new[] { "w", "a", "x" }[Random.Range(0, 3)];
             int V(double v) => Math.Max(1, (int)Math.Round(v * (0.85 + Random.value * 0.3)));
             var g = new Gear { s = sl, rar = rar, ilv = ilv };
@@ -300,7 +307,7 @@ namespace Sereness
             for (int t = 0; t < 50; t++) { g = GearRoll(lv, k == 2 ? 2.5 : 1, false, false); if (RarIndex(g.rar) >= (k == 2 ? 2 : 1)) break; }
             Party.Gear[g.uid] = g; return g;
         }
-        static Gear GearMin(int ilv, double boost, bool ur, int min, int max)
+        public static Gear GearMin(int ilv, double boost, bool ur, int min, int max)
         {
             Gear g = null;
             for (int t = 0; t < 80; t++) { g = GearRoll(ilv, boost, ur, false); int ri = RarIndex(g.rar); if ((ri >= Math.Min(min, ur ? 4 : 3) && ri <= max) || t == 79) break; }
@@ -326,7 +333,7 @@ namespace Sereness
             var bo = J.L(J.G(A, "bosses"))[boss];
             rec.clears[diff]++; var cid = J.S(bo, "cid"); rec.kills[cid] = (rec.kills.TryGetValue(cid, out var k) ? k : 0) + 1;
             firstNow = !rec.first; rec.first = true;
-            if (rec.open < Math.Min(Diffs.Length - 1, diff + 1)) { rec.open = Math.Min(Diffs.Length - 1, diff + 1); unlock = Diffs[rec.open].nm; }
+            if (id != Inf.Id && rec.open < Math.Min(Diffs.Length - 1, diff + 1)) { rec.open = Math.Min(Diffs.Length - 1, diff + 1); unlock = Diffs[rec.open].nm; }
             var drop = J.L(J.G(bo, "drop"));
             if (drop.Count > 1 && Random.value < J.D(new Dictionary<string, object> { { "p", drop[1] } }, "p")) Give("eq", J.Str(drop[0]), o);
             Give("coin", ((int)Math.Round(J.I(A, "reward", 300) * Diffs[diff].rw)).ToString(), o); Give("hherb", "1", o);
@@ -337,6 +344,7 @@ namespace Sereness
                 if (rec.Total >= nn && !rec.laps.Contains(key)) { rec.laps.Add(key); var oo = new List<string>(); Give(kk, vv, oo); o.Add($"クリア{nn}回達成：{string.Join("、", oo)}"); }
             }
             SaveRec(id, rec);
+            if (id == Inf.Id) o.AddRange(Inf.Cleared());
             // 仲間の正式加入
             joined.Clear();
             if (lizTemp && !Party.Joined.Contains("liz")) { Party.Joined.Add("liz"); joined.Add("liz"); }
@@ -351,6 +359,93 @@ namespace Sereness
             hiddenDone = true; var o = new List<string>(); var h = J.G(A, "hidden"); var drop = J.L(J.G(h, "drop"));
             if (drop.Count > 1 && Random.value < J.D(new Dictionary<string, object> { { "p", drop[1] } }, "p")) Give("eq", J.Str(drop[0]), o);
             return o;
+        }
+    }
+
+    /// <summary>鍛冶屋：強化（+1〜+10）と合成（同じレア度3つ → 1つ上のレア度）。ブラウザ版の fgEnhance / fgMix と同じ</summary>
+    public static class Forge
+    {
+        public const int Max = 10;
+        static readonly int[] Rate = { 100, 100, 100, 100, 100, 80, 70, 60, 50, 40 };   // +1〜+10 の成功率（%）
+        static int Ri(Gear g) => Math.Max(0, Dungeon.RarIndex(g.rar));
+        public static int Cost(Gear g) => (int)Math.Round((60 + g.ilv * 8) * new[] { 1, 1.5, 2.5, 4, 6 }[Ri(g)] * (g.pl + 1));
+        /// <summary>成功率。素材が同じレア度以上なら +15%</summary>
+        public static int RateOf(Gear g, Gear m) => Math.Min(100, Rate[Math.Min(Max - 1, g.pl)] + (m != null && Ri(m) >= Ri(g) ? 15 : 0));
+        public static bool Bonus(Gear g, Gear m) => m != null && Ri(m) >= Ri(g);
+        static (int a, int d, int h) Base(Gear g) => g.pl > 0 || g.ba + g.bd + g.bh > 0 ? (g.ba, g.bd, g.bh) : (g.atk, g.def, g.hp);
+        /// <summary>強化値 pl のときの能力（+1ごとに、もとの能力の10%）</summary>
+        public static (int atk, int def, int hp) At(Gear g, int pl) { var b = Base(g); double k = 1 + pl * 0.1; return ((int)Math.Round(b.a * k), (int)Math.Round(b.d * k), (int)Math.Round(b.h * k)); }
+        /// <summary>強化する。戻り値："ok"／"fail"（素材はなくなる。強化値は下がらない）／null（できない）</summary>
+        public static string Enhance(string uid, string mat)
+        {
+            if (uid == null || mat == null || uid == mat || !Party.Gear.TryGetValue(uid, out var g) || !Party.Gear.TryGetValue(mat, out var m)) return null;
+            if (Party.InUse(mat) || g.pl >= Max || Party.Coins < Cost(g)) return null;
+            int rate = RateOf(g, m); Party.Coins -= Cost(g); Party.Gear.Remove(mat);
+            if (Random.value * 100 >= rate) return "fail";
+            var b = Base(g); g.ba = b.a; g.bd = b.d; g.bh = b.h; g.pl++;
+            var n = At(g, g.pl); g.atk = n.atk; g.def = n.def; g.hp = n.hp;
+            return "ok";
+        }
+        public static readonly Dictionary<string, int> MixCost = new Dictionary<string, int> { { "N", 100 }, { "R", 300 }, { "SR", 1000 } };
+        /// <summary>合成に使う3つ（使っていない装備から、強化値とアイテムレベルの低いもの）</summary>
+        public static List<Gear> MixPick(string rar) => Party.Gear.Values.Where(g => g.rar == rar && !Party.InUse(g.uid)).OrderBy(g => g.pl).ThenBy(g => g.ilv).Take(3).ToList();
+        public static int Free(string rar) => Party.Gear.Values.Count(g => g.rar == rar && !Party.InUse(g.uid));
+        public static Gear Mix(string rar)
+        {
+            var ks = MixPick(rar);
+            if (ks.Count < 3 || !MixCost.TryGetValue(rar, out var c) || Party.Coins < c) return null;
+            int ilv = ks.Max(g => g.ilv); Party.Coins -= c;
+            foreach (var g in ks) Party.Gear.Remove(g.uid);
+            return Dungeon.GearRoll(ilv, 0, false, true, Dungeon.RarIndex(rar) + 1);
+        }
+        public static int Price(Gear g) => (int)Math.Round((20 + g.ilv * 6) * new[] { 1, 2, 5, 14, 40 }[Math.Max(0, Dungeon.RarIndex(g.rar))] * (1 + g.pl * 0.3));
+    }
+
+    /// <summary>無限の回廊（やりこみダンジョン。1層＝扉4部屋＋ボス。深いほど敵が強く、報酬も増える）。ブラウザ版の infInit / infLv / infSrc と同じ</summary>
+    public static class Inf
+    {
+        public const int Id = 18;
+        static readonly int[] Order = { 1, 2, 3, 4, 17, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 };   // 3層ごとに、どのダンジョンの魔物が出るか
+        const string Key = "sereness.inf";
+        public static Action<int, string> GemHook;   // ジェムを渡す（Unity では Profile.AddGems）
+        public static int Cur { get => Get(0, 1); set => Set(value, Best); }
+        public static int Best { get => Get(1, 0); set => Set(Cur, value); }
+        static int Get(int i, int def) { var a = PlayerPrefs.GetString(Key, "").Split('|'); return a.Length > i && int.TryParse(a[i], out var v) ? v : def; }
+        static void Set(int cur, int best) { PlayerPrefs.SetString(Key, cur + "|" + best); PlayerPrefs.Save(); }
+        public static void Reset() { PlayerPrefs.SetString(Key, ""); applied = -1; }
+        public static int Lv(int f) => Math.Min(990, 2 + f * 3);
+        public static int BossLv(int f) => Math.Min(999, Lv(f) + 6);
+        public static object Src(int f) { int id = Order[((f - 1) / 3) % Order.Length]; return Db.Areas.FirstOrDefault(a => J.I(a, "id") == id); }
+        public static string SrcName(int f) => J.S(Src(f), "name");
+        static int applied = -1;
+        /// <summary>いまの層に合わせて、エリア18のデータ（敵・レベル・ボス・報酬）を書きかえる</summary>
+        public static void Apply(bool force = false)
+        {
+            int f = Cur; if (!force && applied == f) return;
+            var A = J.O(Db.Areas.FirstOrDefault(a => J.I(a, "id") == Id)); var S = Src(f); if (A == null || S == null) return;
+            applied = f; int l = Lv(f);
+            A["lv"] = new List<object> { (double)l, (double)(l + 3) };
+            A["foes"] = J.L(J.G(S, "foes")); A["strong"] = J.L(J.G(S, "strong")); A["bg"] = J.S(S, "bg");
+            A["bosses"] = J.L(J.G(S, "bosses")).Select(b => (object)new Dictionary<string, object> { { "cid", J.S(b, "cid") }, { "lv", (double)BossLv(f) } }).ToList();
+            A["reward"] = (double)(300 + f * 120);
+            A.Remove("hidden");
+        }
+        /// <summary>ボスを倒した：最高記録・5層ごとにSR以上の装備・10層ごとに初回ジェム。次の層へ</summary>
+        public static List<string> Cleared()
+        {
+            var o = new List<string>(); int f = Cur; bool first = f > Best;
+            if (f % 5 == 0) { var g = Dungeon.GearMin(Lv(f) + 4, 1.5, f >= 30, 2, 4); o.Add($"装備「{g.rar} {g.nm}」"); }
+            if (f % 10 == 0 && first) { int gm = 100 + f * 2; GemHook?.Invoke(gm, $"無限の回廊 第{f}層"); o.Add($"ジェム{gm}"); }
+            o.Add(first ? $"最高到達 第{f}層！" : $"第{f}層クリア");
+            Set(f + 1, first ? f : Best); Apply();
+            return o;
+        }
+        /// <summary>入れる層（続き・第1層・10層ごとのチェックポイント 11, 21, …）</summary>
+        public static List<int> Starts()
+        {
+            var l = new List<int> { Cur }; if (Cur > 1) l.Add(1);
+            for (int f = 11; f <= Best + 1; f += 10) if (!l.Contains(f)) l.Add(f);
+            return l;
         }
     }
 }

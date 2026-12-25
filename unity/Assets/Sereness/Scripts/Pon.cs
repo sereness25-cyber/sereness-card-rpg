@@ -110,13 +110,15 @@ namespace Sereness
         }
 
         /// <summary>1回買う：コインを払う → 抽選 → 保存（演出はそのあと。スキップしても結果は同じ）</summary>
+        /// <summary>毎日ミッション用（"ponbuy"＝自販機で買った、"pon"＝対戦した）</summary>
+        public static Action<string> OnEvent;
         public static (PonCard card, bool fresh)? Buy()
         {
             Load();
             var pool = SeriesCards(Cur);
             if (pool.Count == 0 || Party.Coins < Price) return null;
             var c = Draw(pool); bool fresh = Have(c.id) == 0;
-            Party.Coins -= Price; Owned[c.id] = Have(c.id) + 1;
+            Party.Coins -= Price; Owned[c.id] = Have(c.id) + 1; OnEvent?.Invoke("ponbuy");
             Hist.Add(new PonHist { t = DateTimeOffset.Now.ToUnixTimeMilliseconds(), series = Cur, id = c.id, coin = Price, fresh = fresh });
             if (Hist.Count > 100) Hist.RemoveRange(0, Hist.Count - 100);
             Store();
@@ -165,7 +167,7 @@ namespace Sereness
             {
                 g.over = true; g.result = g.win[0] > g.win[1] ? "win" : g.win[1] > g.win[0] ? "lose" : "draw";
                 if (g.result == "win") RecWin++; else if (g.result == "lose") RecLose++; else RecDraw++;
-                g.reward = Reward[g.result]; Party.Coins += g.reward;
+                g.reward = Reward[g.result]; Party.Coins += g.reward; OnEvent?.Invoke("pon");
                 Store();
             }
         }

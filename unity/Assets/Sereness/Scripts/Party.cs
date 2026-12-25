@@ -72,7 +72,7 @@ namespace Sereness
         public static EqInfo Eqi(string key)
         {
             if (string.IsNullOrEmpty(key)) return null;
-            if (Gear.TryGetValue(key, out var g)) return new EqInfo { key = key, nm = g.nm, s = g.s, rar = g.rar, pas = g.pas, atk = g.atk, def = g.def, hp = g.hp, gear = true };
+            if (Gear.TryGetValue(key, out var g)) return new EqInfo { key = key, nm = g.Nm, s = g.s, rar = g.rar, pas = g.pas, atk = g.atk, def = g.def, hp = g.hp, gear = true };
             var o = J.G(Db.Get("equipment"), key); if (o == null) return null;
             return new EqInfo { key = key, nm = J.S(o, "nm", key), s = J.S(o, "s", "w"), pas = J.S(o, "pas", null), atk = J.I(o, "atk", 0), def = J.I(o, "def", 0), hp = J.I(o, "hp", 0) };
         }

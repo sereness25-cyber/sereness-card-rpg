@@ -18,6 +18,7 @@ namespace Sereness
             new WSpot { key = "snow", nm = "氷牙の雪原", x = 63, y = 12, area = 5, d = "一年中雪に閉ざされた雪原。白銀の魔物と、氷の女王が眠るという。" },
             new WSpot { key = "observ", nm = "星降りの天文台", x = 40, y = 23, area = 17, mark = "★", d = "星を観測するための古い天文台。ある夜から、ここだけ星が見えなくなったという。（推奨Lv.25）" },
             new WSpot { key = "tower", nm = "黒の塔", x = 91, y = 14, area = 7, d = "不気味な魔力を放つ黒い塔。闇の魔力に魅入られた魔導士たちが住みついている。" },
+            new WSpot { key = "corr", nm = "無限の回廊", x = 64, y = 60, area = Inf.Id, mark = "∞", d = "どこまでも続く不思議な回廊。奥へ進むほど魔物が強くなる。どこまで行けるか挑戦しよう。（やりこみ）" },
             new WSpot { key = "desert", nm = "陽炎の砂漠", x = 83, y = 72, area = 6, d = "熱風が吹き荒れる砂漠。砂の下には、今も動き続ける古代の機械兵が眠っている。" },
             new WSpot { key = "library", story = true, nm = "図書館", x = 51, y = 57, town = "library", d = "物語の世界の入口。宿屋と道具屋があり、セレネス王国へ戻る扉もここにある。" },
             new WSpot { key = "academy", story = true, nm = "セレネス学園", x = 51, y = 36, town = "academy", d = "物語の世界に建つ不思議な学園。武具屋と買取所がある。" },
@@ -33,9 +34,9 @@ namespace Sereness
         };
         static readonly Dictionary<string, (string nm, string img, string[] tabs)> Towns = new Dictionary<string, (string, string, string[])>
         {
-            { "capital", ("セレネス王都", "S231", new[] { "inn", "shop", "gacha", "sell" }) },
+            { "capital", ("セレネス王都", "S231", new[] { "inn", "shop", "gacha", "forge", "sell" }) },
             { "library", ("図書館", "S091", new[] { "inn", "shop" }) },
-            { "academy", ("セレネス学園", "S228", new[] { "gacha", "sell" }) },
+            { "academy", ("セレネス学園", "S228", new[] { "gacha", "forge", "sell" }) },
         };
         bool wStory; string wSel; Vector2 wScroll; bool wQuest;
         string townKey = "capital", townTab; string townMsgT, townMsg; Vector2 townScroll;
@@ -49,7 +50,7 @@ namespace Sereness
             float W = Ui.W, H = Ui.H;
             bool story = wStory && StoryOpen;
             var WS = WSpots.Where(w => w.story == story).ToArray();
-            var cleared = Dungeon.Cleared;
+            var cleared = Dungeon.Cleared; Inf.Apply();
             var sel = WS.FirstOrDefault(w => w.key == wSel) ?? WS.FirstOrDefault(w => w.area > 0 && Dungeon.Open(w.area) && !cleared.Contains(w.area)) ?? WS[0];
             if (talkCheck && dgAreaMsg == null && !TalkOn) { talkCheck = false; TalkStart(Talk.Check(story ? "story" : "kingdom")); }
             bool modal = dgPickA >= 0 || dgAreaMsg != null || dgItems || wQuest || TalkOn;
@@ -157,7 +158,7 @@ namespace Sereness
         // ---- 町 ----
         void TownEnter(string key) { townKey = Towns.ContainsKey(key) ? key : "capital"; townTab = null; townMsg = null; Go("town"); TalkStart(Talk.Find("town", 0, townKey)); }
 
-        static int GearPrice(Gear g) => Mathf.RoundToInt((20 + g.ilv * 6) * new[] { 1, 2, 5, 14, 40 }[Mathf.Max(0, Dungeon.RarIndex(g.rar))]);
+        static int GearPrice(Gear g) => Forge.Price(g);
 
         void TownGUI()
         {
@@ -173,7 +174,7 @@ namespace Sereness
             Ui.Fill(new Rect(hero.x + 2, hero.yMax - 50, hero.width - 4, 48), new Color(0, 0, 0, 0.55f));
             Ui.Text(new Rect(hero.x + 12, hero.yMax - 50, hero.width - 24, 48), T.nm, 22, Ui.Gold2, TextAnchor.MiddleLeft);
             float px = hero.xMax + 14, pw = W - px - 12, y = 56;
-            var tabs = new Dictionary<string, string> { { "inn", "宿屋" }, { "shop", "道具屋" }, { "gacha", "武具屋" }, { "sell", "買取" } };
+            var tabs = new Dictionary<string, string> { { "inn", "宿屋" }, { "shop", "道具屋" }, { "gacha", "武具屋" }, { "forge", "鍛冶屋" }, { "sell", "買取" } };
             float tw = Mathf.Min(150, (pw - 8 * (T.tabs.Length - 1)) / T.tabs.Length);
             for (int i = 0; i < T.tabs.Length; i++)
             {
@@ -228,6 +229,7 @@ namespace Sereness
                     ry += 68;
                 }
             }
+            else if (tab == "forge") ForgeGUI(bi);
             else
             {
                 var list = Party.Gear.Values.Where(g => !Party.InUse(g.uid)).OrderByDescending(g => Dungeon.RarIndex(g.rar)).ThenByDescending(g => g.ilv).ToList();
@@ -240,7 +242,7 @@ namespace Sereness
                 for (int i = first; i < last; i++)
                 {
                     var g = list[i]; var r = new Rect(0, i * rh, lr.width - 18, rh - 4); Ui.Fill(r, new Color(1, 1, 1, 0.05f));
-                    Ui.Text(new Rect(r.x + 10, r.y + 2, r.width - 150, 22), $"[{g.rar}] {g.nm}", 13, Dungeon.RarColor(g.rar), TextAnchor.MiddleLeft, false);
+                    Ui.Text(new Rect(r.x + 10, r.y + 2, r.width - 150, 22), $"[{g.rar}] {g.Nm}", 13, Dungeon.RarColor(g.rar), TextAnchor.MiddleLeft, false);
                     Ui.Text(new Rect(r.x + 10, r.y + 22, r.width - 150, 18), Dungeon.GearStat(g), 10, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleLeft, false);
                     if (Ui.Button(new Rect(r.xMax - 132, r.y + 6, 126, 30), $"{GearPrice(g)}で売る", 11, new Color(0.45f, 0.3f, 0.2f))) { Party.Coins += GearPrice(g); Party.Gear.Remove(g.uid); }
                 }

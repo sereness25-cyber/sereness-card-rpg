@@ -18,7 +18,7 @@ namespace Sereness
         void DgEnter(int ai, int diff)
         {
             dg = Dungeon.Enter(ai, diff); dgPickA = -1; dgMsg = null; dgItems = false;
-            DgToast($"{J.S(dg.A, "name")}（{Dungeon.Diffs[diff].nm}・全{dg.n}階）に入った");
+            DgToast(dg.AreaId == Inf.Id ? $"無限の回廊 第{Inf.Cur}層に入った" : $"{J.S(dg.A, "name")}（{Dungeon.Diffs[diff].nm}・全{dg.n}階）に入った");
             PlayBgm("select"); Go("dungeon");
             TalkStart(Talk.Find("enter", dg.AreaId));
         }
@@ -28,6 +28,7 @@ namespace Sereness
         void DgPickGUI()
         {
             var A = Db.Areas[dgPickA]; int id = J.I(A, "id"); var rec = Dungeon.Rec(id); var fl = Dungeon.Floors(A);
+            if (id == Inf.Id) { InfPickGUI(); return; }
             Dialog(out var inner, J.S(A, "name"));
             Ui.Text(new Rect(inner.x, inner.y, inner.width, 20), $"{J.S(A, "tier")}ダンジョン・{fl[0]}〜{fl[1]}階", 12, Ui.Gold2, TextAnchor.MiddleLeft, false);
             Ui.Text(new Rect(inner.x, inner.y + 22, inner.width, 36), "入るたびに階層数・宝箱・ボスが変わります。" + (rec.first ? $"合計クリア {rec.Total}回" : ""), 11, new Color(1, 1, 1, 0.75f));
@@ -41,6 +42,27 @@ namespace Sereness
                 Ui.Text(new Rect(r.xMax - 100, r.y, 90, r.height), ok ? "入る ▶" : "未解放", 14, ok ? Ui.Gold2 : new Color(1, 1, 1, 0.5f), TextAnchor.MiddleRight, false);
                 y += 70;
             }
+            if (Ui.Button(new Rect(inner.x, inner.yMax - 44, inner.width, 40), "やめる", 14, new Color(0.3f, 0.3f, 0.45f))) dgPickA = -1;
+        }
+
+        /// <summary>無限の回廊に入る（続きから・第1層から・10層ごとのチェックポイント）</summary>
+        void InfPickGUI()
+        {
+            Dialog(out var inner, "無限の回廊");
+            Ui.Text(new Rect(inner.x, inner.y, inner.width, 54), "1層＝扉4部屋＋ボス。ボスを倒すと次の層へ。深いほど敵が強く、報酬も増えます（5層ごとにSR以上の装備、10層ごとに初回ジェム）。\n最高到達：" + (Inf.Best > 0 ? $"<b>第{Inf.Best}層</b>" : "まだなし"), 11, new Color(1, 1, 1, 0.8f));
+            var L = Inf.Starts(); float rh = 58;
+            var lr = new Rect(inner.x, inner.y + 60, inner.width, inner.height - 60 - 50);
+            popScroll = Ui.Scroll(lr, popScroll, new Rect(0, 0, lr.width - 18, L.Count * rh));
+            for (int i = 0; i < L.Count; i++)
+            {
+                int f = L[i]; var r = new Rect(0, i * rh, lr.width - 18, rh - 6);
+                if (Ui.Button(r, "", 12, new Color(0.28f, 0.16f, 0.4f))) { Inf.Cur = f; GUI.EndScrollView(); DgEnter(dgPickA, 0); return; }
+                string t = i == 0 ? $"続きから（第{f}層）" : $"第{f}層から";
+                Ui.Text(new Rect(r.x + 14, r.y + 4, r.width - 120, 26), $"<b>{t}</b>　<size=12><color=#ffd66b>推奨Lv.{Inf.BossLv(f)}</color></size>", 15, Color.white, TextAnchor.MiddleLeft, false);
+                Ui.Text(new Rect(r.x + 14, r.y + 30, r.width - 120, 20), $"{Inf.SrcName(f)}の魔物が出る", 11, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleLeft, false);
+                Ui.Text(new Rect(r.xMax - 100, r.y, 90, r.height), "入る ▶", 14, Ui.Gold2, TextAnchor.MiddleRight, false);
+            }
+            GUI.EndScrollView();
             if (Ui.Button(new Rect(inner.x, inner.yMax - 44, inner.width, 40), "やめる", 14, new Color(0.3f, 0.3f, 0.45f))) dgPickA = -1;
         }
 
@@ -72,8 +94,8 @@ namespace Sereness
             bool busy = dgMsg != null || dgItems || TalkOn;
             Ui.Block = busy;
             if (Ui.Button(new Rect(10, 10, 90, 32), "◀ 外へ", 12, new Color(0.3f, 0.3f, 0.45f), g.f == 0 && g.room == 0)) { g.Leave(); dg = null; Go("areas"); return; }
-            Ui.Text(new Rect(110, 6, W - 220, 26), $"{J.S(A, "name")}　<color=#ffd66b>{g.f + 1}F / {g.n}F</color>", 18, Color.white, TextAnchor.MiddleLeft);
-            Ui.Text(new Rect(110, 30, W - 220, 18), $"{J.S(A, "tier")}・{Dungeon.Diffs[g.diff].nm}", 11, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleLeft, false);
+            Ui.Text(new Rect(110, 6, W - 220, 26), $"{J.S(A, "name")}　<color=#ffd66b>{(g.AreaId == Inf.Id ? $"第{Inf.Cur}層" : $"{g.f + 1}F / {g.n}F")}</color>", 18, Color.white, TextAnchor.MiddleLeft);
+            Ui.Text(new Rect(110, 30, W - 220, 18), (g.AreaId == Inf.Id ? $"{Inf.SrcName(Inf.Cur)}の魔物" : $"{J.S(A, "tier")}・{Dungeon.Diffs[g.diff].nm}"), 11, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleLeft, false);
             CoinChip(new Rect(W - 150, 10, 140, 30));
             PartyPanel(new Rect(10, 56, 230, H - 120));
             // 進み具合
@@ -210,7 +232,7 @@ namespace Sereness
             Ui.Fill(new Rect(0, 0, W, H), new Color(0.08f, 0.04f, 0.14f));
             var ir = new Rect(40, 50, 260, 380); Ui.Box(ir, new Color(0.15f, 0.1f, 0.25f), Ui.Gold, 2); Ui.Cover(new Rect(ir.x + 3, ir.y + 3, ir.width - 6, ir.height - 6), Img.Card(dgBossCid));
             float x = 330, w = W - x - 30, y = 40;
-            Ui.Text(new Rect(x, y, w, 24), $"{J.S(A, "name")}・{Dungeon.Diffs[g.diff].nm}", 14, Ui.Gold2, TextAnchor.MiddleLeft, false); y += 26;
+            Ui.Text(new Rect(x, y, w, 24), (g.AreaId == Inf.Id ? $"{J.S(A, "name")}・第{Inf.Cur - 1}層" : $"{J.S(A, "name")}・{Dungeon.Diffs[g.diff].nm}"), 14, Ui.Gold2, TextAnchor.MiddleLeft, false); y += 26;
             Ui.Text(new Rect(x, y, w, 56), "DUNGEON CLEAR!", 40, Ui.Gold2, TextAnchor.MiddleLeft); y += 62;
             if (dgFirst) { Ui.Text(new Rect(x, y, w, 22), "はじめてクリアしました！", 15, new Color(0.6f, 1f, 0.75f), TextAnchor.MiddleLeft, false); y += 26; }
             if (dgUnlock != null) { Ui.Text(new Rect(x, y, w, 22), $"難易度「{dgUnlock}」が選べるようになりました", 14, new Color(1f, 0.85f, 0.5f), TextAnchor.MiddleLeft, false); y += 26; }

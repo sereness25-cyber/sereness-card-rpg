@@ -1,7 +1,7 @@
 // アプリとして使うときの「端末に残す」しくみ（GitHub Pages 版だけで動く）
 // ・ページ本体（index.html）は、つながるときは毎回新しいものを取りにいく（更新がすぐ届く）。つながらないときは残してあるものを使う
 // ・画像・音などは、一度読みこんだら端末に残して、次から速く開く
-const CACHE = 'sereness-v7';
+const CACHE = 'sereness-v8';
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './play.html', './manifest.webmanifest', './icon-192.png'])).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

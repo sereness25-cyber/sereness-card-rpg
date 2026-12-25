@@ -150,13 +150,14 @@ namespace Sereness
         }
 
         /// <summary>パックを開ける。カードがコレクションに入る。戻り値：それぞれが初めて手に入ったか</summary>
+        public static System.Action OnOpen;   // 毎日ミッション「パックを開ける」
         public static List<bool> Open(OwnedPack p)
         {
             Load();
             if (!packs.Remove(p)) return null;
             var isNew = new List<bool>();
             foreach (var id in p.ids) { isNew.Add(Owned(id) == 0); owned[id] = Owned(id) + 1; }
-            Save();
+            Save(); OnOpen?.Invoke();
             return isNew;
         }
     }

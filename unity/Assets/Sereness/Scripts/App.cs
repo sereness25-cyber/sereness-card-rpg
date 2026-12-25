@@ -42,6 +42,7 @@ namespace Sereness
             bgm.loop = true; bgm.volume = 0.5f;
             Sfx.Src = gameObject.AddComponent<AudioSource>();
             Db.Load();
+            Daily.Wire();
         }
 
         void Start() { ApplyVolume(); PlayBgm("title"); }
@@ -108,6 +109,9 @@ namespace Sereness
                 case "ponbook": PonBookGUI(); break;
                 case "pbhome": PbHomeGUI(); break;
                 case "pbgame": PbGameGUI(); break;
+                case "missions": MissionsGUI(); break;
+                case "draft": DraftGUI(); break;
+                case "drover": DraftOverGUI(); break;
                 default: TitleGUI(); break;
             }
             GUI.enabled = true;
@@ -159,6 +163,8 @@ namespace Sereness
             else if (go == "tower") { PlayBgm("select"); TowerStart(); }
             else if (go == "zukan") { PlayBgm("select"); ZukanStart(); }
             else if (go == "pon") { PlayBgm("select"); PonStart(); }
+            else if (go == "missions") { PlayBgm("select"); msGot = null; Go("missions"); }
+            else if (go == "draft") DraftStart();
             else if (go == "options") Go("options");
             else if (go == "help") Go("help");
             else if (go == "quit") Application.Quit();
@@ -181,7 +187,8 @@ namespace Sereness
             if (verText == null) { try { verText = "版 " + System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath, "Sereness", "version.txt")).Trim(); } catch { verText = ""; } }
             Ui.Text(new Rect(Ui.W - 110, Ui.H - 20, 104, 18), verText, 10, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleRight, false);
 #endif
-            Ui.Block = soonMsg != null;
+            LoginCheck();
+            Ui.Block = soonMsg != null || loginDay > 0;
             // 上のボタン（右寄せ）
             float x = Ui.W - 8, y = 8;
             for (int i = TitleChips.Length - 1; i >= 0; i--)
@@ -196,7 +203,13 @@ namespace Sereness
             GemChip(new Rect(110, y + 34, 140, 30));
             Ui.Box(new Rect(256, y + 34, 130, 30), new Color(0.12f, 0.08f, 0.2f, 0.85f), Ui.Gold, 1);
             Ui.Text(new Rect(256, y + 34, 130, 30), $"{Party.Coins:N0} コイン", 12, Ui.Gold2, TextAnchor.MiddleCenter, false);
-            if (soonMsg == null)
+            // 2段目：ミッション（受け取れる数のしるし）・ドラフト戦
+            var mr = new Rect(392, y + 34, 110, 30);
+            if (Ui.Button(mr, "ミッション", 12, new Color(0.12f, 0.08f, 0.2f, 0.85f))) TitleGo("missions", "ミッション");
+            int badge = Daily.Claimable();
+            if (badge > 0) { var br = new Rect(mr.xMax - 14, mr.y - 6, 20, 20); Ui.Box(br, new Color(0.9f, 0.2f, 0.3f), Color.white, 1); Ui.Text(br, badge.ToString(), 11, Color.white, TextAnchor.MiddleCenter, false); }
+            if (Ui.Button(new Rect(508, y + 34, 110, 30), "ドラフト戦", 12, new Color(0.12f, 0.08f, 0.2f, 0.85f))) TitleGo("draft", "ドラフト戦");
+            if (soonMsg == null && loginDay == 0)
             {
                 foreach (var h in TitleHot)
                 {
@@ -206,7 +219,8 @@ namespace Sereness
                 }
             }
             Ui.Block = false;
-            if (soonMsg != null)
+            if (loginDay > 0) LoginGUI();
+            else if (soonMsg != null)
             {
                 Dialog(out var inner, soonMsg);
                 Ui.Text(new Rect(inner.x, inner.y, inner.width, 80), "このモードは、Unity版ではまだ準備中です。", 14);

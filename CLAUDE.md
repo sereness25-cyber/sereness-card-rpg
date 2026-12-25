@@ -23,6 +23,7 @@
   `web/manifest.webmanifest`（名前・アイコン・全画面・横向き）、`web/sw.js`（画像・音を端末に残す。github.io のときだけ動く）。
   `index.html` の先頭の `<meta charset="utf-8">` は消さない（ないと claude.ai 以外で文字化けして動かない）。スマホでは `web/play.html`（アプリの入り口）がゲーム（`index.html?inner=1`）を枠に入れ、縦に持っているときは90度回して横向きで表示する（スマホで index.html を直接ひらくと play.html へ移る）。claude.ai 版で縦にすると `#rotateMsg`（横向きにしてね）が出る。
   スマホの横画面（`@media (orientation: landscape) and (max-height: 560px)`）では、キャラ選択（`.tnL`/`.tnR` の左右2列）・対戦の準備・タワー・RPGトップ・ショップ・自販機・ポン対戦・ギャラリー・手札の交換・RPG（ワールドマップ・ダンジョン・戦闘・勝利画面・キャラクター・アイテム・技リスト）をスクロールなしで見られる配置にしている（CSS の「よく使う画面を横に並べて」のところ）。 RPGトップの指定は `.ovin.rpg:has(> .rpgmenu)` に限定（アイテム画面も `.ovin.rpg` なので）。
+- ブラウザ版の追加機能：ログインボーナス・毎日ミッション（`dlLogin`/`msAdd`/`missionsHTML`、`SAVE.daily`）、ドラフト戦（`draftHTML`、`SAVE.draft`）、RPGの鍛冶屋（`forgeHTML`、町のタブ forge）、無限の回廊（エリアid 18、`SAVE.rpg.inf`）。claude.ai の公開版へは `edit_version` で差分だけ送る（手元の index.html 全体を送らない）。
 - `data/` は `web/index.html` から書き出す（`tools/export-data.js`）。Web 版のデータを変えたら書き出しなおす。
 
 ## 進め方（Unity 版）
@@ -58,6 +59,10 @@
   スマホ向け：スクロールは必ず `Ui.Scroll`（指でなぞれる）、見えないボタンは `Ui.Hit`（なぞったあとは押さない）を使う。`Ui.Begin` がセーフエリア（ノッチ）をよける。スマホ用の PlayerSettings は `Editor/MobileSettings.cs`。
   カードでポン！は `Pon.cs`（カード8種・抽選・保存 PlayerPrefs `sereness.pon`・対戦の決まり）と `PonGUI.cs`（画面 "pon" 自販機・"ponbook" 図鑑・"pbhome" デッキ・"pbgame" 対戦）。battle-sim の最後で購入と対戦を試す。
   対戦画面の「メニュー」「場の効果」と、墓地・コストゾーンの一覧（マスターのバーを押す）は `TcgGUI.cs`（`TcgMenuGUI`/`TcgFxListGUI`/`TcgPileGUI`。「最初から」は `tRestart`、タワーは `TowerFight`）。オプションの「デバッグ」「セーブデータを全部消す」（`Save.Wiped`）は `OptionsGUI.cs`。設定資料の絵（ex/*_sheet）は sync で高さ1400にして入れる。
+  ログインボーナス・毎日ミッションは `Daily.cs`（PlayerPrefs `sereness.daily`。日ごとの3つはブラウザ版と同じ計算。進みは `Daily.Add`：対戦は `StartTcg` の中、RPGの勝ち `Battle.OnWin`、ポン `Pon.OnEvent`、パック `Collection.OnOpen`、タワー。つなぐのは `Daily.Wire()`）。画面 "missions"、ログインボーナスはタイトルで出る。
+  ドラフト戦は `Draft.cs`（PlayerPrefs `sereness.draft`・`sereness.drBest`。相手もドラフトで組む `Draft.OppDeck`。画面 "draft"/"drover"）。ブラウザ版は `drStart`/`drCpuDeck`/`draftHTML`。
+  鍛冶屋は `Dungeon.cs` の `Forge`（強化 `Enhance`・合成 `Mix`。装備の `pl`＝強化値、`ba/bd/bh`＝強化前の能力）と `ForgeGUI.cs`（町のタブ "forge"）。ブラウザ版は `fgEnhance`/`fgMix`/`forgeHTML`。
+  無限の回廊（エリアid 18）は `Dungeon.cs` の `Inf`（PlayerPrefs `sereness.inf`＝いまの層|最高。`Inf.Apply` がエリア18のデータを層に合わせて書きかえる）。ブラウザ版は `infInit`/`infLv`/`infSrc`・`SAVE.rpg.inf`。
   デッキは `DeckGUI.cs`（`DeckStore` が PlayerPrefs に保存）。自分の進化デッキは `Game.MyEvo` で渡す。
   `tools/tcg-sim` は最初に「場面テスト」（進化・リュシエル・ルッカなど）をして、そのあと400試合まわす。
 - 戦闘のロジックを変えたら `dotnet run --project tools/battle-sim`（Unity なしで戦闘を300回回す）でエラーが出ないか確かめる。

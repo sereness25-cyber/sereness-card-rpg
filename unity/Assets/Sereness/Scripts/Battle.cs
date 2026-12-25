@@ -505,8 +505,10 @@ namespace Sereness
                 var c = Party.Get(id);
                 foreach (var s in c.Def.skills) if (Party.Has(c, s) && !k0.Contains(s.id)) ups.Add($"{c.Def.name}は{(string.IsNullOrEmpty(s.baseId) ? "技" : "上位技")}「{s.nm}」を覚えた！");
             }
-            phase = "win";
+            phase = "win"; OnWin?.Invoke();
         }
+        /// <summary>戦闘に勝ったとき（毎日ミッション「RPGで戦闘に勝つ」）</summary>
+        public static System.Action OnWin;
 
         // ---- オート：技・回復・攻撃をかんたんに選ぶ ----
         public void AutoPick()
