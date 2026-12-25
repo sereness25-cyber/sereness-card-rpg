@@ -10,6 +10,9 @@ namespace Sereness
         string rcId; string rcPop;     // rcPop：null／"w"・"a"・"x"（装備を選ぶ）／"skill"／"pas"
         Vector2 rcScroll; bool rpReset;
 
+        /// <summary>キャラの設定資料（ブラウザ版の CX[..].sheet）。ない人は null</summary>
+        static string SheetOf(string id) => id == "eri" ? "ex/eri_sheet" : id == "ana" ? "ex/ana_sheet" : id == "p01" ? "ex/rein2_sheet" : id == "liz" ? "ex/liz_sheet" : id == "lum" ? "ex/lum_sheet" : null;
+
         void RpgCharGUI()
         {
             float W = Ui.W, H = Ui.H;
@@ -29,6 +32,8 @@ namespace Sereness
             var ir = new Rect(10, 54, W * 0.3f, H - 64);
             Ui.Box(ir, new Color(0.12f, 0.08f, 0.2f), new Color(Ui.Gold.r, Ui.Gold.g, Ui.Gold.b, 0.5f), 1);
             Ui.Fit(new Rect(ir.x + 4, ir.y + 4, ir.width - 8, ir.height - 8), Img.Get(d.FullImg()));
+            var sheet = SheetOf(id);
+            if (sheet != null && Ui.Button(new Rect(ir.x + 8, ir.yMax - 38, 104, 30), "設定資料", 12, new Color(0.25f, 0.22f, 0.35f))) rcPop = "sheet";
             // 右：能力
             float x = ir.xMax + 16, w = W - x - 12, y = 56;
             Ui.Text(new Rect(x, y, w, 30), $"{d.name}　<size=15>Lv.{c.lv}</size>", 22, Color.white, TextAnchor.MiddleLeft); y += 30;
@@ -68,6 +73,13 @@ namespace Sereness
             if (rcPop == "w" || rcPop == "a" || rcPop == "x") EqPopGUI(id, rcPop);
             else if (rcPop == "skill") SkillListGUI(id);
             else if (rcPop == "pas") PasPopGUI(id);
+            else if (rcPop == "sheet")
+            {
+                Ui.Fill(new Rect(0, 0, W, H), new Color(0, 0, 0, 0.85f));
+                Ui.Fit(new Rect(10, 10, W - 20, H - 40), Img.Get(SheetOf(id)), false);
+                Ui.Text(new Rect(0, H - 26, W, 20), "押すと閉じる", 11, Ui.Gold2, TextAnchor.MiddleCenter, false);
+                if (Ui.Hit(new Rect(0, 0, W, H))) rcPop = null;
+            }
         }
 
         static string EqStat(string id, EqInfo e) => string.Join(" ", new[] { e.atk > 0 ? $"攻+{e.atk}" : null, e.def > 0 ? $"防+{e.def}" : null, e.hp > 0 ? $"HP+{e.hp}" : null, e.pas != null ? "✦" + Party.PasName(id, e.pas) : null }.Where(t => t != null));

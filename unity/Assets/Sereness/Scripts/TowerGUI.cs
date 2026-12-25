@@ -135,6 +135,7 @@ namespace Sereness
             tg.P(1).hp = tg.P(1).maxHp = F.hp;
             Tower.Apply(tg, F.ab, nm => { tAnn = $"ボス能力「{nm}」"; tAnnT = 2.2f; });
             tg.Log($"{TwName(f)}の使用デッキ：{td.name}");
+            tRestart = TowerFight;
         }
 
         // ボス戦の前の画面

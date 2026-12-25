@@ -37,6 +37,8 @@ namespace Sereness
             PlayerPrefs.Save();
         }
 
+        /// <summary>デバッグ：全員を解放</summary>
+        public static void UnlockAll() { Load(); foreach (var t in List) unl.Add(J.Str(J.L(t)[0])); Save(); }
         public static bool Has(string id) { Load(); return unl.Contains(id); }
         public static int Total { get { Load(); return wins.Values.Sum(); } }
         public static bool Flaw { get => PlayerPrefs.GetInt("sereness.tnFlaw", 0) == 1; set { PlayerPrefs.SetInt("sereness.tnFlaw", value ? 1 : 0); PlayerPrefs.Save(); } }

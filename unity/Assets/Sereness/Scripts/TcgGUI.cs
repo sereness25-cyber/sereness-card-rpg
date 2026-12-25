@@ -21,6 +21,8 @@ namespace Sereness
         bool tBoard;            // 対戦後に「盤面を見る」
         TCard tZoom; TUnit tZoomU; int tZoomOwner;
         bool tLog;
+        bool tMenu, tFxList; int tPile = -1; bool tPileCost; Vector2 tPileScroll, tFxScroll;
+        Action tRestart;        // メニューの「同じデッキで最初から」
         Vector2 tLogScroll;
 
         static readonly Color[] RarCol =
@@ -35,6 +37,9 @@ namespace Sereness
             tg = Game.New(myName, myDeck, cpuName, cpuDeck, first, true);
             speed = Options.Speed; TcgFxReset(tg);
             tMull.Clear(); tBoard = false; tCpuMull = cpuMull; tAnnT = 0;
+            tMenu = tFxList = false; tPile = -1;
+            var a = (title, myName, myDeck.ToList(), cpuName, cpuDeck.ToList(), done, first, cpuMull);
+            tRestart = () => StartTcg(a.title, a.myName, a.Item3.ToList(), a.cpuName, a.Item5.ToList(), a.done, a.first, a.cpuMull);
             tTitle = title; tDone = done; tSel = null; tAtk = null; tEquipPick = false; tZoom = null; tZoomU = null; tLog = false;
             tCpuT = 1f;
             PlayBgm(UnityEngine.Random.value < 0.5f ? "battle1" : "battle4");
@@ -137,7 +142,7 @@ namespace Sereness
             Ui.Fill(new Rect(0, 0, W, H), new Color(0.13f, 0.07f, 0.19f));
             var TH = Theme.Cur; Theme.DrawBg(new Rect(0, 0, W, H), TH);
             bool myTurn = g.cur == 0 && g.status == "playing";
-            bool over = tZoom != null || tZoomU != null || tLog || g.status != "playing" || g.phase == "mulligan" || (g.pending != null && g.pending.pi == 0);
+            bool over = tZoom != null || tZoomU != null || tLog || tMenu || tFxList || tPile >= 0 || g.status != "playing" || g.phase == "mulligan" || (g.pending != null && g.pending.pi == 0);
             Ui.Block = over;
             var me = g.P(0); var op = g.P(1);
             const float LW = 200, RW = 176;
@@ -158,7 +163,9 @@ namespace Sereness
             bool masterOk = false;
             var targets = tAtk != null ? g.AttackTargets(0, tAtk, out masterOk) : null;
             string hint = tEquipPick ? "装備するキャラを選んでね" : tAtk != null ? (masterOk ? "攻撃する相手（キャラか、左上の相手のHP）を押してね" : "守護キャラがいるので、守護キャラしか攻撃できない") : g.log.Count > 0 ? g.log[g.log.Count - 1] : "";
-            Ui.Text(new Rect(info.x + 6, info.y + 26, info.width - 12, info.height - 62), hint, 11, Color.white);
+            Ui.Text(new Rect(info.x + 6, info.y + 26, info.width - 12, info.height - 92), hint, 11, Color.white);
+            if (Ui.Button(new Rect(info.x + 6, info.yMax - 62, info.width / 2 - 9, 26), "メニュー", 11, new Color(0.25f, 0.2f, 0.35f))) tMenu = true;
+            if (Ui.Button(new Rect(info.x + info.width / 2 + 3, info.yMax - 62, info.width / 2 - 9, 26), "場の効果", 11, new Color(0.25f, 0.2f, 0.35f))) { tFxList = true; tFxScroll = Vector2.zero; }
             if (Ui.Button(new Rect(info.x + 6, info.yMax - 32, info.width / 2 - 9, 26), "履歴", 11, new Color(0.25f, 0.2f, 0.35f))) { tLog = true; tLogScroll = new Vector2(0, 99999); }
             if (Ui.Button(new Rect(info.x + info.width / 2 + 3, info.yMax - 32, info.width / 2 - 9, 26), "速さ " + SpeedLabel[speed].Replace("▶", "").Trim(), 11, new Color(0.25f, 0.2f, 0.35f))) speed = speed % 3 + 1;
             // 相手のHPを押してマスター攻撃
@@ -168,6 +175,11 @@ namespace Sereness
                 MasterBar(opBar, op, 1, g);
                 Ui.Text(new Rect(opBar.x, opBar.yMax - 16, opBar.width - 6, 14), "ここを押してマスターを攻撃", 9, new Color(1f, 0.9f, 0.5f), TextAnchor.MiddleRight, false);
                 if (!over && Ui.Hit(opBar)) { g.Attack(0, tAtk, null); tAtk = null; }
+            }
+            else if (!over)
+            {
+                if (Ui.Hit(opBar)) { tPile = 1; tPileCost = false; tPileScroll = Vector2.zero; }
+                if (Ui.Hit(myBar)) { tPile = 0; tPileCost = false; tPileScroll = Vector2.zero; }
             }
 
             // ---- 真ん中：相手の場・自分の場・手札 ----
@@ -271,6 +283,9 @@ namespace Sereness
             if (tZoom != null || tZoomU != null) ZoomGUI();
             else if (g.pending != null && g.pending.pi == 0 && g.status == "playing") PickGUI(g);
             else if (tLog) TcgLogGUI();
+            else if (tMenu && g.status == "playing") TcgMenuGUI();
+            else if (tFxList) TcgFxListGUI(g);
+            else if (tPile >= 0) TcgPileGUI(g);
             else if (g.status != "playing") TcgOverGUI();
         }
 
@@ -398,6 +413,82 @@ namespace Sereness
             for (int i = 0; i < L.Count; i++) Ui.Text(new Rect(0, i * rowH, inner.width - 18, rowH), L[i], 10, L[i].StartsWith("#") ? Ui.Gold2 : Color.white, TextAnchor.MiddleLeft, false);
             GUI.EndScrollView();
             if (Ui.Button(new Rect(inner.x, inner.yMax - 42, inner.width, 38), "閉じる", 13, new Color(0.3f, 0.3f, 0.4f))) tLog = false;
+        }
+
+        // ---- メニュー（最初から・やめる・デザイン変更） ----
+        void TcgMenuGUI()
+        {
+            Dialog(out var inner, "メニュー");
+            float y = inner.y, w = inner.width;
+            if (Ui.Button(new Rect(inner.x, y, w, 44), "同じデッキで最初から", 14, new Color(0.75f, 0.2f, 0.3f))) { tMenu = false; tRestart?.Invoke(); return; }
+            y += 52;
+            if (Ui.Button(new Rect(inner.x, y, w, 40), "タイトルに戻る（この対戦は報酬なし）", 13, new Color(0.3f, 0.3f, 0.45f))) { tMenu = false; tg = null; Cpu.SkipPlay = Cpu.SkipAtk = 0; PlayBgm("select"); Go("title"); return; }
+            y += 52;
+            Ui.Text(new Rect(inner.x, y, w, 20), "デザイン変更（対戦画面の背景）", 12, Ui.Gold2, TextAnchor.MiddleLeft, false); y += 24;
+            var T = Theme.All; int cols = 3; float bw = (w - 8 * (cols - 1)) / cols;
+            for (int i = 0; i < T.Length; i++)
+            {
+                var t = T[i]; bool on = Theme.Cur.k == t.k;
+                if (Ui.Button(new Rect(inner.x + (i % cols) * (bw + 8), y + (i / cols) * 40, bw, 34), (on ? "● " : "") + t.name, 12, on ? new Color(0.6f, 0.45f, 0.15f) : t.btn * 0.8f)) Theme.Set(t.k);
+            }
+            y += Mathf.Ceil(T.Length / (float)cols) * 40 + 6;
+            Ui.Text(new Rect(inner.x, y, w, inner.yMax - 48 - y), "ルール：先に相手のHPを0にした方の勝ち。コストゾーンに置いたカードが使えるコストになります（1ターンに1枚）。", 11, new Color(1, 1, 1, 0.75f));
+            if (Ui.Button(new Rect(inner.x, inner.yMax - 42, w, 38), "閉じる", 13, new Color(0.3f, 0.3f, 0.4f))) tMenu = false;
+        }
+
+        // ---- 場の効果（場のキャラとシステムの効果の一覧） ----
+        void TcgFxListGUI(Game g)
+        {
+            Dialog(out var inner, "場の効果");
+            var rows = new System.Collections.Generic.List<(string who, string head, string text)>();
+            foreach (var pi in new[] { 1, 0 })
+            {
+                var p = g.P(pi);
+                foreach (var x in p.chars)
+                {
+                    var d = x.D; string eq = x.eq.Count > 0 ? "（装備：" + string.Join("、", x.eq.Select(e => e.D.name)) + "）" : "";
+                    rows.Add((p.name, $"{d.name}　ATK{g.Atk(pi, x)} / HP{g.CurHp(pi, x)}", d.text + eq));
+                }
+                foreach (var c in p.sys) rows.Add((p.name, c.D.name, c.D.text));
+            }
+            var area = new Rect(inner.x, inner.y, inner.width, inner.height - 50); float rh = 58;
+            if (rows.Count == 0) Ui.Text(area, "場にカードはありません", 13, new Color(1, 1, 1, 0.7f), TextAnchor.UpperCenter);
+            tFxScroll = Ui.Scroll(area, tFxScroll, new Rect(0, 0, area.width - 20, rows.Count * rh));
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var r = rows[i]; var rr = new Rect(0, i * rh, area.width - 20, rh - 4);
+                Ui.Box(rr, new Color(1, 1, 1, 0.05f), new Color(1, 1, 1, 0.12f), 1);
+                Ui.Text(new Rect(rr.x + 6, rr.y + 2, 90, 18), r.who, 10, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleLeft, false);
+                Ui.Text(new Rect(rr.x + 96, rr.y + 2, rr.width - 100, 18), r.head, 12, Ui.Gold2, TextAnchor.MiddleLeft, false);
+                Ui.Text(new Rect(rr.x + 6, rr.y + 20, rr.width - 12, rh - 24), r.text, 10, Color.white);
+            }
+            GUI.EndScrollView();
+            if (Ui.Button(new Rect(inner.x, inner.yMax - 42, inner.width, 38), "閉じる", 13, new Color(0.3f, 0.3f, 0.4f))) tFxList = false;
+        }
+
+        // ---- 墓地・コストゾーンを見る（マスターのバーを押す） ----
+        void TcgPileGUI(Game g)
+        {
+            var p = g.P(tPile);
+            Dialog(out var inner, tPileCost ? $"{p.name}のコストゾーン（{p.cost.Count}/{Rule.CostMax}）" : $"{p.name}の墓地（{p.grave.Count}枚）");
+            float tw = (inner.width - 8) / 2;
+            if (Ui.Button(new Rect(inner.x, inner.y, tw, 30), $"墓地（{p.grave.Count}）", 12, !tPileCost ? new Color(0.6f, 0.45f, 0.15f) : new Color(0.25f, 0.2f, 0.4f))) { tPileCost = false; tPileScroll = Vector2.zero; }
+            if (Ui.Button(new Rect(inner.x + tw + 8, inner.y, tw, 30), $"コストゾーン（{p.Available}/{p.cost.Count}）", 12, tPileCost ? new Color(0.6f, 0.45f, 0.15f) : new Color(0.25f, 0.2f, 0.4f))) { tPileCost = true; tPileScroll = Vector2.zero; }
+            var L = tPileCost ? p.cost.Select(c => (c.card, c.used)).ToList() : p.grave.Select(c => (card: c, used: false)).ToList();
+            var area = new Rect(inner.x, inner.y + 38, inner.width, inner.height - 38 - 50);
+            if (tPileCost) Ui.Text(new Rect(area.x, area.y, area.width, 18), "1枚につき1コスト。暗いカードはこのターン使用済み。", 10, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleLeft, false);
+            if (tPileCost) { area.y += 20; area.height -= 20; }
+            int cols = 6; float gap = 6, cw = (area.width - 20 - gap * (cols - 1)) / cols, ch = cw * 1.4f;
+            if (L.Count == 0) Ui.Text(area, tPileCost ? "コストゾーンは空です" : "墓地にカードはありません", 13, new Color(1, 1, 1, 0.7f), TextAnchor.UpperCenter);
+            tPileScroll = Ui.Scroll(area, tPileScroll, new Rect(0, 0, area.width - 20, Mathf.Ceil(L.Count / (float)cols) * (ch + gap)));
+            for (int i = 0; i < L.Count; i++)
+            {
+                var r = new Rect((i % cols) * (cw + gap), (i / cols) * (ch + gap), cw, ch);
+                DrawCard(r, L[i].card.D, null, tPile, L[i].used);
+                if (Ui.Hit(r)) { tZoom = L[i].card; tZoomU = null; }
+            }
+            GUI.EndScrollView();
+            if (Ui.Button(new Rect(inner.x, inner.yMax - 42, inner.width, 38), "閉じる", 13, new Color(0.3f, 0.3f, 0.4f))) tPile = -1;
         }
 
         bool tCpuMull;

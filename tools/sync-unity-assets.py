@@ -44,6 +44,14 @@ def main():
                 out = os.path.join(O, d, base + ".jpg")
                 im.convert("RGB").save(out, quality=88)
             n += 1
+    # 設定資料（大きいので高さ1400まで小さくして JPG）
+    for f in sorted(os.listdir(os.path.join(W, "ex"))):
+        if f.endswith("_sheet.webp"):
+            im = Image.open(os.path.join(W, "ex", f))
+            if im.height > 1400:
+                im = im.resize((round(im.width * 1400 / im.height), 1400), Image.LANCZOS)
+            im.convert("RGB").save(os.path.join(O, "ex", f[:-5] + ".jpg"), quality=85)
+            n += 1
     for sub, src in [("bgm", os.path.join(W, "bgm")), ("data", os.path.join(ROOT, "data"))]:
         os.makedirs(os.path.join(O, sub), exist_ok=True)
         for f in os.listdir(src):

@@ -40,9 +40,11 @@ namespace Sereness
         }
 
         /// <summary>変わっていたら書きこむ</summary>
+        public static bool Wiped;   // オプションで「セーブデータを全部消す」をしたあと（もう書かない）
         public static void Write(Dungeon dg)
         {
             if (!Loaded) return;   // 読みこむ前に書いて、前のセーブを消さないように
+            if (Wiped) return;   // セーブデータを全部消したあとは書かない
             var s = ToJson(dg); if (s == last) return;
             last = s; PlayerPrefs.SetString(Key, s); PlayerPrefs.Save();
         }

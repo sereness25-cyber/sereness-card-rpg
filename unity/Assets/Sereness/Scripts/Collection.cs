@@ -103,6 +103,14 @@ namespace Sereness
             return true;
         }
 
+        /// <summary>デバッグ：全カードを n 枚ずつ足す。戻り値は種類の数</summary>
+        public static int AddAll(int n)
+        {
+            Load(); int k = 0;
+            foreach (var d in CardDef.All.Values) { owned[d.id] = Owned(d.id) + n; k++; }
+            Save(); return k;
+        }
+
         /// <summary>パックを買う（コインが足りなければ null）</summary>
         public static OwnedPack Buy(PackInfo pk)
         {

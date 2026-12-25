@@ -57,6 +57,7 @@
   RPG戦闘の交代は `Battle.Swap`/`Bench`（1ターンに1回 `swapUsed`）、表情は `BattleGUI.BFace`（`data/battle_faces.json`）。
   スマホ向け：スクロールは必ず `Ui.Scroll`（指でなぞれる）、見えないボタンは `Ui.Hit`（なぞったあとは押さない）を使う。`Ui.Begin` がセーフエリア（ノッチ）をよける。スマホ用の PlayerSettings は `Editor/MobileSettings.cs`。
   カードでポン！は `Pon.cs`（カード8種・抽選・保存 PlayerPrefs `sereness.pon`・対戦の決まり）と `PonGUI.cs`（画面 "pon" 自販機・"ponbook" 図鑑・"pbhome" デッキ・"pbgame" 対戦）。battle-sim の最後で購入と対戦を試す。
+  対戦画面の「メニュー」「場の効果」と、墓地・コストゾーンの一覧（マスターのバーを押す）は `TcgGUI.cs`（`TcgMenuGUI`/`TcgFxListGUI`/`TcgPileGUI`。「最初から」は `tRestart`、タワーは `TowerFight`）。オプションの「デバッグ」「セーブデータを全部消す」（`Save.Wiped`）は `OptionsGUI.cs`。設定資料の絵（ex/*_sheet）は sync で高さ1400にして入れる。
   デッキは `DeckGUI.cs`（`DeckStore` が PlayerPrefs に保存）。自分の進化デッキは `Game.MyEvo` で渡す。
   `tools/tcg-sim` は最初に「場面テスト」（進化・リュシエル・ルッカなど）をして、そのあと400試合まわす。
 - 戦闘のロジックを変えたら `dotnet run --project tools/battle-sim`（Unity なしで戦闘を300回回す）でエラーが出ないか確かめる。

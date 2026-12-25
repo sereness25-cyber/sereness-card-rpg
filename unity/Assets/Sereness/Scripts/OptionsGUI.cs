@@ -21,9 +21,18 @@ namespace Sereness
             return pick != cur;
         }
 
+        string optPop, optMsg = "";
+
         void OptionsGUI()
         {
             float W = Ui.W, H = Ui.H;
+            if (Save.Wiped)
+            {
+                Ui.Fill(new Rect(0, 0, W, H), new Color(0.05f, 0.03f, 0.1f));
+                Ui.Text(new Rect(0, H / 2 - 60, W, 120), "セーブデータを全部消しました。\n\nゲームを一度終了して、起動しなおしてください。\n（Unity では ▶ を止めて、もう一度 ▶ を押す）", 16, Color.white, TextAnchor.MiddleCenter);
+                return;
+            }
+            Ui.Block = optPop != null;
             Ui.Fill(new Rect(0, 0, W, H), new Color(0.08f, 0.05f, 0.14f));
             TopBar("オプション", "title");
             var p = new Rect(Mathf.Max(12, W / 2 - 360), 56, Mathf.Min(720, W - 24), H - 64);
@@ -53,7 +62,46 @@ namespace Sereness
             if (Ui.Button(new Rect(sx, y, sw, 30), "どのカードをどのパックに入れるか", 13, new Color(0.3f, 0.3f, 0.5f))) { Go("packedit"); return; } y += rh;
             Row("ストーリーの記録");
             if (Ui.Button(new Rect(sx, y, sw, 30), "ギャラリー（キャラクター・実績）を開く", 13, new Color(0.45f, 0.25f, 0.6f))) { GalleryStart("options"); return; } y += rh;
+            Row("データ");
+            float hw2 = (sw - 6) / 2;
+            if (Ui.Button(new Rect(sx, y, hw2, 30), "デバッグ（テスト用）", 12, new Color(0.3f, 0.3f, 0.45f))) { optPop = "debug"; optMsg = ""; }
+            if (Ui.Button(new Rect(sx + hw2 + 6, y, hw2, 30), "セーブデータを全部消す", 12, new Color(0.6f, 0.2f, 0.25f))) optPop = "wipe";
+            y += rh;
+            Ui.Block = false;
+            if (optPop == "debug") DebugPopGUI();
+            else if (optPop == "wipe")
+            {
+                Dialog(out var inner, "セーブデータを全部消す");
+                Ui.Text(new Rect(inner.x, inner.y, inner.width, 120), "カード・デッキ・コイン・ジェム・レベル・ストーリー・タワー・RPG・カードでポン！・設定など、この端末のデータを全部消して、はじめからにします。\n\n消したデータはもとに戻せません。", 13);
+                if (Ui.Button(new Rect(inner.x, inner.yMax - 92, inner.width, 42), "全部消す", 14, new Color(0.75f, 0.2f, 0.25f)))
+                { Save.Wiped = true; optPop = null; PlayerPrefs.DeleteAll(); PlayerPrefs.Save(); }
+                if (Ui.Button(new Rect(inner.x, inner.yMax - 44, inner.width, 40), "やめる", 13, new Color(0.3f, 0.3f, 0.45f))) optPop = null;
+            }
             Ui.Text(new Rect(x, p.yMax - 26, p.width - 32, 20), "データはこの端末に保存されます。　BGM（タイトル・バトル）：MusMus　https://musmus.main.jp", 10, new Color(1, 1, 1, 0.65f), TextAnchor.MiddleLeft, false);
+        }
+
+        // ---- デバッグ（テスト用：ブラウザ版のデバッグと同じ） ----
+        void DebugPopGUI()
+        {
+            Dialog(out var inner, "デバッグ（テスト用）");
+            var items = new (string label, System.Func<string> act)[]
+            {
+                ("コイン +10,000", () => { Party.Coins += 10000; return "コインを10,000増やしました"; }),
+                ("ジェム +1,000", () => { Profile.AddGems(1000, "デバッグ"); return "ジェムを1,000増やしました"; }),
+                ("EXP +1,000", () => { Profile.GainExp(1000); return "EXPを1,000増やしました"; }),
+                ("全カードを3枚ずつ", () => { int n = Collection.AddAll(3); return $"全{n}種類のカードを3枚ずつ追加しました"; }),
+                ("未開封パック +10", () => { for (int i = 0; i < 10; i++) Collection.Ticket(); return "未開封パックを10個追加しました（ショップで開けられます）"; }),
+                ("大会キャラを全員解放", () => { TnUnlock.UnlockAll(); return "トーナメントの全キャラクターを解放しました"; }),
+                ("タワー +10階", () => { Tower.Hi = Mathf.Min(Tower.Top, Tower.Hi + 10); return $"タワーの最高到達を{Tower.Hi}階にしました"; }),
+                ("大会をリセット", () => { st = null; return "大会をリセットしました（キャラクター選択から始まります）"; }),
+                ("ポンのカードを全部", () => { Pon.Load(); foreach (var c in Pon.Cards) Pon.Owned[c.id] = Pon.Have(c.id) + 3; Pon.Store(); return "カードでポン！のカードを3枚ずつ追加しました"; }),
+            };
+            int cols = 3; float bw = (inner.width - 8 * (cols - 1)) / cols;
+            for (int i = 0; i < items.Length; i++)
+                if (Ui.Button(new Rect(inner.x + (i % cols) * (bw + 8), inner.y + (i / cols) * 46, bw, 40), items[i].label, 12, new Color(0.3f, 0.3f, 0.5f))) optMsg = items[i].act();
+            float my = inner.y + Mathf.Ceil(items.Length / (float)cols) * 46 + 6;
+            Ui.Text(new Rect(inner.x, my, inner.width, 40), optMsg, 13, Ui.Gold2, TextAnchor.UpperCenter);
+            if (Ui.Button(new Rect(inner.x, inner.yMax - 42, inner.width, 38), "閉じる", 13, new Color(0.3f, 0.3f, 0.4f))) optPop = null;
         }
 
         static readonly (string h, string[] items)[] HelpText =
