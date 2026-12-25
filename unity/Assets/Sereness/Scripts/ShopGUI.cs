@@ -62,6 +62,8 @@ namespace Sereness
                 Ui.Text(new Rect(x, y + 42, bw, 18), $"5枚入り。最後の1枚はURが確定　所持 ◆{Profile.Gems:N0}", 10, new Color(0.85f, 0.8f, 1f), TextAnchor.MiddleLeft, false);
                 y += 64;
             }
+            if (Ui.Button(new Rect(x, y, bw, 40), $"カードでポン！（カード自販機・1回{Pon.Price}コイン）", 13, new Color(0.2f, 0.45f, 0.55f))) PonStart();
+            y += 48;
             Ui.Text(new Rect(x, y, bw, 20), $"持っているカード {Collection.Kinds}種類", 11, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleLeft, false);
             if (shopMsgT > 0) { shopMsgT -= Time.deltaTime; Ui.Fill(new Rect(Ui.W / 2 - 200, Ui.H - 70, 400, 30), new Color(0, 0, 0, 0.8f)); Ui.Text(new Rect(Ui.W / 2 - 200, Ui.H - 70, 400, 30), shopMsg, 12, Ui.Gold2, TextAnchor.MiddleCenter, false); }
             Ui.Block = false;

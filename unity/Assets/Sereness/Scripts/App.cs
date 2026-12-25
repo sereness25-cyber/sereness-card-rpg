@@ -104,6 +104,10 @@ namespace Sereness
                 case "zukan": ZukanGUI(); break;
                 case "fcover": FreeOverGUI(); break;
                 case "packopen": PackOpenGUI(); break;
+                case "pon": PonGUI(); break;
+                case "ponbook": PonBookGUI(); break;
+                case "pbhome": PbHomeGUI(); break;
+                case "pbgame": PbGameGUI(); break;
                 default: TitleGUI(); break;
             }
             GUI.enabled = true;
@@ -134,7 +138,7 @@ namespace Sereness
         };
         // 上に並ぶボタン（ブラウザ版の横画面と同じ）
         static readonly (string go, string label)[] TitleChips = {
-            ("story", "ストーリー"), ("fcsel", "フリーマッチ"), ("tower", "カードタワー"), ("rpg", "カードバトルRPG"), ("shop", "パックショップ"), ("zukan", "カード一覧"),
+            ("story", "ストーリー"), ("fcsel", "フリーマッチ"), ("tower", "カードタワー"), ("rpg", "カードバトルRPG"), ("shop", "パックショップ"), ("pon", "カードでポン！"), ("zukan", "カード一覧"),
         };
         string soonMsg;
         static string verText;
@@ -154,6 +158,7 @@ namespace Sereness
             else if (go == "setup") { PlayBgm("select"); SetupStart(); }
             else if (go == "tower") { PlayBgm("select"); TowerStart(); }
             else if (go == "zukan") { PlayBgm("select"); ZukanStart(); }
+            else if (go == "pon") { PlayBgm("select"); PonStart(); }
             else if (go == "options") Go("options");
             else if (go == "help") Go("help");
             else if (go == "quit") Application.Quit();
@@ -204,7 +209,7 @@ namespace Sereness
             if (soonMsg != null)
             {
                 Dialog(out var inner, soonMsg);
-                Ui.Text(new Rect(inner.x, inner.y, inner.width, 80), "このモードは、Unity版ではまだ準備中です。\n（カードでポン！は、あとで入れる予定です）", 14);
+                Ui.Text(new Rect(inner.x, inner.y, inner.width, 80), "このモードは、Unity版ではまだ準備中です。", 14);
                 if (Ui.Button(new Rect(inner.x, inner.yMax - 46, inner.width, 42), "タイトルに戻る", 14)) soonMsg = null;
             }
         }

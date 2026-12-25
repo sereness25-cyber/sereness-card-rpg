@@ -55,4 +55,16 @@ Console.WriteLine($"win {wins} lose {loses} err {errs}");
    Console.WriteLine($"交代 控え{bench.Count}人 1回目={ok} 同じターン2回目={twice} 2番目={b.allies[1].name} パーティ={string.Join(",",Party.Members)}");
    for(int q=0;q<600&&(b.phase=="pick"||b.phase=="run");q++){if(b.phase=="pick"){if(!b.swapUsed&&b.Bench.Count>0)b.Swap(0,b.Bench[0]);b.AutoPick();b.Go();}else b.Step();}
    Console.WriteLine($"交代しながら戦闘 結果={b.phase} ターン{b.turn}");}
-  var any=Party.Gear.Values.First();Console.WriteLine("例 "+any.rar+" "+any.nm+" "+Dungeon.GearStat(any));}var c0=Party.Get("eri");Console.WriteLine($"eri lv {c0.lv} skills {Party.Skills("eri").Count}");}}
+  var any=Party.Gear.Values.First();Console.WriteLine("例 "+any.rar+" "+any.nm+" "+Dungeon.GearStat(any));}var c0=Party.Get("eri");Console.WriteLine($"eri lv {c0.lv} skills {Party.Skills("eri").Count}");
+ // カードでポン！：買う→保存→読み直し→デッキ→対戦を何回も
+ {Party.Coins=100000;int buys=0,perr=0;var cnt=new System.Collections.Generic.Dictionary<string,int>();
+  try{for(int i=0;i<300;i++){var r=Pon.Buy();if(r==null)throw new Exception("buy null");buys++;cnt[r.Value.card.rarity]=cnt.TryGetValue(r.Value.card.rarity,out var q)?q+1:1;}}catch(Exception e){perr++;Console.WriteLine(e);}
+  int coinsAfter=Party.Coins;int total=Pon.Owned.Values.Sum();
+  Pon.Deck=Pon.AutoDeck();Pon.Store();
+  var f=typeof(Pon).GetField("loaded",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static);Pon.Owned.Clear();Pon.Hist.Clear();Pon.Deck.Clear();f.SetValue(null,false);Pon.Load();
+  int w=0,l=0,d=0;
+  try{for(int i=0;i<200;i++){var g=Pon.NewGame();if(g==null)throw new Exception("game null");int guard=0;while(!g.over&&guard++<10){var s=g.me.First(x=>!x.used);Pon.Play(g,s.k);g.showing=false;}
+   if(g.result=="win")w++;else if(g.result=="lose")l++;else d++;if(!g.over)throw new Exception("not over");}}catch(Exception e){perr++;Console.WriteLine(e);}
+  Console.WriteLine($"ポン：購入{buys}回 コイン{coinsAfter}（期待{100000-300*buys}）所持{total}枚→読み直し{Pon.Owned.Values.Sum()}枚 履歴{Pon.Hist.Count} デッキ{string.Join(",",Pon.ValidDeck())}");
+  Console.WriteLine("ポン：レア度 "+string.Join(" ",cnt.OrderBy(x=>x.Key).Select(x=>x.Key+":"+x.Value))+$"　対戦 勝{w} 負{l} 分{d}（戦績 {Pon.RecWin}/{Pon.RecLose}/{Pon.RecDraw}） err {perr}");}
+}}

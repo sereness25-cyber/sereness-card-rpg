@@ -1,6 +1,6 @@
 {
-"version": "0.27.0",
-"note": "スマホ向けの調整",
+"version": "0.28.0",
+"note": "カードでポン！（自販機・図鑑・対戦）を追加",
 "files": {
 "Assets/Resources/Sereness/art/S001.jpg": "12443da052c90d2b349913c7d972f755c54174b2",
 "Assets/Resources/Sereness/art/S002.jpg": "da60ac2d12bd7882122385de2f3db5db51f8d19c",
@@ -605,7 +605,7 @@
 "Assets/Sereness/Editor/MobileSettings.cs": "1ffaeb10f0016fb9e4bf085faf4624501360a90c",
 "Assets/Sereness/Editor/PlayBig.cs": "d7687b2fefba7d657e27f83ca65c27aa5eea97a9",
 "Assets/Sereness/Editor/Updater.cs": "041a85f142e6cc40d3055477eef3a43504f68ab6",
-"Assets/Sereness/Scripts/App.cs": "069f7266ae04db11bce0423c25660d0fb4226326",
+"Assets/Sereness/Scripts/App.cs": "66dd044da70f148e8cd3dff68efc40a54bf269f7",
 "Assets/Sereness/Scripts/Battle.cs": "65c1256066fee0e662cfb7411dc59d02569eb7be",
 "Assets/Sereness/Scripts/BattleGUI.cs": "3eb3abc4feec2530c9b4c7a120de6a4d54b23fef",
 "Assets/Sereness/Scripts/CardLook.cs": "53e2fc481f7f999988bac7fb6608f8c060f8cdd5",
@@ -623,13 +623,15 @@
 "Assets/Sereness/Scripts/OptionsGUI.cs": "bcfb87ad91bcb44faa4d29adcb627108564d18b0",
 "Assets/Sereness/Scripts/PackEditGUI.cs": "4cd0f35a8549c7976d676d5a6416228ca872e76d",
 "Assets/Sereness/Scripts/Party.cs": "8bdc8fbcbe90e3602433add5e47fc72314c2819b",
+"Assets/Sereness/Scripts/Pon.cs": "fa855d59a5164b5b408b8095cda3d4d5020c01dd",
+"Assets/Sereness/Scripts/PonGUI.cs": "8073c691b46820a4818247e17c740a35101eee3b",
 "Assets/Sereness/Scripts/Profile.cs": "995b014ab4ed695e58f90bde661abed33d24c8d8",
 "Assets/Sereness/Scripts/ProfileGUI.cs": "b02d2eddae2b902b09b581976344f4e7abba5b5f",
 "Assets/Sereness/Scripts/RpgCharGUI.cs": "8b4870da61504301de835aabf52e82765a877e5a",
 "Assets/Sereness/Scripts/Save.cs": "44d39d1c8fb07246b5b82d200f7cd837e9daa2a1",
 "Assets/Sereness/Scripts/SetupGUI.cs": "2b22173ceaf2ae4a72b9c8808264b4fde6493b3c",
 "Assets/Sereness/Scripts/Sfx.cs": "b1b89efdc300c28910f2ff7332ec00b3189fd01e",
-"Assets/Sereness/Scripts/ShopGUI.cs": "3256d299e769918e9f577eef24bdd101ee8c354b",
+"Assets/Sereness/Scripts/ShopGUI.cs": "e6c6ad74dc45d60bb4a54039f053dcc17efacb59",
 "Assets/Sereness/Scripts/StoryEvGUI.cs": "ca7ef4495a64668bce63927dcc08f0e985ca3006",
 "Assets/Sereness/Scripts/StoryGUI.cs": "446e3c46be1f44ffd2b49e33e22c3450c7102320",
 "Assets/Sereness/Scripts/Talk.cs": "cf9c0d4d0b298f780f6f9d5e12e69ea4b5e849f9",
@@ -646,6 +648,6 @@
 "Assets/Sereness/Scripts/Ui.cs": "f36ae1bca5a4032530e387650ce3fb31506b3ed9",
 "Assets/Sereness/Scripts/WorldGUI.cs": "6fea71dfb31da482655d7914b75560135d826902",
 "Assets/Sereness/Scripts/ZukanGUI.cs": "27479e946b305419f5b505f6b671761c6bc4c1e2",
-"Assets/Sereness/version.txt": "2294f32853c82cc87e081a9b7fb644ec7117f05b"
+"Assets/Sereness/version.txt": "10e4754b3913486caa8ea385c2a03ace3880d752"
 }
 }

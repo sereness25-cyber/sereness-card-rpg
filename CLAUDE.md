@@ -56,6 +56,7 @@
   RPGのセーブは `Save.cs`（PlayerPrefs `sereness.rpg` に JSON。`JsonW.Write` で書く。仲間・装備・持ち物・パーティ・ダンジョンの途中。2秒ごと・画面を変えたとき・終了時に変わっていたら書く。読みこみは最初に RPG を開いたとき `Save.Read()`。`Save.Reset()` はパーティ編成画面の「RPGのデータを消す」）。
   RPG戦闘の交代は `Battle.Swap`/`Bench`（1ターンに1回 `swapUsed`）、表情は `BattleGUI.BFace`（`data/battle_faces.json`）。
   スマホ向け：スクロールは必ず `Ui.Scroll`（指でなぞれる）、見えないボタンは `Ui.Hit`（なぞったあとは押さない）を使う。`Ui.Begin` がセーフエリア（ノッチ）をよける。スマホ用の PlayerSettings は `Editor/MobileSettings.cs`。
+  カードでポン！は `Pon.cs`（カード8種・抽選・保存 PlayerPrefs `sereness.pon`・対戦の決まり）と `PonGUI.cs`（画面 "pon" 自販機・"ponbook" 図鑑・"pbhome" デッキ・"pbgame" 対戦）。battle-sim の最後で購入と対戦を試す。
   デッキは `DeckGUI.cs`（`DeckStore` が PlayerPrefs に保存）。自分の進化デッキは `Game.MyEvo` で渡す。
   `tools/tcg-sim` は最初に「場面テスト」（進化・リュシエル・ルッカなど）をして、そのあと400試合まわす。
 - 戦闘のロジックを変えたら `dotnet run --project tools/battle-sim`（Unity なしで戦闘を300回回す）でエラーが出ないか確かめる。

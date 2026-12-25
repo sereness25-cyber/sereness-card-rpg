@@ -9,3 +9,4 @@ public class TextAsset:Object{public string name,text;}
 public static class Resources{public static T[] LoadAll<T>(string p) where T:class{var d=System.IO.Path.Combine(AppContext.BaseDirectory,"../../../../../data");return Directory.GetFiles(d,"*.json").Select(f=>new TextAsset{name=Path.GetFileNameWithoutExtension(f),text=File.ReadAllText(f)} as T).ToArray();}}
 public static class Debug{public static void Log(object o){}public static void LogWarning(object o){}}
 }
+namespace Sereness{public static class Sfx{public static void Play(string k){}}}
