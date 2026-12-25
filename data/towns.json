@@ -5,6 +5,7 @@
    "inn",
    "shop",
    "gacha",
+   "forge",
    "sell"
   ]
  },
@@ -19,6 +20,7 @@
   "nm": "セレネス学園",
   "tabs": [
    "gacha",
+   "forge",
    "sell"
   ]
  }

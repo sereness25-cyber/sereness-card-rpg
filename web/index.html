@@ -288,6 +288,23 @@ button.chip{cursor:pointer}
 .plv{font-size:14px} .plv b{font-size:22px; color:#ffe08a}
 .lvlist{display:flex; flex-direction:column; gap:5px}
 .lvrow{display:grid; grid-template-columns:52px 1fr auto; gap:8px; align-items:center; padding:7px 8px; border-radius:10px; background:rgba(255,255,255,.05)}
+.drgrid{flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:12px}
+.drl, .drr{min-height:0; display:flex; flex-direction:column; gap:8px} .drr{overflow:auto}
+.droffer{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px} .droffer .gc{width:100%; max-width:200px; justify-self:center}
+.droffer .gc.drsel{outline:3px solid #ffe08a; outline-offset:2px; border-radius:10px; transform:translateY(-4px); box-shadow:0 0 18px rgba(255,224,138,.6)} .droffer .gc{transition:transform .15s}
+.drpick .dq{margin:0; font-size:13px; text-align:center}
+.drcurve{display:flex; gap:4px; height:60px; align-items:flex-end} .drcurve span{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:10px}
+.drcurve i{display:block; width:70%; background:linear-gradient(#ffe08a,#c8963e); border-radius:3px 3px 0 0; min-height:1px} .drcurve small{opacity:.6}
+.drlist{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:3px 10px; font-size:12px} .drlist div{display:flex; gap:6px; align-items:center} .drlist em{font-style:normal; color:#ffd66b; width:16px; text-align:right} .drlist span{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.drrew{display:flex; flex-direction:column; gap:4px} .drrew span{display:flex; gap:10px; padding:5px 8px; border-radius:8px; background:rgba(255,255,255,.05); font-size:12px} .drrew span.on{box-shadow:inset 0 0 0 2px #ffe08a} .drrew b{width:34px}
+.drv .drr .effbox, .drv .drr > div:first-child{flex:none}
+@media (max-width:620px) and (orientation: portrait){ .drgrid{grid-template-columns:1fr} }
+.lgrid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; margin:6px 0}
+.lday{position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; border-radius:9px; background:rgba(255,255,255,.07); font-size:11px; text-align:center; min-height:64px}
+.lday small{opacity:.7; font-size:10px} .lday span{font-weight:700; font-size:10.5px; line-height:1.25; word-break:keep-all} .lday.got{background:rgba(120,200,140,.18)} .lday.today{box-shadow:inset 0 0 0 2px #ffe08a} .lday.sp{background:linear-gradient(160deg,rgba(255,200,90,.25),rgba(180,120,255,.25))}
+.lday em{position:absolute; right:4px; bottom:2px; color:#9fe8a8; font-style:normal; font-weight:900}
+.lgdlg{max-width:620px} .msv .lvrs{display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px} .msv .lvrs b{font-size:13px} .msv .lvrow{margin-bottom:6px}
+.mscols{display:grid; gap:14px} @media (min-width:900px), (orientation: landscape) and (max-height:560px){ .mscols{grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start} }
 .lvrow.got{opacity:.6} .lvrow.can{box-shadow:inset 0 0 0 2px #ffe08a} .lvrow.sp{background:linear-gradient(90deg,rgba(255,200,90,.18),rgba(180,120,255,.18))}
 .lvl2{font-weight:800; color:#ffe08a} .lvrs{display:flex; flex-wrap:wrap; gap:4px} .lvst{font-size:11px; white-space:nowrap}
 .lvchip{display:inline-flex; align-items:center; gap:4px; font-size:11px; padding:2px 7px; border-radius:999px; background:rgba(255,255,255,.1)}
@@ -384,6 +401,9 @@ button.chip{cursor:pointer}
 .twhero{flex:none; height:92px; border-radius:12px; background:center/cover; position:relative; overflow:hidden; display:flex; align-items:flex-end; justify-content:space-between; padding:8px 12px; box-shadow:inset 0 -50px 40px -10px rgba(0,0,0,.7), 0 0 0 1.5px #d9b866}
 .twhero b{font-family:var(--display); font-size:22px; text-shadow:0 2px 6px #000} .twhero span{font-weight:800; text-shadow:0 1px 4px #000}
 .twbody{flex:1; min-height:0; display:flex; flex-direction:column} .twbox{flex:1; min-height:0; display:flex; flex-direction:column; gap:8px} .twbox > p{margin:0; font-size:13px}
+.fggrid{flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px} .fgcol{min-height:0; display:flex; flex-direction:column; gap:6px}
+.fgpick{text-align:left; width:100%; font:inherit; color:inherit; cursor:pointer; border:0; background:rgba(255,255,255,.05); flex:none} .fgpick.sel{box-shadow:inset 0 0 0 2px #ffe08a; background:rgba(255,224,138,.12)}
+@media (max-width:620px) and (orientation: portrait){ .fggrid{grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) minmax(0,1fr)} }
 .rtwlist{flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:5px; padding:2px} .rtwlist .rpgrow > div{flex:1; min-width:0} .rtwlist small{display:block; font-size:11px} .twbox .btn{white-space:normal; line-height:1.35} .rcseg{flex:none} .rcseg button{padding-inline:4px; font-size:12px}
 .rcbody{flex:1; min-height:0; display:grid; grid-template-columns:42% 1fr; gap:8px; align-items:stretch}
 .rcbody > img{width:100%; height:100%; min-height:0; object-fit:contain; object-position:center bottom; filter:drop-shadow(0 4px 12px rgba(0,0,0,.6))}
@@ -2067,6 +2087,10 @@ body:has(.dkpage){overscroll-behavior:none}
   .rpgb .ov.dim > .ovin:has(> .result.win) .crew{margin:0} .rpgb .ov.dim > .ovin:has(> .result.win) .crew img{height:110px !important; width:auto !important}
   .rpgb .ov.dim > .ovin:has(> .result.lose){padding-top:18px !important}
 
+  /* 鍛冶屋：町の絵を隠して、装備の一覧を広く */
+  .twv:has(.fggrid) .twhero, .twv:has(.fgmix) .twhero{display:none}
+  .twv:has(.fggrid) .seg button, .twv:has(.fgmix) .seg button{padding-block:5px; min-height:0}
+  .fgcol .rpgrow{padding:4px 8px} .fgcol .lbl{margin:0}
   /* ギャラリー */
   .ovin:has(> .tngrid.gal) .tnrate{gap:2px} .ovin:has(> .tngrid.gal) .tnrate b{font-size:18px}
   .ovin > .tngrid.gal{grid-template-columns:repeat(17, 1fr)}
@@ -5407,9 +5431,103 @@ function championHTML(){
     <div class="crow"><button class="btn plum" data-b="tnending">エンディングへ ▶</button><button class="btn ghost" data-b="go:story">トーナメント表</button><button class="btn ghost" data-b="streset">新しい大会へ</button></div>
   </div>`;
 }
+// ===== ドラフト戦：3枚から1枚ずつ選んで40枚のデッキを作り、CPUと最大3連戦 =====
+const DR_PRICE = 500, DR_PICKS = 20, DR_GAMES = 3;
+const DR_RATE = { N:50, R:30, SR:13, SSR:6, UR:1 };
+const DR_REW = [[['coin', 100]], [['coin', 400]], [['coin', 900], ['ticket', 1]], [['coin', 2000], ['ticket', 2], ['gem', 100]]];   // 勝ち数ごとの報酬
+function drOffer(D){                                   // 1回分の候補3枚（同じ名前は3枚までなので、すでに2枚以上ある名前は出さない）
+  const nc = {}; D.list.forEach(id => nc[C[id].name] = (nc[C[id].name] || 0) + 1);
+  const pool = Object.values(C).filter(d => d.type !== 'evolution' && d.type !== 'cost' && !d.noPack && (nc[d.name] || 0) <= RULE.COPY_MAX - 2);
+  const out = [];
+  for (let t = 0; t < 200 && out.length < 3; t++){
+    let x = Math.random() * 100, rar = 'N'; for (const [r, w] of Object.entries(DR_RATE)){ x -= w; if (x < 0){ rar = r; break; } }
+    const L = pool.filter(d => d.rarity === rar && !out.some(o => C[o].name === d.name)); if (!L.length) continue;
+    out.push(rand(L).id);
+  }
+  return out;
+}
+function drStart(){
+  if (SAVE.coins < DR_PRICE) return;
+  SAVE.coins -= DR_PRICE; SAVE.draft = { st:'pick', list:[], offer:null, sel:null, wins:0, game:0, opp:[] };
+  const th = Object.keys(ST_THEME); for (let i = 0; i < DR_GAMES; i++) SAVE.draft.opp.push(rand(th));
+  SAVE.draft.offer = drOffer(SAVE.draft); SAVE.seq++; persist();
+}
+const drEvo = list => { const has = {}; list.forEach(id => has[id] = 1); const evo = [];
+  for (let pass = 0; pass < 3; pass++) Object.values(C).forEach(d => { if (d.type === 'evolution' && !evo.includes(d.id) && evo.length < RULE.EVO_MAX && d.from.some(f => has[f] || evo.includes(f))) evo.push(d.id); });
+  return evo; };
+function drPick(id){
+  const D = SAVE.draft; if (!D || D.st !== 'pick' || !D.offer.includes(id)) return;
+  D.list.push(id, id); D.sel = null;
+  if (D.list.length >= DR_PICKS * 2){ D.st = 'battle'; D.offer = null; } else D.offer = drOffer(D);
+  SAVE.seq++; persist();
+}
+function drBattle(){
+  const D = SAVE.draft; if (!D || D.st !== 'battle') return;
+  const td = themeDeck(D.opp[D.game], D.game);           // 2戦目・3戦目は相手のデッキが強くなる
+  newGame(D.list.slice(), td.list, 'rand', drEvo(D.list));
+  P(1).evo = td.evo.map(mk); P(1).name = `ドラフト${D.game + 1}戦目`;
+  G.draft = { game:D.game }; G.log = [`${P(G.first).name}が先攻`];
+  ui = { sel:null, mode:null, pick:[], copt:[], overlay:null, grave:null, hideOver:false, mull:[] };
+  screen = 'game';
+}
+function drResult(){                                    // 対戦が終わったら1回だけ記録
+  const D = SAVE.draft; if (!D || G.draft.rec || D.st !== 'battle' || D.game !== G.draft.game) return;
+  G.draft.rec = true;
+  if (G.winner === 0) D.wins++;
+  D.game++;
+  if (G.winner !== 0 || D.game >= DR_GAMES){ D.st = 'done'; SAVE.drBest = Math.max(SAVE.drBest || 0, D.wins); }
+  SAVE.seq++; persist();
+}
+function drOverHTML(){
+  drResult(); const D = SAVE.draft, w = G.winner;
+  return `<div class="ov dim"><div class="ovin" style="text-align:center;padding-top:8vh">
+    <div class="eyebrow">ドラフト戦 ${G.draft.game + 1}戦目</div>
+    <h2 class="result ${w === 0 ? 'win' : 'lose'}">${w === 0 ? '勝利' : w === 1 ? '敗北' : '引き分け'}</h2>
+    <p class="lede" style="margin:0 auto">いま ${D.wins}勝${D.st === 'done' ? `（ドラフト戦おわり）` : `　次は ${D.game + 1}戦目`}</p>
+    ${G.reward ? `<div class="reward">${ic('coin')}+${G.reward} コイン獲得！<small>所持 ${SAVE.coins.toLocaleString()} コイン</small></div>` : ''}${G.expGot ? `<div class="reward">⭐ +${G.expGot} EXP<small>Lv.${SAVE.lv}</small></div>` : ''}
+    <div class="row">${D.st === 'done' ? '<button class="btn plum" data-b="go:draft">結果と報酬へ</button>' : `<button class="btn plum" data-b="drgo">${D.game + 1}戦目へ</button><button class="btn ghost" data-b="go:draft">ドラフト画面へ</button>`}</div>
+    <button class="btn ghost" data-b="viewboard" style="align-self:center">盤面を見る</button>
+  </div></div>`;
+}
+function draftHTML(){
+  const D = SAVE.draft;
+  const curve = L => { const c = {}; L.forEach(id => { const k = Math.min(7, Math.max(1, C[id].cost)); c[k] = (c[k] || 0) + 1; }); const mx = Math.max(1, ...Object.values(c));
+    return `<div class="drcurve">${[1, 2, 3, 4, 5, 6, 7].map(k => `<span><i style="height:${(c[k] || 0) / mx * 100}%"></i><b>${c[k] || 0}</b><small>${k}${k === 7 ? '+' : ''}</small></span>`).join('')}</div>`; };
+  const listMini = L => { const m = {}; L.forEach(id => m[id] = (m[id] || 0) + 1);
+    return `<div class="drlist">${Object.entries(m).sort((a, b) => C[a[0]].cost - C[b[0]].cost).map(([id, n]) => `<div><em>${C[id].cost}</em><span>${C[id].name}</span><b>×${n}</b></div>`).join('')}</div>`; };
+  if (!D || D.st === 'claimed'){
+    return `<div class="ovin drv" style="padding-block:14px 28px">${topbar('ドラフト戦')}
+      <div class="twbox"><p><b>ドラフト戦のあそびかた</b></p>
+        <p class="dim2">① 3枚のカードから1枚を選ぶと、そのカードが2枚デッキに入ります。これを${DR_PICKS}回くりかえして40枚のデッキを作ります（持っていないカードも使えます）。<br>
+        ② 作ったデッキでCPUと最大${DR_GAMES}連戦。負けたらそこで終わりです。<br>③ 勝った数に応じて報酬がもらえます。</p>
+        <div class="drrew">${DR_REW.map((r, i) => `<span><b>${i}勝</b>${r.map(rwChip).join('　')}</span>`).join('')}</div>
+        <p class="dim2">これまでの最高：${SAVE.drBest != null ? `${SAVE.drBest}勝` : 'まだなし'}</p>
+        <button class="btn plum wide" data-b="drstart" ${SAVE.coins >= DR_PRICE ? '' : 'disabled'}>はじめる（${DR_PRICE}コイン）</button></div></div>`;
+  }
+  if (D.st === 'pick'){
+    const sel = D.offer.includes(D.sel) ? D.sel : null;
+    return `<div class="ovin drv drpick" style="padding-block:10px 16px">${topbar(`ドラフト戦　${D.list.length / 2 + 1} / ${DR_PICKS} 枚目`)}
+      <div class="drgrid"><div class="drl"><p class="dq">1枚選んでください（2枚入ります）</p>
+        <div class="droffer">${D.offer.map(id => `<button class="gc ${id === sel ? 'drsel' : ''}" data-b="drsel:${id}">${cardHTML(id)}</button>`).join('')}</div>
+        <button class="btn plum wide" data-b="drpick:${sel || ''}" ${sel ? '' : 'disabled'}>${sel ? 'このカードを入れる（2枚）' : 'カードを押して選ぶ'}</button></div>
+      <div class="drr">${sel ? effBoxHTML(C[sel]) : ''}<div class="lbl">いまのデッキ（${D.list.length} / 40）</div>${curve(D.list)}${listMini(D.list)}</div></div></div>`;
+  }
+  if (D.st === 'battle'){
+    return `<div class="ovin drv" style="padding-block:14px 28px">${topbar('ドラフト戦')}
+      <div class="drgrid"><div class="drl twbox"><p><b>デッキができました！</b></p><p>いま <b>${D.wins}勝</b>　次は <b>${D.game + 1}戦目</b>（相手：${ST_THEME[D.opp[D.game]].name}）</p>
+        <div class="drrew">${DR_REW.map((r, i) => `<span class="${i === D.wins ? 'on' : ''}"><b>${i}勝</b>${r.map(rwChip).join('　')}</span>`).join('')}</div>
+        <button class="btn plum wide" data-b="drgo">${D.game + 1}戦目をはじめる</button></div>
+      <div class="drr"><div class="lbl">ドラフトしたデッキ（40枚）</div>${curve(D.list)}${listMini(D.list)}</div></div></div>`;
+  }
+  return `<div class="ovin drv" style="padding-block:14px 28px">${topbar('ドラフト戦')}
+    <div class="twbox" style="text-align:center"><h2 class="result ${D.wins ? 'win' : 'lose'}">${D.wins}勝</h2>
+      <p>報酬：<b>${DR_REW[D.wins].map(rwChip).join('、')}</b></p>
+      <button class="btn plum wide" data-b="drclaim">報酬を受け取る</button></div></div>`;
+}
 function overHTML(){
   if (G.online) return fmOverHTML();
   if (G.tower) return twOverHTML();
+  if (G.draft) return drOverHTML();
   const w = G.winner;
   if (G.story && G.story.fs) return fcOverHTML();
   if (G.story){
@@ -5601,7 +5719,7 @@ function openPackInst(instanceId){
   const inst = SAVE.packs.find(p => p.instanceId === instanceId);
   if (!inst || inst.opened) return null;                       // 再開封を防止
   addCards(inst.cardIds);                                     // 5〜6：所持追加と開封済みを一体で
-  inst.opened = true; inst.openedDate = new Date().toISOString();
+  inst.opened = true; inst.openedDate = new Date().toISOString(); msAdd('pack');
   SAVE.seq++;
   persist();
   return inst;
@@ -5611,8 +5729,9 @@ function settleBattle(){
   G.settled = true;
   if (SAVE.awarded.includes(G.gameId)) return;                 // 二重付与を防止
   const res = G.winner === 0 ? 'win' : G.winner === 1 ? 'lose' : 'draw';
-  if (G.tower){ twSettle(res); SAVE.awarded = [...SAVE.awarded.slice(-30), G.gameId]; SAVE.seq++; persist(); return; }
+  if (G.tower){ msAdd('tower'); msAdd('tcg'); if (res === 'win') msAdd('tcgwin'); twSettle(res); SAVE.awarded = [...SAVE.awarded.slice(-30), G.gameId]; SAVE.seq++; persist(); return; }
   if (G.online){ fmSettle(res); SAVE.awarded = [...SAVE.awarded.slice(-30), G.gameId]; SAVE.seq++; persist(); return; }
+  msAdd('tcg'); if (res === 'win') msAdd('tcgwin');
   G.reward = REWARD[res];
   SAVE.coins += G.reward;
   const sty = G.story && !G.story.fs; G.expGot = (sty ? EXP_TABLE.story : EXP_TABLE.cpu)[res]; gainExp(G.expGot, sty ? 'ストーリー' : G.story ? 'フリーマッチ' : 'CPUバトル');
@@ -5747,10 +5866,11 @@ const TITLE_IMG_P = 'ex/title_p3.webp';   // 縦画面メニュー
 const TITLE_HOT_P = [['story',13.5,43.0,86.4,47.1,'ストーリーモード'],
   ['fcsel',20,48.2,80,51.2,'フリーマッチ'],['soon|イベントバトル',20,51.4,80,54.4,'イベントバトル'],['tower',20,54.7,80,57.7,'チャレンジ'],
   ['shop',20,57.9,80,61.2,'ショップ'],['decks',20,62.0,80,65.0,'デッキ編集'],['zukan',20,65.2,80,68.2,'カード図鑑'],
-  ['soon|ミッション',20,68.5,80,71.4,'ミッション'],['soon|実績・称号',20,71.5,80,74.3,'実績・称号'],['options',20,74.4,80,77.3,'オプション'],['help',20,77.4,80,80.2,'ヘルプ'],
+  ['missions',20,68.5,80,71.4,'ミッション'],['soon|実績・称号',20,71.5,80,74.3,'実績・称号'],['options',20,74.4,80,77.3,'オプション'],['help',20,77.4,80,80.2,'ヘルプ'],
   ['quit',20,80.5,80,83.4,'ゲーム終了'],['pbhome',4.5,85.3,48.8,89.7,'カードでポン！'],['rpg',50.3,85.3,95.8,89.7,'カードバトルRPG'],
   ['profile',6.2,4.8,36.5,9.0,'プロフィール']];
 function homeHTML(){
+  if (saveReady && SAVE && !SAVE.welcome && !meta.login){ const d = dlLogin(); if (d) meta.login = d; }
   const un = unopened().length, por = innerHeight > innerWidth, img = por ? TITLE_IMG_P : TITLE_IMG, hot = por ? TITLE_HOT_P : TITLE_HOT;
   return `<div class="titlescreen ${por ? 'tp' : ''}" style="--timg:url(${img})"><div class="tbox" style="background-image:url(${img})">
       ${hot.map(([go, x1, y1, x2, y2, l]) => `<button class="hot" data-b="go:${go}" style="left:${x1}%;top:${y1}%;width:${x2 - x1}%;height:${y2 - y1}%" aria-label="${l}"></button>`).join('')}
@@ -5758,11 +5878,16 @@ function homeHTML(){
         <span class="tvav" style="background-image:url(${myAvatar0()})"></span><span class="tv tvlv"><span>Lv.<b>${SAVE.lv || 1}</b></span><i style="--w:${expBar()}%"></i></span>
         <span class="tv tvgem"><b>${(SAVE.gems || 0).toLocaleString()}</b></span>${un ? `<span class="tbadge" style="left:72%;top:58.2%">${un}</span>` : ''}` : ''}
     </div>
-    <div class="tquick ${por ? 'hide' : ''}"><button class="chip" data-b="go:profile">Lv.<b>${SAVE.lv || 1}</b></button>${gemChip()}${coinChip()}<button class="chip" data-b="go:fcsel">⚔ フリーマッチ</button><button class="chip" data-b="go:tower">🗼 カードタワー</button><button class="chip" data-b="go:pbhome">🎰 カードでポン！対戦</button><button class="chip" data-b="go:rpg">⚔ カードバトルRPG</button><button class="chip" data-b="go:shop">${ic('deck')}パックショップ${un ? ` <b>${un}</b>` : ''}</button><button class="chip" data-b="go:collection">${ic('log')}カード一覧</button></div>
+    <div class="tquick ${por ? 'hide' : ''}"><button class="chip" data-b="go:profile">Lv.<b>${SAVE.lv || 1}</b></button>${gemChip()}${coinChip()}<button class="chip" data-b="go:fcsel">⚔ フリーマッチ</button><button class="chip" data-b="go:tower">🗼 カードタワー</button><button class="chip" data-b="go:draft">🃏 ドラフト戦</button><button class="chip" data-b="go:missions">📅 ミッション${msClaimable() ? ` <b>${msClaimable()}</b>` : ''}</button><button class="chip" data-b="go:pbhome">🎰 カードでポン！対戦</button><button class="chip" data-b="go:rpg">⚔ カードバトルRPG</button><button class="chip" data-b="go:shop">${ic('deck')}パックショップ${un ? ` <b>${un}</b>` : ''}</button><button class="chip" data-b="go:collection">${ic('log')}カード一覧</button></div>
     ${SAVE.welcome && saveReady ? `<div class="veil" data-b="noop"><div class="dialog welcome" data-b="noop"><h3>ようこそ Sereness Card Game へ</h3>
       <p>はじめてのプレゼントとして、<b>カードパック10パック</b>を受け取りました（第1弾「運命のファーストオーダー」5パック、第2弾「童話大戦 〜絵本の扉〜」5パック）。</p>
       <p class="dim2">パックを開けてカードを集めたら、デッキ編集で40枚のデッキを作りましょう。「おまかせで作る」を押すと、持っているカードから自動で組めます。</p>
       <button class="obig" data-b="welcome">${ic('gift')}パックを開ける</button></div></div>` : ''}
+    ${meta.login && !SAVE.welcome ? `<div class="veil" data-b="noop"><div class="dialog lgdlg" data-b="noop"><h3>ログインボーナス　${meta.login}日目</h3>
+      <div class="lgrid">${LOGIN_REW.map((r, i) => `<div class="lday ${i < meta.login ? 'got' : ''} ${i === meta.login - 1 ? 'today' : ''} ${i === 6 ? 'sp' : ''}"><small>${i + 1}日目</small>${r.map(x => `<span>${rwChip(x)}</span>`).join('')}${i < meta.login ? '<em>✓</em>' : ''}</div>`).join('')}</div>
+      <p><b>${LOGIN_REW[meta.login - 1].map(rwChip).join('、')}</b> を受け取りました！${LOGIN_REW[meta.login - 1].some(x => x[0] === 'ticket') ? '<br><span class="dim2">カードパックはショップで開けられます</span>' : ''}</p>
+      <p class="dim2">今日のミッションもチェックしよう</p>
+      <div class="row" style="gap:8px"><button class="btn wide ghost" data-b="loginok">閉じる</button><button class="btn wide" data-b="go:missions">ミッションを見る</button></div></div></div>` : ''}
     ${meta.soon ? `<div class="veil" data-b="soonno"><div class="dialog" data-b="noop"><h3>${meta.soon}</h3><p>このモードは準備中です。いまは「対戦を始める」「CPUバトル」からCPUと対戦できます。</p><button class="btn wide" data-b="soonno">タイトルに戻る</button></div></div>` : ''}
     ${meta.quit ? `<div class="veil" data-b="quitno"><div class="dialog" data-b="noop"><h3>ゲーム終了</h3><p>ブラウザ版では、このタブを閉じると終了します。データは保存されています。</p><button class="btn wide" data-b="quitno">タイトルに戻る</button></div></div>` : ''}
   </div>`;
@@ -5810,6 +5935,7 @@ function grantRewards(list, why){
 function lvInit(){
   if (!SAVE) return;
   if (SAVE.lv == null){ SAVE.lv = 1; SAVE.exp = 0; SAVE.totalExp = 0; SAVE.lvGot = []; }
+  if (!Array.isArray(SAVE.lvGot)) SAVE.lvGot = [];   // 新しいセーブで lv だけ先に入った場合（fixSave）
   if (!SAVE.icons){ SAVE.icons = [0, 1, 2, 3, 4, 5]; const a = SAVE.opt && SAVE.opt.avatar; if (a != null && a >= 0) grantIcon(a); if (SAVE.storyWins) grantIcon(16); }
   if (SAVE.gems == null) SAVE.gems = 0;
   if (!SAVE.name) SAVE.name = 'プレイヤー';
@@ -5852,6 +5978,66 @@ function avatarGridHTML(){
       <p style="text-align:center"><b>入手条件：</b>${ii.cond}</p>
       ${ii.src === 'shop' ? `<p class="dim2" style="text-align:center;margin:0">所持 💎${(SAVE.gems || 0).toLocaleString()}</p><button class="big" data-b="iconbuy:${ii.id}" ${(SAVE.gems || 0) >= ii.price ? '' : 'disabled'}>💎${ii.price}で交換する</button>${(SAVE.gems || 0) >= ii.price ? '' : '<p class="why" style="text-align:center">ジェムが不足しています</p>'}` : ''}
       <button class="btn ghost wide" data-b="iconclose">閉じる</button></div></div>` : ''}`;
+}
+// ===== ログインボーナス・毎日ミッション =====
+const LOGIN_REW = [[['coin', 500]], [['gem', 50]], [['coin', 1000]], [['ticket', 1]], [['gem', 100]], [['coin', 2000]], [['gem', 300], ['ticket', 2]]];   // 7日で1周
+const MS_POOL = {
+  tcg:    { t:'カードバトルで3回対戦する', n:3, r:['coin', 300] },
+  tcgwin: { t:'カードバトルで1回勝つ', n:1, r:['coin', 300] },
+  tower:  { t:'カードタワーに1回挑戦する', n:1, r:['gem', 30] },
+  pack:   { t:'カードパックを1個開ける', n:1, r:['coin', 200] },
+  rpg:    { t:'RPGで戦闘に3回勝つ', n:3, r:['coin', 300] },
+  pon:    { t:'カードでポン！で1回対戦する', n:1, r:['coin', 200] },
+  ponbuy: { t:'カード自販機で1回カードを買う', n:1, r:['gem', 20] },
+};
+const MS_ALL = ['gem', 50];                            // 3つ全部クリアのボーナス
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function dlInit(){                                     // 日付が変わっていたらミッションを入れかえる（ログインボーナスは dlLogin）
+  const D = SAVE.daily = SAVE.daily || { last:null, streak:0, total:0, ms:null }, today = dayKey();
+  if (!D.ms || D.ms.day !== today){
+    let h = 0; for (const ch of today) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const keys = Object.keys(MS_POOL), pick = [];
+    while (pick.length < 3){ h = (h * 1103515245 + 12345) >>> 0; const k = keys[(h >>> 8) % keys.length]; if (!pick.includes(k)) pick.push(k); }
+    D.ms = { day:today, list:pick, prog:{}, got:[], all:false };
+  }
+  return D;
+}
+function dlLogin(){                                    // その日はじめてなら、ログインボーナスを渡す（戻り値：もらった日の番号 1〜7）
+  const D = dlInit(), today = dayKey();
+  if (D.last === today) return 0;
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  D.streak = D.last === dayKey(y) ? D.streak % 7 + 1 : 1;   // 続けてログインで進む。1日空くと1日目から
+  D.last = today; D.total = (D.total || 0) + 1;
+  grantRewards(LOGIN_REW[D.streak - 1], `ログインボーナス${D.streak}日目`);
+  SAVE.seq++; persist();
+  return D.streak;
+}
+function msAdd(k, n = 1){                              // ミッションの進み（対戦・開封などから呼ぶ）
+  if (!SAVE) return; const D = dlInit();
+  if (!D.ms.list.includes(k)) return;
+  D.ms.prog[k] = Math.min(MS_POOL[k].n, (D.ms.prog[k] || 0) + n);
+}
+const msDone = k => (SAVE.daily.ms.prog[k] || 0) >= MS_POOL[k].n;
+function msClaimable(){ if (!SAVE) return 0; const D = dlInit(); return D.ms.list.filter(k => msDone(k) && !D.ms.got.includes(k)).length + (D.ms.list.every(k => D.ms.got.includes(k)) && !D.ms.all ? 1 : 0); }
+const rwChip = ([k, v]) => k === 'coin' ? `🪙 ${v.toLocaleString()}` : k === 'gem' ? `💎 ${v.toLocaleString()}` : k === 'ticket' ? `🎴 パック×${v}` : rewardText([k, v]);
+function missionsHTML(){
+  const D = dlInit(), M = D.ms;
+  const row = k => { const m = MS_POOL[k], p = M.prog[k] || 0, got = M.got.includes(k), can = !got && p >= m.n;
+    return `<div class="lvrow ${got ? 'got' : can ? 'can' : ''}"><div class="lvl2">${got ? '✓' : `${p}/${m.n}`}</div>
+      <div class="lvrs"><b>${m.t}</b><span class="lvchip">${rwChip(m.r)}</span></div>
+      <div class="lvst">${got ? '受け取り済み' : can ? `<button class="mini" data-b="msclaim:${k}">受け取る</button>` : '<span class="dim2">挑戦中</span>'}</div></div>`; };
+  const allGot = M.list.every(k => M.got.includes(k));
+  return `<div class="ovin msv" style="padding-block:14px 28px">${topbar('ミッション')}
+    <div class="mscols"><div><div class="lbl">ログインボーナス（続けてログインで進みます・7日で1周）</div>
+      <div class="lgrid">${LOGIN_REW.map((r, i) => `<div class="lday ${i < D.streak ? 'got' : ''} ${i === D.streak - 1 ? 'today' : ''} ${i === 6 ? 'sp' : ''}"><small>${i + 1}日目</small>${r.map(x => `<span>${rwChip(x)}</span>`).join('')}${i < D.streak ? '<em>✓</em>' : ''}</div>`).join('')}</div>
+      <div class="dim2">ログインした日数：合計 ${D.total || 0}日</div></div>
+    <div><div class="lbl">今日のミッション（毎日0時に入れかわります）</div>
+      ${M.list.map(row).join('')}
+      <div class="lvrow sp ${M.all ? 'got' : allGot ? 'can' : ''}"><div class="lvl2">${M.all ? '✓' : '★'}</div>
+        <div class="lvrs"><b>3つ全部クリア</b><span class="lvchip">${rwChip(MS_ALL)}</span></div>
+        <div class="lvst">${M.all ? '受け取り済み' : allGot ? `<button class="mini" data-b="msclaim:all">受け取る</button>` : '<span class="dim2">挑戦中</span>'}</div></div></div></div>
+    ${meta.msGot ? `<div class="veil" data-b="msok"><div class="dialog" data-b="noop"><h3>受け取りました</h3><p>${meta.msGot}</p><button class="btn wide" data-b="msok">OK</button></div></div>` : ''}
+  </div>`;
 }
 function profileHTML(){
   lvInit();
@@ -5939,7 +6125,7 @@ function debugMetaHTML(){
       ${b('coin','コイン +10,000')}${b('gem','ジェム +1,000')}
       ${b('allcards','全カードを3枚ずつ入手')}${b('packs','未開封パック +10')}
       ${b('stwin','ストーリー：次の試合に勝つ')}${b('streset','ストーリー：最初から')}
-      ${b('tnall','トーナメント全キャラ解放')}${b('tw10','タワー最高到達+10階')}${b('exp','EXP +1,000')}${b('wipe','セーブデータを全部消す')}
+      ${b('tnall','トーナメント全キャラ解放')}${b('tw10','タワー最高到達+10階')}${b('exp','EXP +1,000')}${b('dlnext','ログインを翌日にする')}${b('wipe','セーブデータを全部消す')}
     </div></details>`;
 }
 function debugBattleHTML(){
@@ -5996,6 +6182,7 @@ function debugAct(k){
     case 'stwin': { tnInit(); if (!SAVE.story || SAVE.story.v !== 12) SAVE.story = stNew('eri', 'normal'); if (SAVE.story.cleared) return done('ストーリーはクリア済みです');
       stStart(); if (meta.stNoDeck){ meta.stNoDeck = false; return done('40枚の使えるデッキがありません'); } ui.vs = false; P(1).hp = 0; checkState(); return true; }
     case 'streset': SAVE.story = null; return done('大会をリセットしました（キャラクター選択から始まります）');
+    case 'dlnext': { const D = dlInit(), y = new Date(); y.setDate(y.getDate() - 1); D.last = dayKey(y); D.ms = null; dlInit(); meta.login = 0; return done('翌日扱いにしました（タイトルに戻るとログインボーナス。ミッションも入れかわりました）'); }
     case 'tw10': twInit().hi = Math.min(TW_TOP, SAVE.tower.hi + 10); return done(`タワーの最高到達を${SAVE.tower.hi}階にしました`);
     case 'tnall': tnInit(); TN_CHARS.forEach(c => SAVE.tn.unl[c.id] = SAVE.tn.unl[c.id] || Date.now()); return done('トーナメントの全キャラクターを解放しました');
     case 'wipe': if (!confirm('セーブデータを全部消して、はじめからにしますか？')) return true;
@@ -6319,6 +6506,8 @@ function metaHTML(){
     case 'fmsearch': return fmSearchHTML();
     case 'fmroom': return fmRoomHTML();
     case 'lvroad': return lvroadHTML();
+    case 'missions': return missionsHTML();
+    case 'draft': return draftHTML();
     case 'help': return helpHTML();
     case 'setup': return setupHTML();
     case 'story': tnInit(); return SAVE.story && SAVE.story.v === 12 ? storyHTML() : tnSelHTML();
@@ -6516,6 +6705,7 @@ function metaBtn(cmd, arg){
     case 'rpgit': meta.rpgIt = arg; return true;
     case 'rpgdg': { const [a, d] = String(arg).split(/[-:]/).map(Number); if (!DG_DIFF[d]) return true; dgEnter(a, d); return true; }
     case 'rpgdgx': meta.rpgDgPick = null; return true;
+    case 'rpginf': { const I = infInit(), f = +arg; if (!(f >= 1 && f <= I.best + 1)) return true; I.cur = f; dgEnter(18, 0); return true; }
     case 'rpgesc': dgEscape(); return true;
     case 'rpgsheet': meta.rpgSheet = arg || null; return true;
     case 'rpglumok': { const R = rpgInit(); meta.rpgMsg = null; if (!R.dg) return true; rpgTempJoin('lum'); SAVE.seq++; persist();
@@ -6529,6 +6719,14 @@ function metaBtn(cmd, arg){
     case 'rpgenter': rpgEnter(+arg); return true;
     case 'rpgtalk': { const t = meta.rpgTalk; if (!t) return true; t.i++; if (t.i >= t.lines.length) meta.rpgTalk = null; return true; }
     case 'rpgtown': meta.rpgTown = arg; return true;
+    case 'fgmode': meta.fgMode = arg; return true;
+    case 'fgt': meta.fgT = arg; meta.fgM = null; return true;
+    case 'fgm': meta.fgM = arg; return true;
+    case 'fgup': { const R = rpgInit(), r = fgEnhance(meta.fgT, meta.fgM); if (!r) return true; meta.fgM = null;
+      if (r === 'ok'){ sfx('fx'); meta.rpgMsg = { title:'強化成功！', text:`${gearLabel(meta.fgT)}<br><small>${gearStat(R.gear[meta.fgT])}</small>` }; }
+      else { sfx('hit'); meta.rpgMsg = { title:'強化失敗……', text:`素材はなくなりましたが、${gearLabel(meta.fgT)} の強化値はそのままです。` }; }
+      SAVE.seq++; persist(); return true; }
+    case 'fgmix': { rpgInit(); const k = fgMix(arg); if (!k) return true; sfx('fx'); meta.rpgMsg = { title:'合成', text:`${gearLabel(k)}<br><small>${gearStat(RPG_EQ[k])}</small><br>ができた！` }; SAVE.seq++; persist(); return true; }
     case 'rpginn': { if (SAVE.coins < 100) return true; SAVE.coins -= 100; rpgInit(); rpgHealAll(); Object.values(SAVE.rpg.ch).forEach(c => c.ki = RPG_CFG.kiMax); sfx('fx'); meta.rpgMsg = { title:'宿屋', text:'ぐっすり眠った。全員のHPと気力が全回復した！' }; SAVE.seq++; persist(); return true; }
     case 'rpgbuy': { const [k, pr] = arg.split(':'); if (SAVE.coins < +pr) return true; SAVE.coins -= +pr; const R = rpgInit(); R.items[k] = (R.items[k] || 0) + 1; sfx('click'); SAVE.seq++; persist(); return true; }
     case 'rpgbox': { const pr = arg === '2' ? 2500 : 600; if (SAVE.coins < pr) return true; SAVE.coins -= pr; const R = rpgInit(), lv = 5 + R.cleared.length * 5;
@@ -6670,6 +6868,18 @@ function metaBtn(cmd, arg){
     case 'iconclose': meta.iconInfo = null; return true;
     case 'iconbuy': { const c = ICONS[+arg]; if (c && c.src === 'shop' && !hasIcon(c.id) && (SAVE.gems || 0) >= c.price){ addGems(-c.price, `アイコン交換 ${c.name}`); grantIcon(c.id); SAVE.opt = { ...(SAVE.opt || {}), avatar:c.id }; SAVE.seq++; persist(); meta.iconInfo = null; } return true; }
     case 'lvok': meta.lvups = []; persist(); return true;
+    case 'msclaim': { const D = dlInit(), M = D.ms; let r = null;
+      if (arg === 'all'){ if (!M.all && M.list.every(k => M.got.includes(k))){ M.all = true; r = MS_ALL; } }
+      else if (M.list.includes(arg) && msDone(arg) && !M.got.includes(arg)){ M.got.push(arg); r = MS_POOL[arg].r; }
+      if (r){ grantRewards([r], 'デイリーミッション'); meta.msGot = rwChip(r) + ' を受け取りました'; SAVE.seq++; persist(); }
+      return true; }
+    case 'msok': meta.msGot = null; return true;
+    case 'drstart': drStart(); return true;
+    case 'drsel': if (SAVE.draft) SAVE.draft.sel = arg; return true;
+    case 'drpick': drPick(arg); return true;
+    case 'drgo': drBattle(); return true;
+    case 'drclaim': { const D = SAVE.draft; if (!D || D.st !== 'done') return true; grantRewards(DR_REW[D.wins], 'ドラフト戦'); D.st = 'claimed'; meta.msGot = null; SAVE.seq++; persist(); return true; }
+    case 'loginok': meta.login = 0; return true;
     case 'lvclaim': { const lv = +arg; if (SAVE.lv >= lv && !SAVE.lvGot.includes(lv)){ const r = lvRewards(lv); grantRewards(r, `Lv.${lv}報酬`); SAVE.lvGot.push(lv); (meta.lvups = meta.lvups || []).push({ lv, r }); SAVE.seq++; persist(); } return true; }
     case 'urp': meta.urp = true; return true;
     case 'urpclose': meta.urp = false; meta.urAsk = false; return true;
@@ -7229,6 +7439,7 @@ function onBtn(b){
   switch (cmd){
     case 'order': setup.order = arg; break;
     case 'start': case 'again': {
+      if (cmd === 'again' && G && G.draft){ drBattle(); break; }
       const d = SAVE.decks.find(x => x.id === SAVE.activeDeck && !deckProblems(x).length) || SAVE.decks.find(x => !deckProblems(x).length);
       if (!d){ screen = 'decks'; break; }
       SAVE.activeDeck = d.id;
@@ -7978,7 +8189,7 @@ function ponBuy(){
   let r = Math.random() * pool.reduce((s, c) => s + c.weight, 0), pick = pool[pool.length - 1];
   for (const c of pool){ r -= c.weight; if (r < 0){ pick = c; break; } }
   const fresh = !(P0.owned[pick.cardId] > 0);
-  SAVE.coins -= PON_PRICE; P0.owned[pick.cardId] = (P0.owned[pick.cardId] || 0) + 1; if (fresh) P0.first[pick.cardId] = Date.now();
+  SAVE.coins -= PON_PRICE; msAdd('ponbuy'); P0.owned[pick.cardId] = (P0.owned[pick.cardId] || 0) + 1; if (fresh) P0.first[pick.cardId] = Date.now();
   P0.hist = [...P0.hist.slice(-99), { t:Date.now(), seriesId:sid, cardId:pick.cardId, coin:PON_PRICE, fresh }];
   SAVE.seq++; persist();
   meta.pon = { stage:'ready', id:pick.cardId, fresh };
@@ -8087,7 +8298,7 @@ function pbPlay(k){                                      // 両者が1枚ずつ�
   if (g.win[0] >= 3 || g.win[1] >= 3 || g.round >= 5){
     g.over = true; g.result = g.win[0] > g.win[1] ? 'win' : g.win[1] > g.win[0] ? 'lose' : 'draw';
     const S = ponInit(); S.rec = S.rec || { win:0, lose:0, draw:0 };
-    if (!SAVE.awarded.includes(g.id)){ S.rec[g.result]++; g.reward = PB_REWARD[g.result]; SAVE.coins += g.reward; SAVE.awarded = [...SAVE.awarded.slice(-30), g.id]; SAVE.seq++; persist(); }
+    if (!SAVE.awarded.includes(g.id)){ msAdd('pon'); S.rec[g.result]++; g.reward = PB_REWARD[g.result]; SAVE.coins += g.reward; SAVE.awarded = [...SAVE.awarded.slice(-30), g.id]; SAVE.seq++; persist(); }
   }
 }
 const pbStars = n => Array.from({ length:5 }, (_, i) => `<i class="${i < n ? 'on' : ''}">★</i>`).join('');
@@ -8243,8 +8454,18 @@ const RPG_AREAS = [
     bosses:[{ cid:'S038', lv:120, drop:['vorpal', .3] }, { cid:'S077', lv:119, drop:['vorpal', .3] }, { cid:'S090', lv:120, drop:['icecrown', .3] }],
     hidden:{ cid:'S230', lv:135, drop:['vorpal', .6], cond:(rec, diff) => rec.first && diff >= 1 && Math.random() < .3 }, npc:['…'] },
   { id:17, name:'星降りの天文台', kind:'ダンジョン', random:true, tier:'中級', bg:'S134', lv:[16, 22], foes:['S181', 'S185', 'S167', 'S046'], strong:['S192'], reward:1800, enc:.1,   // ステラ加入イベント「星が消えた夜」（推奨Lv.25）
-    bosses:[{ cid:'S119', lv:25, drop:['sage', .3] }, { cid:'S114', lv:25, drop:['mring', .3] }], npc:['…'] }
+    bosses:[{ cid:'S119', lv:25, drop:['sage', .3] }, { cid:'S114', lv:25, drop:['mring', .3] }], npc:['…'] },
+  // ===== やりこみ：無限の回廊（1層＝扉4部屋＋ボス。層が深いほど敵が強く、報酬も増える）=====
+  { id:18, name:'無限の回廊', kind:'やりこみ', random:true, tier:'回廊', enc:.1, npc:['…'],
+    get lv(){ const l = infLv(); return [l, l + 3]; }, get foes(){ return infSrc().foes; }, get strong(){ return infSrc().strong; }, get bg(){ return infSrc().bg; },
+    get bosses(){ return infSrc().bosses.map(b => ({ cid:b.cid, lv:Math.min(999, infLv() + 6) })); }, get reward(){ return 300 + infCur() * 120; } }
 ];
+// 無限の回廊：層ごとに、どのダンジョンの魔物が出るか（3層ごとに入れかわる）
+const INF_ORDER = [1, 2, 3, 4, 17, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+const infInit = () => { const R = typeof SAVE !== 'undefined' && SAVE && SAVE.rpg; return !R ? { cur:1, best:0 } : R.inf || (R.inf = { cur:1, best:0 }); };
+const infCur = () => infInit().cur;
+const infLv = (f = infCur()) => Math.min(990, 2 + f * 3);
+const infSrc = (f = infCur()) => RPG_AREAS.find(x => x.id === INF_ORDER[Math.floor((f - 1) / 3) % INF_ORDER.length]);
 const RPG_CELL = { S:['🚩', 'スタート'], T:['🎁', '宝箱（止まると開く）'], H:['💖', '回復ポイント（止まると全回復）'], N:['💬', '人（止まると話せる）'], E:['👹', '強敵（入ると戦闘）'], X:['⚠', '罠（通るとダメージ）'], B:['👑', 'ボス（入ると戦闘）'], Z:['💀', '隠しボス（入ると戦闘）'], L:['💎', '隠し部屋（近づくと見える）'], M:['🧸', '人形を抱いた少女（入ると会話）'], '>':['⬇', '下り階段'], '<':['⬆', '上り階段'] };
 const RPG_DIR = [[0, 1, '▼'], [-1, 0, '◀'], [1, 0, '▶'], [0, -1, '▲']];   // 下・左・右・上（スプライトの行と同じ並び）
 const rpgArea = a => RPG_AREAS.find(x => x.id === a) || RPG_AREAS[0];
@@ -8275,7 +8496,7 @@ const rpgGrid = at => rpgArea(at.area).random ? SAVE.rpg.dg.floors[at.f].g : RPG
 const rpgNear = (at, x, y) => Math.abs(at.x - x) + Math.abs(at.y - y) <= (SAVE.rpg.party.includes('liz') ? 3 : 1);   // 隠し通路が見える距離（トレジャーセンスで広がる）
 const rpgCellAt = (at, x, y) => { const g = rpgGrid(at); return y < 0 || y >= g.length || x < 0 || x >= g[0].length ? '#' : g[y][x]; };
 const rpgKey = (at, x, y) => `${at.area}:${at.f}:${x},${y}`;
-const rpgOpen = a => a === 1 || (a >= 8 && a <= 16 ? (SAVE.rpg.cleared || []).includes(7) : (SAVE.rpg.cleared || []).includes(1));   // 物語の世界（8〜）は黒の塔クリアで解放
+const rpgOpen = a => a === 1 || (a === 18 && (SAVE.rpg.cleared || []).includes(1)) || (a >= 8 && a <= 16 ? (SAVE.rpg.cleared || []).includes(7) : (SAVE.rpg.cleared || []).includes(1));   // 物語の世界（8〜）は黒の塔クリアで解放
 const rpgStoryOpen = () => (SAVE.rpg.cleared || []).includes(7);   // チュートリアル（はじまりの街道）をクリアすると、どこへでも行ける
 function rpgFind(area, f, ch){ const g = rpgArea(area).random ? SAVE.rpg.dg.floors[f].g : RPG_MAPS[rpgArea(area).map][f]; for (let y = 0; y < g.length; y++){ const x = g[y].indexOf(ch); if (x >= 0) return { x, y }; } return { x:1, y:1 }; }
 function rpgEnter(area){ const R = rpgInit(); if (!rpgOpen(area)) return; if (rpgArea(area).random){ meta.rpgDgPick = area; return; } const p = rpgFind(area, 0, 'S'); R.at = { area, f:0, x:p.x, y:p.y, dir:3, steps:0, walk:0 }; meta.rpgMsg = null; meta.rpgToast = null; screen = 'rpgmap'; SAVE.seq++; persist(); }
@@ -8300,7 +8521,7 @@ function rpgHealAll(){ const R = SAVE.rpg; Object.keys(RPG_CH).forEach(id => { R
 // ---- バトル
 // ===== ダンジョン探索システム（追加仕様書 Ver.6.4〜7.5 第1章）=====
 // 入場のたびにランダム生成。階層数は難易度帯で抽選。宝箱は木・銀・金。ボスは候補から抽選。※確率・報酬・倍率は仮（未決定事項）
-const DG_TIER = { 入門:[1, 2], 初歩:[2, 3], 初級:[3, 5], 中級:[6, 10], 中上級:[8, 12], 上級:[11, 20], 物語:[10, 16], 超級:[21, 30] };
+const DG_TIER = { 回廊:[1, 1], 入門:[1, 2], 初歩:[2, 3], 初級:[3, 5], 中級:[6, 10], 中上級:[8, 12], 上級:[11, 20], 物語:[10, 16], 超級:[21, 30] };
 const DG_DIFF = [{ nm:'通常', m:1, rw:1 }, { nm:'ハード', m:2, rw:1.8 }, { nm:'エキスパート', m:3.5, rw:3 }];   // 敵の強さ・報酬の倍率（仮）
 const DG_CHEST = { w:['木の宝箱', 65], s:['銀の宝箱', 27], g:['金の宝箱', 8] };             // 出現しやすさ（仮）
 const RPG_ITEMS = { herb:['🌿', 'やくそう', 'HPを40回復'], hherb:['🍀', '上やくそう', 'HPを120回復'], esc:['🪶', '脱出の羽（仮）', 'ダンジョンの入口へ戻る'] };
@@ -8370,9 +8591,10 @@ const GEAR_BASE = { w:['ショートソード', 'ロングソード', 'ダガー
 const GEAR_PRE = { atk:['鋭い', '猛き', '覇者の'], def:['堅き', '守護の', '鉄壁の'], hp:['生命の', '癒しの', '不死の'] };
 const gearRarC = r => (GEAR_RAR.find(x => x[0] === r) || GEAR_RAR[0])[3];
 function gearRegister(){ const R = SAVE.rpg; R.gear = R.gear || {}; R.eq = R.eq || {}; Object.entries(R.gear).forEach(([k, g]) => { RPG_EQ[k] = g; if (!R.eq[k]) R.eq[k] = 1; }); }
-function gearRoll(ilv, boost, ur){   // ur＝URが出てよいか（エキスパート以上のダンジョンのみ）                              // ilv＝アイテムレベル、boost＝レア度の上がりやすさ
+function gearRoll(ilv, boost, ur, force){   // ur＝URが出てよいか（エキスパート以上のダンジョンのみ）                              // ilv＝アイテムレベル、boost＝レア度の上がりやすさ
   const R = SAVE.rpg, RR = ur ? GEAR_RAR : GEAR_RAR.slice(0, -1); let x = Math.random() * RR.reduce((a, b, i) => a + b[1] * (i ? 1 + (boost || 0) * i : 1), 0), ri = 0;
   for (let i = 0; i < RR.length; i++){ x -= GEAR_RAR[i][1] * (i ? 1 + (boost || 0) * i : 1); if (x < 0){ ri = i; break; } }
+  if (force != null) ri = force;
   const [rar, , m] = GEAR_RAR[ri], sl = ['w', 'a', 'x'][Math.floor(Math.random() * 3)], base = GEAR_BASE[sl][Math.floor(Math.random() * GEAR_BASE[sl].length)];
   const v = n => Math.max(1, Math.round(n * (0.85 + Math.random() * 0.3)));
   const g = { nm:'', s:sl, rar, ilv, atk:0, def:0, hp:0 };
@@ -8385,10 +8607,36 @@ function gearRoll(ilv, boost, ur){   // ur＝URが出てよいか（エキスパ
   R.gear = R.gear || {}; R.gear[uid] = g; RPG_EQ[uid] = g; R.eq = R.eq || {}; R.eq[uid] = 1;
   return uid;
 }
-const gearLabel = k => { const g = RPG_EQ[k]; if (!g) return ''; return g.rar ? `<b style="color:${gearRarC(g.rar)}">[${g.rar}] ${g.nm}</b>` : `<b>${g.nm}</b>`; };
+const gearLabel = k => { const g = RPG_EQ[k]; if (!g) return ''; return g.rar ? `<b style="color:${gearRarC(g.rar)}">[${g.rar}] ${g.nm}${g.pl ? ` +${g.pl}` : ''}</b>` : `<b>${g.nm}</b>`; };
 const gearStat = (g, id) => [g.atk && `攻+${g.atk}`, g.def && `防+${g.def}`, g.hp && `HP+${g.hp}`, g.pas && `✦${typeof pasNm === 'function' ? pasNm(id, g.pas) : g.pas}`].filter(Boolean).join(' ');
 const gearUsed = k => Object.values(SAVE.rpg.ch).some(c => c.eqW === k || c.eqA === k || c.eqX === k);
-const gearPrice = g => g.rar ? Math.round((20 + g.ilv * 6) * [1, 2, 5, 14, 40][GEAR_RAR.findIndex(x => x[0] === g.rar)]) : 50;
+const gearPrice = g => g.rar ? Math.round((20 + g.ilv * 6) * [1, 2, 5, 14, 40][GEAR_RAR.findIndex(x => x[0] === g.rar)] * (1 + (g.pl || 0) * 0.3)) : 50;
+// ===== 鍛冶屋：強化（+1〜+10）と合成（同じレア度3つ → 1つ上のレア度）=====
+const FG_MAX = 10;
+const FG_RATE = [100, 100, 100, 100, 100, 80, 70, 60, 50, 40];       // +1〜+10 の成功率（%）
+const fgRi = g => Math.max(0, GEAR_RAR.findIndex(x => x[0] === g.rar));
+const fgCost = g => Math.round((60 + g.ilv * 8) * [1, 1.5, 2.5, 4, 6][fgRi(g)] * ((g.pl || 0) + 1));
+const fgRate = (g, m) => Math.min(100, FG_RATE[g.pl || 0] + (m && fgRi(m) >= fgRi(g) ? 15 : 0));   // 素材が同じレア度以上なら +15%
+const fgBase = g => g.b || { atk:g.atk, def:g.def, hp:g.hp };
+const fgAt = (g, pl) => { const b = fgBase(g), k = 1 + pl * 0.1; return { atk:Math.round(b.atk * k), def:Math.round(b.def * k), hp:Math.round(b.hp * k) }; };   // +1ごとに基本の能力の10%
+function fgEnhance(k, mk){                                  // 戻り値：'ok' / 'fail' / null（できない）
+  const R = SAVE.rpg, g = R.gear[k], m = R.gear[mk];
+  if (!g || !m || k === mk || gearUsed(mk) || (g.pl || 0) >= FG_MAX || SAVE.coins < fgCost(g)) return null;
+  const rate = fgRate(g, m); SAVE.coins -= fgCost(g);
+  delete R.gear[mk]; delete R.eq[mk]; delete RPG_EQ[mk];
+  if (Math.random() * 100 >= rate) return 'fail';
+  g.b = fgBase(g); g.pl = (g.pl || 0) + 1; Object.assign(g, fgAt(g, g.pl));
+  return 'ok';
+}
+const fgMixPick = rar => Object.keys(SAVE.rpg.gear).filter(k => SAVE.rpg.gear[k].rar === rar && !gearUsed(k)).sort((a, b) => (SAVE.rpg.gear[a].pl || 0) - (SAVE.rpg.gear[b].pl || 0) || SAVE.rpg.gear[a].ilv - SAVE.rpg.gear[b].ilv).slice(0, 3);
+const FG_MIX_COST = { N:100, R:300, SR:1000 };
+function fgMix(rar){                                        // 同じレア度3つ → 1つ上（SR→SSR まで）。素材のうち一番高いアイテムレベルで作る
+  const R = SAVE.rpg, ks = fgMixPick(rar), ri = GEAR_RAR.findIndex(x => x[0] === rar);
+  if (ks.length < 3 || !FG_MIX_COST[rar] || SAVE.coins < FG_MIX_COST[rar]) return null;
+  const ilv = Math.max(...ks.map(k => R.gear[k].ilv)); SAVE.coins -= FG_MIX_COST[rar];
+  ks.forEach(k => { delete R.gear[k]; delete R.eq[k]; delete RPG_EQ[k]; });
+  return gearRoll(ilv, 0, false, ri + 1);
+}
 function gearDrop(b, out){                                  // 戦闘勝利時のドロップ
   const R = SAVE.rpg, dg = R.dg, A = R.at ? rpgArea(R.at.area) : null, lv = Math.max(...b.foes.map(f => f.lv)), diff = dg ? dg.diff : 0;
   const n = b.boss ? 1 + (Math.random() < .5 ? 1 : 0) : b.kind === 'strong' ? (Math.random() < .7 ? 1 : 0) : (Math.random() < .28 ? 1 : 0);
@@ -8438,9 +8686,14 @@ function dgClear(b){                                       // ボス撃破＝ダ
   const R = SAVE.rpg, dg = R.dg, A = rpgArea(dg.area), rec = dgRec(dg.area), D = DG_DIFF[dg.diff], bo = A.bosses[dg.boss], out = [];
   rec.clears[dg.diff]++; rec.kills[bo.cid] = (rec.kills[bo.cid] || 0) + 1;
   const firstNow = !rec.first; rec.first = true;
-  if (rec.open < Math.min(DG_DIFF.length - 1, dg.diff + 1)){ rec.open = dg.diff + 1; b.got.unlock = DG_DIFF[rec.open].nm; }
+  if (dg.area !== 18 && rec.open < Math.min(DG_DIFF.length - 1, dg.diff + 1)){ rec.open = dg.diff + 1; b.got.unlock = DG_DIFF[rec.open].nm; }
   if (bo.drop && Math.random() < bo.drop[1]){ const o = []; dgGive('eq', bo.drop[0], o); b.got.drop = o[0]; }
   dgGive('coin', Math.round(A.reward * D.rw), out); dgGive('hherb', 1, out); if (Math.random() < .3) dgGive('eq', 'g', out);
+  if (dg.area === 18){ const I = infInit(), f = I.cur, first = f > I.best;
+    if (first) I.best = f;
+    if (f % 5 === 0){ const k = gearRollMin(infLv(f) + 4, 1.5, f >= 30, 2); out.push(`装備「${RPG_EQ[k].rar} ${RPG_EQ[k].nm}」`); }
+    if (f % 10 === 0 && first){ const gm = 100 + f * 2; addGems(gm, `無限の回廊 第${f}層`); out.push(`ジェム${gm}`); }
+    out.push(first ? `最高到達 第${f}層！` : `第${f}層クリア`); I.cur = f + 1; }
   b.got.clear = out;
   const laps = []; DG_LAPS.forEach(([n, k, v]) => { const key = n + k; if (dgClears(rec) >= n && !rec.laps.includes(key)){ rec.laps.push(key); const o = []; dgGive(k, v, o); laps.push(`クリア${n}回達成：${o.join('、')}`); } });
   b.got.laps = laps;
@@ -8452,7 +8705,7 @@ function dgClear(b){                                       // ボス撃破＝ダ
 function dgEnter(area, diff){
   const R = rpgInit(), A = rpgArea(area), rec = dgRec(area); if (!rpgOpen(area) || diff > rec.open) return;
   lizLeave(); R.dg = dgGen(area, diff); dgRoomInit(R.dg); dgPreload(area); Object.keys(R.done).forEach(k => { if (k.startsWith(area + ':')) delete R.done[k]; });   // 宝箱などはすべて再生成
-  const p = rpgFind(area, 0, 'S'); R.at = { area, f:0, x:p.x, y:p.y, dir:3, steps:0, walk:0 }; meta.rpgDgPick = null; meta.rpgMsg = null; meta.rpgToast = `${A.name}（${DG_DIFF[diff].nm}・全${R.dg.n}階）に入った`; screen = 'rpgmap'; SAVE.seq++; persist();
+  const p = rpgFind(area, 0, 'S'); R.at = { area, f:0, x:p.x, y:p.y, dir:3, steps:0, walk:0 }; meta.rpgDgPick = null; meta.rpgMsg = null; meta.rpgToast = area === 18 ? `${A.name} 第${infCur()}層に入った` : `${A.name}（${DG_DIFF[diff].nm}・全${R.dg.n}階）に入った`; screen = 'rpgmap'; SAVE.seq++; persist();
 }
 // ===== ダンジョン：部屋選び式（扉を選んで1部屋ずつ進む。各階 DG_RPF 部屋のあと階段、最上階にボス） =====
 const DG_RPF = 4;
@@ -8516,7 +8769,7 @@ function dgRoomHTML(){
     return `<button class="dgdoor t-${d.t}" data-b="dgdoor:${i}" ${m ? 'disabled' : ''}><div class="dgdi">${art ? `<i class="dgart" style="background-image:url(${art})"></i>` : d.t === 'chest' ? `<i class="rchest ${d.c}" style="transform:scale(2.2)"></i>` : `<span>${ic2}</span>`}</div><b>${d.t === 'chest' ? DG_CHEST[d.c][0] : nm}</b><small>${ds}</small></button>`; };
   const steps = Array.from({ length:DG_RPF + 1 }, (_, i) => `<i class="${i < rm ? 'dn' : i === rm ? 'on' : ''}">${i === DG_RPF ? (at.f === dg.n - 1 ? '👑' : '⬆') : ''}</i>`).join('');
   return `<div class="dgv" style="--bg:url(${ART[A.bg] || ''})">
-    <div class="rmtop"><button class="mini" data-b="rpgexit" ${at.f === 0 && rm === 0 ? '' : 'disabled'}>◀ 外へ</button><b>${A.name} <em>${at.f + 1}F / ${dg.n}F</em></b><span>${A.tier}・${DG_DIFF[dg.diff].nm}</span></div>
+    <div class="rmtop"><button class="mini" data-b="rpgexit" ${at.f === 0 && rm === 0 ? '' : 'disabled'}>◀ 外へ</button><b>${A.name} <em>${A.id === 18 ? rpgFloorName(A, at) : `${at.f + 1}F / ${dg.n}F`}</em></b><span>${A.id === 18 ? `${infSrc().name}の魔物` : `${A.tier}・${DG_DIFF[dg.diff].nm}`}</span></div>
     <div class="rpgpbar">${R.party.map(id => { const c = R.ch[id], s2 = rpgStat(id), X = CX[id]; return `<div><img src="${X ? X.bust[X.def] : ''}" alt=""><span><b>${RPG_CH[id].name} Lv.${c.lv}</b>${rpgBar(c.hp, s2.hp)}${rpgBar(c.ki || 0, RPG_CFG.kiMax, 'ki')}</span></div>`; }).join('')}</div>
     <div class="dgprog">${steps}</div>
     <div class="dgstage"><p class="dgq">${rm >= DG_RPF ? (at.f === dg.n - 1 ? '最上階にたどり着いた…' : '階段を見つけた！') : 'どの扉に進む？'}</p>
@@ -8530,12 +8783,19 @@ function dgEscape(){ const R = SAVE.rpg, at = R.at; if (!R.dg || !at || !(R.item
 const rpgRecLv = (A, d) => { try { const bs = (A && A.bosses && A.bosses.length) ? A.bosses : [{ lv:(A && A.bossLv) || 5 }]; return Math.max(1, Math.round(Math.max(...bs.map(b => b.lv || 5)) * (DG_DIFF[d || 0] || DG_DIFF[0]).m)); } catch (e){ return 1; } };   // 推奨レベル＝ボスのレベル×難易度の倍率
 function dgPickHTML(){
   const a = meta.rpgDgPick; if (!a) return ''; const A = rpgArea(a), rec = dgRec(a), [lo, hi] = DG_TIER[A.tier];
+  if (a === 18){ const I = infInit(), cps = []; for (let f = 11; f <= I.best + 1; f += 10) cps.push(f);
+    const row = (f, t) => `<button class="rskrow" data-b="rpginf:${f}"><span><b>${t}<em class="rrec">推奨Lv.${Math.min(999, infLv(f) + 6)}</em></b><small>${infSrc(f).name}の魔物が出る</small></span><i>入る ▶</i></button>`;
+    return `<div class="veil" data-b="rpgdgx"><div class="dialog" data-b="noop"><h3>無限の回廊<small style="margin-left:8px;font-size:12px;color:#ffd66b">やりこみダンジョン</small></h3>
+      <p class="dim2" style="margin:0">1層＝扉4部屋＋ボス。ボスを倒すと次の層へ。深いほど敵が強く、報酬も増えます（5層ごとにSR以上の装備、10層ごとに初回ジェム）。<br>最高到達：<b>${I.best ? `第${I.best}層` : 'まだなし'}</b></p>
+      ${row(I.cur, `続きから（第${I.cur}層）`)}${I.cur > 1 ? row(1, '第1層から') : ''}
+      <div class="rtwlist" style="max-height:30vh">${cps.filter(f => f !== I.cur).reverse().map(f => row(f, `第${f}層から`)).join('')}</div>
+      <button class="btn ghost wide" data-b="rpgdgx">やめる</button></div></div>`; }
   return `<div class="veil" data-b="rpgdgx"><div class="dialog" data-b="noop"><h3>${A.name}<small style="margin-left:8px;font-size:12px;color:#ffd66b">${A.tier}ダンジョン・${lo}〜${hi}階</small></h3>
     <p class="dim2" style="margin:0">入るたびにマップ・階層数・宝箱・ボスが変わります。${rec.first ? `合計クリア ${dgClears(rec)}回` : ''}</p>
     ${DG_DIFF.map((D, i) => `<button class="rskrow" data-b="rpgdg:${a}-${i}" ${i <= rec.open ? '' : 'disabled'}><span><b>${D.nm}<em class="rrec">推奨Lv.${rpgRecLv(A, i)}</em></b><small>${i <= rec.open ? `クリア ${rec.clears[i]}回` : `${DG_DIFF[i - 1].nm}をクリアで解放`}</small></span><i>${i <= rec.open ? '入る ▶' : '🔒'}</i></button>`).join('')}
     <button class="btn ghost wide" data-b="rpgdgx">やめる</button></div></div>`;
 }
-const rpgFloorName = (A, at) => A.random ? `${at.f + 1}F / ${SAVE.rpg.dg ? SAVE.rpg.dg.n : '?'}F` : A.floors ? A.floors[at.f] : '';
+const rpgFloorName = (A, at) => A.id === 18 ? `第${infCur()}層` : A.random ? `${at.f + 1}F / ${SAVE.rpg.dg ? SAVE.rpg.dg.n : '?'}F` : A.floors ? A.floors[at.f] : '';
 
 function rpgFoe(cid, lv, kind){
   const d = C[cid] || { name:'まもの' }, m = kind === 'boss' ? 2.4 : kind === 'strong' ? 1.7 : 1;
@@ -9217,6 +9477,7 @@ function rbEnd(won){
   const b = meta.rb, R = SAVE.rpg, at = R.at; b.cur = null;
   b.allies.forEach(a => { const c = R.ch[a.id]; c.hp = won ? Math.max(1, a.hp) : c.hp; c.ki = a.ki; }); if (won) rpgJoined().forEach(id => { if (R.ch[id].hp < 1) R.ch[id].hp = 1; });
   if (!b.cmdMode) R.hand = b.hand.slice();
+  if (won) msAdd('rpg');
   if (won){
     const dmul = R.dg ? (DG_DIFF[R.dg.diff || 0] || DG_DIFF[0]).rw : 1, mul = f => (f.boss ? 3 : f.strong ? 2 : 1) * dmul;   // 難易度が高いほど経験値・コインも増える
     const exp = b.foes.reduce((s, f) => s + Math.round((f.lv * 9 + 6) * mul(f)), 0), coin = Math.round(b.foes.reduce((s, f) => s + Math.round((f.lv * 10 + 10) * mul(f)), 0) * (R.party.some(id => rpPas(id, 'thief')) ? 1.2 : 1));
@@ -9326,10 +9587,33 @@ function rpgHTML(){
   </div>`;
 }
 const RPG_TOWNS = {   // 町ごとの名前・絵・お店
-  capital:{ nm:'セレネス王都', img:() => ART.S231 || ART.S012 || '', tabs:['inn', 'shop', 'gacha', 'sell'] },
+  capital:{ nm:'セレネス王都', img:() => ART.S231 || ART.S012 || '', tabs:['inn', 'shop', 'gacha', 'forge', 'sell'] },
   library:{ nm:'図書館', img:() => ART.S091 || '', tabs:['inn', 'shop'] },
-  academy:{ nm:'セレネス学園', img:() => ART.S228 || ART.S012 || '', tabs:['gacha', 'sell'] }
+  academy:{ nm:'セレネス学園', img:() => ART.S228 || ART.S012 || '', tabs:['gacha', 'forge', 'sell'] }
 };
+function forgeHTML(R){
+  const mode = meta.fgMode || 'up', all = Object.keys(R.gear || {}).sort((x, y) => fgRi(R.gear[y]) - fgRi(R.gear[x]) || (R.gear[y].pl || 0) - (R.gear[x].pl || 0));
+  const seg = `<div class="seg rcseg"><button aria-pressed="${mode === 'up'}" data-b="fgmode:up">強化（+1〜+${FG_MAX}）</button><button aria-pressed="${mode === 'mix'}" data-b="fgmode:mix">合成（3つ → 1つ上のレア度）</button></div>`;
+  if (mode === 'mix'){
+    return `<div class="twbox fgmix">${seg}<p>「同じレア度の装備を3つくれれば、1つ上のレア度の装備に打ち直してやるぞ」<br><small class="dim2">使っていない装備から、強化値とアイテムレベルの低いものを3つ使います。</small></p>
+      <div class="rtwlist">${['N', 'R', 'SR'].map((rar, i) => { const ks = fgMixPick(rar), n = Object.keys(R.gear).filter(k => R.gear[k].rar === rar && !gearUsed(k)).length, to = GEAR_RAR[i + 1][0];
+        return `<div class="rpgrow on"><div><span><b style="color:${gearRarC(rar)}">[${rar}]</b> ×3 → <b style="color:${gearRarC(to)}">[${to}]</b> ランダム装備</span><small>使える[${rar}]：${n}個${ks.length ? '　素材：' + ks.map(k => R.gear[k].nm + (R.gear[k].pl ? '+' + R.gear[k].pl : '')).join('、') : ''}</small></div>
+          <button class="mini on" data-b="fgmix:${rar}" ${ks.length >= 3 && SAVE.coins >= FG_MIX_COST[rar] ? '' : 'disabled'}>${FG_MIX_COST[rar]}コインで合成</button></div>`; }).join('')}</div></div>`;
+  }
+  const k = R.gear[meta.fgT] ? meta.fgT : null, g = k && R.gear[k];
+  const mats = g ? Object.keys(R.gear).filter(x => x !== k && !gearUsed(x)).sort((x, y) => fgRi(R.gear[x]) - fgRi(R.gear[y]) || R.gear[x].ilv - R.gear[y].ilv) : [];
+  const mk = g && mats.includes(meta.fgM) ? meta.fgM : null, m = mk && R.gear[mk];
+  const nx = g && (g.pl || 0) < FG_MAX ? fgAt(g, (g.pl || 0) + 1) : null;
+  const st = (a, b) => [['atk', '攻'], ['def', '防'], ['hp', 'HP']].filter(([q]) => a[q] || (b && b[q])).map(([q, l]) => `${l} ${a[q]}${b ? ` → <b style="color:#9fe8a8">${b[q]}</b>` : ''}`).join('　');
+  const left = `<div class="fgcol"><div class="lbl">強化する装備を選ぶ</div><div class="rtwlist">${all.map(x => `<button class="rpgrow on fgpick ${x === k ? 'sel' : ''}" data-b="fgt:${x}"><div>${gearLabel(x)}${gearUsed(x) ? ' <small style="display:inline">（装備中）</small>' : ''}<small>${gearStat(R.gear[x])}</small></div></button>`).join('') || '<p class="dim2">装備を持っていません。ダンジョンや武具屋で手に入ります。</p>'}</div></div>`;
+  const right = !g ? `<div class="fgcol"><p class="dim2">左から装備を選んでください。<br>素材にした装備はなくなります。+6からは失敗することがあります（失敗しても強化値は下がりません）。</p></div>`
+    : `<div class="fgcol"><div class="twbox" style="flex:none;gap:4px"><div>${gearLabel(k)}</div>
+        <small>${(g.pl || 0) >= FG_MAX ? `${st(g)}<br><b>最大まで強化しました</b>` : `+${g.pl || 0} → +${(g.pl || 0) + 1}　${st(g, nx)}`}</small>
+        ${(g.pl || 0) < FG_MAX ? `<small>費用 ${fgCost(g).toLocaleString()}コイン　成功率 <b>${fgRate(g, m)}%</b>${m && fgRi(m) >= fgRi(g) ? '（同じレア度以上の素材 +15%）' : ''}</small>` : ''}</div>
+      ${(g.pl || 0) < FG_MAX ? `<div class="lbl">素材にする装備（使っていないもの）</div><div class="rtwlist">${mats.map(x => `<button class="rpgrow on fgpick ${x === mk ? 'sel' : ''}" data-b="fgm:${x}"><div>${gearLabel(x)}<small>${gearStat(R.gear[x])}</small></div></button>`).join('') || '<p class="dim2">素材にできる装備がありません</p>'}</div>
+      <button class="btn plum wide" data-b="fgup" ${m && SAVE.coins >= fgCost(g) ? '' : 'disabled'}>強化する（${fgCost(g).toLocaleString()}コイン）</button>` : ''}</div>`;
+  return `<div class="twbox">${seg}<div class="fggrid">${left}${right}</div></div>`;
+}
 function rpgTownHTML(){
   const T = RPG_TOWNS[meta.rpgTownKey] || RPG_TOWNS.capital;
   if (!meta.rpgTalk) rpgTalk('town');
@@ -9341,11 +9625,12 @@ function rpgTownHTML(){
     : tab === 'gacha' ? `<div class="twbox"><p>「掘り出し物の装備箱だよ！ 何が出るかはお楽しみ！」</p>
         <div class="rpgrow on"><span style="font-size:24px">📦</span><div><b>装備箱</b><small>ランダム装備1個（R以上確定）</small></div><button class="mini on" data-b="rpgbox:1" ${SAVE.coins >= 600 ? '' : 'disabled'}>600コイン</button></div>
         <div class="rpgrow on"><span style="font-size:24px">🎁</span><div><b>豪華装備箱</b><small>ランダム装備1個（SR以上確定・URは出ません）</small></div><button class="mini on" data-b="rpgbox:2" ${SAVE.coins >= 2500 ? '' : 'disabled'}>2500コイン</button></div></div>`
+    : tab === 'forge' ? forgeHTML(R)
     : `<div class="twbox"><div class="row" style="gap:6px;flex-wrap:wrap"><button class="mini on" data-b="rpgsellr:N">Nをまとめて売る</button><button class="mini on" data-b="rpgsellr:R">N・Rをまとめて売る</button></div>
         <div class="rtwlist">${sellable.map(k => `<div class="rpgrow on"><div>${gearLabel(k)}<small>${gearStat(R.gear[k])}</small></div><button class="mini" data-b="rpgsell:${k}">${gearPrice(R.gear[k])}で売る</button></div>`).join('') || '<p class="dim2">売れる装備がありません（装備中のものは売れません）</p>'}</div></div>`;
   return `<div class="rcv twv">${topbar(T.nm, 'rpgmap')}
     <div class="twhero" style="background-image:url(${T.img()})"><b>${T.nm}</b><span>${ic('coin')} ${SAVE.coins.toLocaleString()}</span></div>
-    <div class="seg">${[['inn', '🛏 宿屋'], ['shop', '🧪 道具屋'], ['gacha', '📦 武具屋'], ['sell', '💰 買取']].filter(([k]) => T.tabs.includes(k)).map(([k, l]) => `<button aria-pressed="${tab === k}" data-b="rpgtown:${k}">${l}</button>`).join('')}</div>
+    <div class="seg">${[['inn', '🛏 宿屋'], ['shop', '🧪 道具屋'], ['gacha', '📦 武具屋'], ['forge', '🔨 鍛冶屋'], ['sell', '💰 買取']].filter(([k]) => T.tabs.includes(k)).map(([k, l]) => `<button aria-pressed="${tab === k}" data-b="rpgtown:${k}">${l}</button>`).join('')}</div>
     <div class="twbody">${body}</div>
     ${m ? `<div class="veil"><div class="dialog" data-b="noop"><h3>${m.title}</h3><p>${m.text}</p><button class="btn wide ghost" data-b="rpgmsgok">OK</button></div></div>` : ''}${talkHTML()}
   </div>`;
@@ -9462,6 +9747,7 @@ const RPG_WSPOT = [
   { key:'snow', nm:'氷牙の雪原', x:63, y:12, area:5, d:'一年中雪に閉ざされた雪原。白銀の魔物と、氷の女王が眠るという。' },
   { key:'observ', nm:'星降りの天文台', x:40, y:23, area:17, mark:'🔭', d:'星を観測するための古い天文台。ある夜から、ここだけ星が見えなくなったという。（推奨Lv.25）' },
   { key:'tower', nm:'黒の塔', x:91, y:14, area:7, d:'不気味な魔力を放つ黒い塔。闇の魔力に魅入られた魔導士たちが住みついている。' },
+  { key:'corr', nm:'無限の回廊', x:64, y:60, area:18, mark:'🌀', d:'どこまでも続く不思議な回廊。奥へ進むほど魔物が強くなる。どこまで行けるか挑戦しよう。（やりこみ）' },
   { key:'desert', nm:'陽炎の砂漠', x:83, y:72, area:6, d:'熱風が吹き荒れる砂漠。砂の下には、今も動き続ける古代の機械兵が眠っている。' },
   // ===== 物語の世界（w:'s'）=====
   { key:'library', w:'s', nm:'図書館', x:51, y:57, town:'library', d:'物語の世界の入口。宿屋と道具屋があり、セレネス王国へ戻る扉もここにある。' },
