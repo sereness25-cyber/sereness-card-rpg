@@ -1908,11 +1908,11 @@ body:has(.dkpage){overscroll-behavior:none}
 @media (min-width:560px){ .area{grid-template-columns:52px minmax(0,1fr) 52px} .back{width:46px; height:64px} .sys{height:56px; font-size:11px} }
 /* ===== 横画面のスマホ（高さが低い）：よく使う画面を横に並べて、スクロールしなくても全部見えるようにする ===== */
 @media (orientation: landscape) and (max-height: 560px){
-  #app.meta:has(> .ovin.rpg), #app.meta:has(> .ovin.tower), #app.meta:has(> .ovin.pon), #app.meta:has(> .ornpage), #app.meta:has(> .ovin > .shoptabs), #app.meta:has(> .ovin > .tngrid.gal){max-width:none; padding:6px max(12px, env(safe-area-inset-right, 0px)) 6px max(12px, env(safe-area-inset-left, 0px))}
-  .ovin.rpg, .ovin.tower, .ovin.pon, .ovin:has(> .shoptabs), .ovin:has(> .tngrid.gal){max-width:none; padding-block:0 !important; gap:8px}
+  #app.meta:has(> .ovin.rpg > .rpgmenu), #app.meta:has(> .ovin.tower), #app.meta:has(> .ovin.pon), #app.meta:has(> .ornpage), #app.meta:has(> .ovin > .shoptabs), #app.meta:has(> .ovin > .tngrid.gal){max-width:none; padding:6px max(12px, env(safe-area-inset-right, 0px)) 6px max(12px, env(safe-area-inset-left, 0px))}
+  .ovin.rpg:has(> .rpgmenu), .ovin.tower, .ovin.pon, .ovin:has(> .shoptabs), .ovin:has(> .tngrid.gal){max-width:none; padding-block:0 !important; gap:8px}
 
   /* カードバトルRPG のトップ：左に場所とパーティ、右にメニュー */
-  .ovin.rpg{display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows:auto auto minmax(0, 1fr) auto; height:calc(100dvh - 12px); column-gap:12px; row-gap:6px}
+  .ovin.rpg:has(> .rpgmenu){display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows:auto auto minmax(0, 1fr) auto; height:calc(100dvh - 12px); column-gap:12px; row-gap:6px}
   .ovin.rpg > .topbar{grid-column:1 / -1}
   .ovin.rpg > .rpghero{grid-column:1; grid-row:2; padding:6px 10px} .rpghero b{font-size:18px; margin:1px 0}
   .ovin.rpg > .rpgparty{grid-column:1; grid-row:3 / 5; min-height:0}
@@ -1991,6 +1991,81 @@ body:has(.dkpage){overscroll-behavior:none}
   .packgrid{grid-template-columns:repeat(auto-fill, minmax(76px, 1fr)); gap:6px 6px}
   .packgrid .pkbtn{gap:2px; font-size:8.5px; line-height:1.2}
   .packgrid .packart{width:min(100%, calc((100dvh - 130px) / 2 * 450 / 760)); height:auto}
+
+  /* 手札の交換（マリガン）：カードを1列に並べて、決定ボタンまで1画面に */
+  .ov.mull{display:flex; flex-direction:column; gap:6px; padding:6px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); overflow:hidden}
+  .ov.mull > *{max-width:none; width:100%}
+  .ov.mull .ovin{gap:4px; flex:none}
+  .ov.mull .mullhead .ornt h2{font-size:20px; padding:2px 26px 4px}
+  .ov.mull .mfan, .ov.mull .ornrule, .ov.mull .mslot{display:none}
+  .ov.mull .mlede{margin:0; font-size:11px; line-height:1.45; text-align:center}
+  .ov.mull .mgrid{flex:1; min-height:0; grid-template-columns:repeat(auto-fit, min(calc((100dvh - 140px) * .6), calc((100vw - 72px) / 5))); justify-content:center; align-content:center; gap:8px}
+  .ov.mull .obig{height:44px; flex:none}
+
+  /* RPG のワールドマップ：左に大きな地図、右に場所の情報とメニュー */
+  .rwv{max-width:none; display:grid; grid-template-columns:min(calc((var(--vvh, 100dvh) - 16px) * 1199 / 878), 62%) minmax(0, 1fr); grid-template-rows:auto auto minmax(0, 1fr) auto; column-gap:10px; row-gap:6px; padding-left:max(8px, env(safe-area-inset-left, 0px)); padding-right:max(8px, env(safe-area-inset-right, 0px))}
+  .rwv > .rwmapw{grid-column:1; grid-row:1 / 5; min-height:0}
+  .rwv > :not(.rwmapw){grid-column:2}
+  .rwv > .rwinfo{grid-template-columns:1fr; align-content:start; gap:6px; padding:8px; min-height:0; overflow:hidden}
+  .rwv .rwthumb{display:none}
+  .rwv .rwinfo p{font-size:11.5px} .rwv .rwch{font-size:12px; padding:5px 8px}
+  .rwv .rwbtns button{padding:5px 2px 4px} .rwv .rwbtns i{font-size:20px}
+
+  /* RPG のダンジョン（扉を選ぶ）：左にパーティと進み具合・ボタン、右に扉 */
+  .dgv{max-width:none; display:grid; grid-template-columns:190px minmax(0, 1fr); grid-template-rows:auto auto auto minmax(0, 1fr) auto; column-gap:12px; row-gap:6px; padding-left:max(10px, env(safe-area-inset-left, 0px)); padding-right:max(10px, env(safe-area-inset-right, 0px))}
+  .dgv > .rmtop{grid-column:1 / -1}
+  .dgv > :not(.rmtop):not(.dgstage){grid-column:1}
+  .dgv > .rpgpbar{grid-row:2; grid-template-columns:1fr; gap:4px}
+  .dgv > .dgprog{grid-row:3; justify-content:flex-start} .dgv > .dgprog i{width:20px; height:20px; font-size:10px} .dgv > .dgprog i + i{margin-left:10px} .dgv > .dgprog i + i::before{width:10px}
+  .dgv > .row{grid-row:5; flex-direction:column; gap:6px} .dgv > .row > *{width:100%; padding-block:7px}
+  .dgv > .dgstage{grid-column:2; grid-row:2 / 6; gap:6px}
+  .dgv .dgq{font-size:18px}
+  .dgv .dgdoors, .dgv .dgdoors.n1, .dgv .dgdoors.n1:has(.dgcard), .dgv .dgdoors.n2{grid-template-columns:repeat(auto-fit, minmax(0, calc((var(--vvh, 100dvh) - 110px) * .6))); justify-content:center}
+
+  /* RPG の戦闘：左に敵とログ、右に味方とコマンド */
+  .rpgb{max-width:none; grid-template-columns:minmax(0, 1fr) minmax(0, 1.05fr) !important; grid-template-rows:auto minmax(0, 1fr) auto auto; column-gap:10px; padding-left:max(10px, env(safe-area-inset-left, 0px)); padding-right:max(10px, env(safe-area-inset-right, 0px))}
+  .rpgb > .rbtop{grid-column:1 / -1; grid-row:1}
+  .rpgb > .rfoes{grid-column:1; grid-row:2 / 4}
+  .rpgb > .rlog1{grid-column:1; grid-row:4; align-self:end}
+  .rpgb > .rallies{grid-column:2; grid-row:2}
+  .rpgb > .rhandz{grid-column:2; grid-row:3 / 5}
+  .rpgb .rfoes .rfoe{flex:1 1 0; max-width:none} .rpgb .rfoes.n1 .rfoe{flex:0 1 62%; max-width:62%} .rpgb .rfoes.n2 .rfoe{flex:1 1 0; max-width:50%}
+  .rpgb .rcmds{grid-template-columns:repeat(3, 1fr)} .rpgb .rcmd{padding:6px 2px}
+  .rpgb .rbgo{height:36px; font-size:15px}
+
+  /* RPG のキャラクター画面：絵・ステータス・装備を3列に */
+  .rcv:has(> .rcbody){max-width:none; padding-left:max(12px, env(safe-area-inset-left, 0px)); padding-right:max(12px, env(safe-area-inset-right, 0px))}
+  .rcbody{grid-template-columns:26% minmax(0, 1fr); column-gap:12px}
+  .rcbody .rpgst{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.1fr); grid-auto-rows:min-content; column-gap:14px; row-gap:6px; align-content:center}
+  .rcbody .rpgst > :is(h3, .dim2, table, .rbar){grid-column:1}
+  .rcbody .rpgst > :not(h3):not(.dim2):not(table):not(.rbar){grid-column:2}
+  .rcbody .rpgst > .rpgeq{grid-row:1 / span 2} .rcbody .rpgst > .rcbtns{grid-row:3} .rcbody .rpgst > .rcpas{grid-row:4} .rcbody .rpgst > .mini{grid-row:5}
+  .rcbody .rpgst > table{grid-row:3 / span 3; align-self:start} .rcbody .rpgst > .rbar{grid-row:6}
+
+  /* RPG の技リスト：横に広げて2列に */
+  .dialog.rskd{width:min(680px, calc(100% - 24px)); max-height:calc(100dvh - 16px); display:grid; grid-template-columns:1fr 1fr; gap:6px 8px; align-content:start; padding:12px 14px}
+  .dialog.rskd > :not(button):not(.rsk):not(.rpgsk), .dialog.rskd > .btn, .dialog.rskd > .big{grid-column:1 / -1}
+
+  /* ダイアログ（お知らせなど）：画面の高さに収めて、はみ出す分は中でスクロール */
+  .veil .dialog{max-height:calc(100dvh - 16px); overflow-y:auto; padding:12px 16px}
+  .veil .dialog img{max-height:38dvh; width:auto; max-width:100%}
+
+  /* RPG のアイテム画面：左に道具、右に「だれに使う？」と装備品 */
+  #app.meta:has(> .ovin.rpg > .lbl){max-width:none; padding:6px max(12px, env(safe-area-inset-right, 0px)) 6px max(12px, env(safe-area-inset-left, 0px)); height:100dvh; overflow:hidden}
+  .ovin.rpg:has(> .lbl){max-width:none; padding-block:0 !important; height:calc(100dvh - 12px); display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); grid-template-rows:auto auto auto auto minmax(0, 1fr); grid-auto-flow:column; column-gap:12px; row-gap:6px}
+  .ovin.rpg:has(> .lbl) > .topbar{grid-column:1 / -1; grid-row:1}
+  .ovin.rpg:has(> .lbl) > .rpglist:nth-child(2){grid-column:1; grid-row:2 / 6; overflow-y:auto; align-content:start}
+  .ovin.rpg:has(> .lbl) > :nth-child(n+3){grid-column:2}
+  .ovin.rpg:has(> .lbl) > .rpglist:last-child{overflow-y:auto; min-height:0; align-content:start}
+  .ovin.rpg:has(> .lbl) > .lbl{margin:0}
+
+  /* RPG の勝利画面：左に「勝利！」と報酬、右にドロップ・レベルアップとボタン */
+  .rpgb .ov.dim > .ovin:has(> .result.win){max-width:none; height:100dvh; box-sizing:border-box; padding:10px max(14px, env(safe-area-inset-right, 0px)) 10px max(14px, env(safe-area-inset-left, 0px)) !important; display:grid; grid-template-columns:minmax(0, .8fr) minmax(0, 1fr); grid-auto-rows:min-content; grid-auto-flow:row dense; column-gap:16px; row-gap:6px; align-content:center; overflow-y:auto}
+  .rpgb .ov.dim > .ovin:has(> .result.win) > :is(.result, .reward){grid-column:1}
+  .rpgb .ov.dim > .ovin:has(> .result.win) > :not(.result):not(.reward){grid-column:2}
+  .rpgb .ov.dim > .ovin:has(> .result.win) > .result{grid-row:1 / span 2; align-self:end; margin:0}
+  .rpgb .ov.dim > .ovin:has(> .result.win) .crew{margin:0} .rpgb .ov.dim > .ovin:has(> .result.win) .crew img{height:110px !important; width:auto !important}
+  .rpgb .ov.dim > .ovin:has(> .result.lose){padding-top:18px !important}
 
   /* ギャラリー */
   .ovin:has(> .tngrid.gal) .tnrate{gap:2px} .ovin:has(> .tngrid.gal) .tnrate b{font-size:18px}
